@@ -315,10 +315,10 @@ const CLASSES={
     attack:{kind:'melee',range:15,r:13,cd:.42,mult:1},
     skill:{n:'Whirlwind',cost:4,cd:2.5,kind:'spin',mult:1.6,d:'Spin and hit every enemy around you.'},
     grow:{hp:9,mp:1,atk:2,def:1},look:'helm',pal:{c:'#b03a3a',m:'#a9b4c2',b:'#5b3a1e',p:'#4a4f63'}},
-  mage:{n:'Mage',d:'Fragile, but attacks from range with magic bolts.',hp:-4,mp:12,atk:-1,def:0,ev:.03,cr:.04,spd:0,
+  mage:{n:'Mage',d:'Fragile, but attacks from range with magic bolts.',hp:-1,mp:12,atk:-1,def:0,ev:.03,cr:.04,spd:0,
     attack:{kind:'bolt',cd:.5,mult:.9,spd:150},
     skill:{n:'Firebolt',cost:4,cd:1.1,kind:'fireball',d:'A fireball that explodes and ignores armor.'},
-    grow:{hp:5,mp:4,atk:1,def:0},look:'hat',pal:{c:'#3d5fc4',t:'#27397e',b:'#d8b44a',p:'#27397e'}},
+    grow:{hp:6,mp:4,atk:1.5,def:0},look:'hat',pal:{c:'#3d5fc4',t:'#27397e',b:'#d8b44a',p:'#27397e'}},
   rogue:{n:'Rogue',d:'Fast dagger strikes, critical hits and dodges.',hp:2,mp:3,atk:2,def:0,ev:.08,cr:.18,spd:8,
     attack:{kind:'melee',range:12,r:11,cd:.28,mult:.8},
     skill:{n:'Shadow Dash',cost:3,cd:1.8,kind:'dash',mult:2,d:'Dash through enemies for critical hits and steal gold.'},
@@ -334,7 +334,7 @@ const CLASSES={
   warlock:{n:'Warlock',d:'Dark caster whose hex bolts curse enemies so they keep taking damage.',hp:-2,mp:10,atk:0,def:0,ev:.03,cr:.05,spd:0,
     attack:{kind:'hex',cd:.55,mult:.8,spd:135,life:1},
     skill:{n:'Soul Drain',cost:4,cd:1.5,kind:'drain',mult:.9,d:'Rip life from every enemy near you to heal yourself, and curse them.'},
-    grow:{hp:5,mp:4,atk:1,def:0},look:'hood',pal:{c:'#4a2a6a',t:'#2a1840',o:'#2e1a40',b:'#8a6a2a',p:'#2a1e38'}}
+    grow:{hp:6,mp:4,atk:1.5,def:0},look:'hood',pal:{c:'#4a2a6a',t:'#2a1840',o:'#2e1a40',b:'#8a6a2a',p:'#2a1e38'}}
 };
 // ai: melee | charge | swoop | ranged | boss
 const ENEMIES={
@@ -342,7 +342,7 @@ const ENEMIES={
   goblin:{n:'Goblin',spr:'goblin',hp:16,atk:6,def:1,spd:36,aggro:80,ai:'melee',range:14,wind:.45,cd:1.3,xp:5,gold:[3,7],steal:true},
   boar:{n:'Boar',spr:'boar',hp:26,atk:9,def:2,spd:26,aggro:90,ai:'charge',range:70,wind:.75,cd:2.2,dash:150,xp:7,gold:[2,6],drop:.04},
   hawk:{n:'Giant Hawk',spr:'hawk',hp:12,atk:6,def:0,spd:50,aggro:110,ai:'swoop',range:60,wind:.55,cd:1.8,dash:130,fly:true,xp:6,gold:[2,6]},
-  treant:{n:'Enraged Treant',spr:'treant',hp:300,atk:12,def:3,spd:16,aggro:120,ai:'boss',boss:true,xp:90,gold:[60,60],
+  treant:{n:'Enraged Treant',spr:'treant',hp:280,atk:10,def:3,spd:16,aggro:120,ai:'boss',boss:true,xp:90,gold:[60,60],
     moves:{slam:.55,volley:.45},heal:50,shot:'thorn',shots:[10,16],slamR:26,rage:'The Treant is enraged!',healMsg:'The Treant draws strength from its roots',col:['#7a4f2c','#4d3019','#5fbf5a']},
   // Frostpeak Mines
   frostbat:{n:'Frost Bat',spr:'frostbat',hp:22,atk:11,def:2,spd:58,aggro:110,ai:'swoop',range:60,wind:.5,cd:1.6,dash:140,fly:true,xp:8,gold:[3,8]},
@@ -350,7 +350,7 @@ const ENEMIES={
   slime:{n:'Ice Slime',spr:'slime',hp:40,atk:12,def:2,spd:24,aggro:70,ai:'melee',range:12,wind:.6,cd:1.5,xp:8,gold:[2,6],split:'slimelet'},
   slimelet:{n:'Slimelet',spr:'slimelet',hp:12,atk:8,def:1,spd:42,aggro:100,ai:'melee',range:10,wind:.4,cd:1.1,xp:2,gold:[1,2],drop:0},
   golem:{n:'Rock Golem',spr:'golem',hp:70,atk:18,def:7,spd:22,aggro:90,ai:'charge',range:70,wind:.9,cd:2.6,dash:140,xp:14,gold:[8,14],drop:.05},
-  warden:{n:'The Frostbound Warden',spr:'warden',hp:760,atk:24,def:8,spd:18,aggro:120,ai:'boss',boss:true,xp:260,gold:[150,150],
+  warden:{n:'The Frostbound Warden',spr:'warden',hp:700,atk:21,def:8,spd:18,aggro:120,ai:'boss',boss:true,xp:260,gold:[150,150],
     moves:{slam:.4,volley:.35,summon:.25},minion:'frostbat',shot:'ice',shots:[12,18],slamR:30,rage:'The Warden\'s armor cracks and glows!',col:['#9fc8e8','#e8fbff','#4af0ff']},
   // Mirefen Marsh
   toad:{n:'Bog Toad',spr:'toad',hp:60,atk:20,def:6,spd:30,aggro:90,ai:'charge',range:60,wind:.6,cd:2,dash:165,xp:14,gold:[6,12]},
@@ -428,7 +428,7 @@ Object.assign(ENEMIES,{
   eye:{n:'Gazing Eye',spr:'eye',hp:190,atk:74,def:16,spd:34,aggro:135,ai:'ranged',range:90,wind:.7,cd:2.1,fly:true,shot:'void',xp:520,gold:[24,40]},
   shade:{n:'Shade',spr:'shade',hp:180,atk:72,def:14,spd:70,aggro:125,ai:'swoop',range:60,wind:.45,cd:1.4,dash:180,fly:true,xp:490,gold:[20,40]},
   riftgolem:{n:'Rift Golem',spr:'riftgolem',hp:320,atk:84,def:30,spd:24,aggro:90,ai:'charge',range:70,wind:.85,cd:2.5,dash:150,xp:600,gold:[34,56],drop:.06},
-  colossus:{n:'The Rift Colossus',spr:'colossus',hp:9000,atk:100,def:33,spd:20,aggro:130,ai:'boss',boss:true,xp:10400,gold:[2600,2600],
+  colossus:{n:'The Rift Colossus',spr:'colossus',hp:7200,atk:100,def:33,spd:20,aggro:130,ai:'boss',boss:true,xp:10400,gold:[2600,2600],
     moves:{slam:.3,volley:.3,summon:.2,leap:.2},minion:'spawn',shot:'void',shots:[16,24],slamR:40,rage:'The Rift Colossus splits open with purple light!',col:['#2a1a3a','#7a4ab8','#e07aff']}
 });
 const winT=(boss,zn,next)=>[boss,zn+' is cleared'+(next?', and the road to '+next+' is open at the village gate.':'. Every road from Hearthvale is safe, for now.'),'Gather the spoils, then take the trail sign home.'];
@@ -475,7 +475,7 @@ const ZMAT=['ember','pearl','bone','glass','storm','rift'];
   scarecrow:{...ENEMIES.stalker,n:'Angry Scarecrow',spr:'scarecrow',ai:'melee',range:14,wind:.5,cd:1.2,dash:undefined,hp:280,atk:80},
   crow:{...ENEMIES.vulture,n:'Field Crow',spr:'crow',hp:190,atk:76,def:18,xp:480,gold:[24,40]},
   pumpling:{...ENEMIES.spawn,n:'Pumpling',spr:'pumpling',hp:180,atk:70,spd:48},
-  horace:{...ENEMIES.colossus,n:'Horace & Big Bertha',spr:'horace',hp:10500,atk:104,xp:12000,gold:[3000,3000],
+  horace:{...ENEMIES.colossus,n:'Horace & Big Bertha',spr:'horace',hp:8200,atk:104,xp:12000,gold:[3000,3000],
     moves:{rush:.35,slam:.25,summon:.2,volley:.2},minion:'pumpling',shot:'seed',shots:[14,22],slamR:40,
     rage:'Big Bertha rolls with thirty years of fury!',col:['#e8862a','#a8501a','#4a8a3a']}});
  Object.assign(ENEMIES.raider,{n:'Kerchief Raider',spr:'bandit2'});
@@ -1569,7 +1569,7 @@ const H={x:0,y:0,fx:0,fy:1,dir:'d',walk:0,moving:false,inv:0,spin2:0,aveng:0,hol
 const FX=[],POPS=[],PROJ=[],PICK=[],AMB=[];
 function st(){const r=RACES[S.race],c=CLASSES[S.cls],G=gearTotals(),T=talentFx(),M=mealFx();return{mhp:Math.round((S.b.hp+(G.hp||0)+(T.hpF||0))*(1+(M.hpP||0)+(T.hpP||0))),mmp:Math.round(S.b.mp+(G.mp||0)+(T.mp||0)),atk:Math.round((S.b.atk+(G.atk||0))*(1+(T.atkP||0)+(M.atkP||0))),def:Math.round(S.b.def+(G.def||0)+(T.def||0)),ev:Math.min(.5,BASE.ev+r.ev+c.ev+(G.ev||0)+(T.ev||0)),cr:Math.min(.6,BASE.cr+r.cr+c.cr+(G.cr||0)+(T.cr||0)+(M.cr||0)),spd:BASE.spd+(r.spd||0)+(c.spd||0)+(G.spd||0)+(T.spd||0)+(M.spd||0)}}
 function newGame(name,race,cls){const r=RACES[race],c=CLASSES[cls];
-  S={v:1,rt:7,bstage:{},dq:0,raids:0,up:{pot:0,ton:0},name,race,cls,lv:1,xp:0,tp:0,b:{hp:BASE.hp+r.hp+c.hp,mp:Math.max(4,BASE.mp+r.mp+c.mp),atk:BASE.atk+r.atk+c.atk,def:BASE.def+r.def+c.def},
+  S={v:1,rt:8,bstage:{},dq:0,raids:0,up:{pot:0,ton:0},name,race,cls,lv:1,xp:0,tp:0,b:{hp:BASE.hp+r.hp+c.hp,mp:Math.max(4,BASE.mp+r.mp+c.mp),atk:BASE.atk+r.atk+c.atk,def:BASE.def+r.def+c.def},
      gold:20,pots:2,tonics:1,mats:emptyMats(),bag:emptyMats(),built:{},deepest:{forest:1},cleared:{},metWren:false,inv:[],nid:0,tal:{},gear:{weapon:null,head:null,body:null,feet:null,ring1:null,ring2:null}};
   S.gear.weapon=makeItem('weapon',1,0);S.gear.body=makeItem('body',1,0);featInit(S);S.hp=st().mhp;S.mp=st().mmp}
 const SKEY='hollowhearth-v1';
@@ -1587,7 +1587,9 @@ function fixSave(s){if(!s.rt){const r=RACES[s.race],c=CLASSES[s.cls],gr=c.grow,l
     s.b={hp:BASE.hp+r.hp+c.hp+gr.hp*GROWM*l,mp:Math.max(4,BASE.mp+r.mp+c.mp)+gr.mp*GROWM*l,atk:BASE.atk+r.atk+c.atk+gr.atk*GROWM*l,def:BASE.def+r.def+c.def+gr.def*GROWM*l};
     s.tal={};s.tp=l+Object.keys(s.cleared||{}).filter(k=>s.cleared[k]).length;s.xp=Math.min(s.xp||0,XPNEED(s.lv)-1);s.talNote=1;s.rt=5}
   // v8: new materials
-  if(s.rt<6){for(const k in MATS){s.mats[k]=s.mats[k]||0;s.bag[k]=s.bag[k]||0}s.rt=6}if(s.rt<7){s.bstage=s.bstage||{};for(const k in BUILDINGS)if(s.built&&s.built[k])s.bstage[k]=3;s.dq=s.dq||0;s.raids=s.raids||0;s.rt=7}featInit(s);return s}
+  if(s.rt<6){for(const k in MATS){s.mats[k]=s.mats[k]||0;s.bag[k]=s.bag[k]||0}s.rt=6}if(s.rt<7){s.bstage=s.bstage||{};for(const k in BUILDINGS)if(s.built&&s.built[k])s.bstage[k]=3;s.dq=s.dq||0;s.raids=s.raids||0;s.rt=7}if(s.rt<8){const r=RACES[s.race],c=CLASSES[s.cls],gr=c.grow,l=Math.min(LVCAP,s.lv)-1;
+    s.b={hp:BASE.hp+r.hp+c.hp+gr.hp*GROWM*l,mp:Math.max(4,BASE.mp+r.mp+c.mp)+gr.mp*GROWM*l,atk:BASE.atk+r.atk+c.atk+gr.atk*GROWM*l,def:BASE.def+r.def+c.def+gr.def*GROWM*l};s.rt=8}
+  featInit(s);return s}
 
 /* ===================== HUD ===================== */
 function hud(){if(!S)return;const t=st();S.hp=clamp(S.hp,0,t.mhp);S.mp=clamp(S.mp,0,t.mmp);
@@ -1637,7 +1639,7 @@ function creation(){
     [...rrow.children].forEach(b=>b.classList.toggle('sel',b.dataset.k===race));[...crow.children].forEach(b=>b.classList.toggle('sel',b.dataset.k===cls))}
   for(const k in RACES){const b=opt(RACES[k].n,null,()=>{race=k;draw()});b.dataset.k=k;rrow.append(b)}
   for(const k in CLASSES){const b=opt(CLASSES[k].n,null,()=>{cls=k;draw()});b.dataset.k=k;crow.append(b)}
-  const go=el('button',{className:'big',text:'Begin adventure',on:()=>{const name=(nm.value||'').trim().slice(0,12)||'Rowan';newGame(name,race,cls);closePanel();enterVillage(true)}});
+  const go=el('button',{className:'big',text:'Begin adventure',on:()=>{const name=(nm.value||'').trim().slice(0,12)||'Rowan';newGame(name,race,cls);closePanel();playIntro(()=>enterVillage(true))}});
   go.style.marginTop='12px';go.style.width='100%';
   showPanel([el('h3',{text:'Create your hero'}),el('div',{className:'crt'},[
     el('div',null,[el('div',{className:'lbl',text:'Name'}),nm,el('div',{className:'lbl',text:'Race'}),rrow,el('div',{className:'lbl',text:'Class'}),crow]),
@@ -2043,7 +2045,7 @@ function npcLines(k){const s=storyStage(),b=S.built,end=!!S.cleared.farm;
   if(k==='horace')return pick([['Horace: Bertha the Second is coming along nicely. Do NOT push her down any hills.'],['Horace: Sorry about the roofs. And the torches. And the Treant. Mostly the Treant.'],['Horace: The bandits still send me letters asking for pumpkins. I send them turnips.']]);
   return['...']}
 function placeNPCs(){if(!W||W.kind!=='village')return;W.ents=W.ents.filter(e=>!e.npc);for(const k in NPCDEF){const d=NPCDEF[k];if(d.show())W.ents.push({type:'elder',npc:k,x:d.at[0]*16+8,y:d.at[1]*16+12})}}
-function npcTalk(k){return talk(npcLines(k))}
+function npcTalk(k){const q=NPCQ[k];if(q&&R()<.35)return talk([pick(q)]);return talk(npcLines(k))}
 function storyWin(z){const T=STORY[z.id],lines=z.id==='farm'?[...T.win]:T?[...T.win,'Clue found: '+T.clue.n+'. It is in your Journal.',...(z.win||[]).slice(1)]:[...(z.win||[])];
   (async()=>{await talk(lines);if(z.id==='farm'&&!S.ended){S.ended=true;save();showEnding()}})()}
 function showEnding(){resetInput();const t=st(),cl=CLASSES[S.cls].n,rc=RACES[S.race].n;
@@ -2066,6 +2068,7 @@ function journalMenu(){heroTab='story';const s=storyStage(),cur=STORYORDER[Math.
   nodes.push(el('div',{className:'lbl',text:'Clues'}));
   let miss=0;for(const id of STORYORDER){const c=STORY[id].clue;if(hasClue(id)){const o=opt(c.n,c.d,null,true);o.className+=' mini';nodes.push(o)}else miss++}
   if(miss)nodes.push(el('p',{className:'hint',text:miss+' more clue'+(miss===1?'':'s')+' still to find.'}));
+  {const o=opt('Watch the opening again',null,()=>{closePanel();playIntro()});o.className+=' mini';nodes.push(o)}
   nodes.push(tabBar('story'));showPanel(nodes,true);$('card').dataset.v='herostory'}
 
 function elderTalk(){const s=storyStage(),cur=STORYORDER[s],b=S.built;
@@ -2397,7 +2400,7 @@ function collect(p){if(p.kind==='item'){SFX.pick();gainItem(p.it);return}if(p.ki
 function openChest(tx,ty){featChest();W.grid[ty][tx]='c';renderMapImage();SFX.chest();const cx=tx*16+8,cy=ty*16+20,n=ri(2,3)+W.fi;
   for(let i=0;i<n;i++)drop(cx,cy,rollMat(),1);const gold=Math.round(ri(5,10)*(W.fi+1)*RACES[S.race].gold);for(let i=0;i<3;i++)drop(cx,cy,'gold',Math.max(1,Math.round(gold/3)));if(R()<.3)drop(cx,cy,'pots',1);if(R()<.3)drop(cx,cy,'item',1,makeItem(randSlot(),lootLevel(),Math.max(1,rollRarity(.5+W.fi*.3))));burst(cx,cy-12,12,['#ffd27a','#f3ead2'],50,.5)}
 function engageBoss(e){if(W.boss)return;W.bossHit=0;W.boss=e;e.aggro=true;$('bossui').hidden=false;bossBar();SFX.roar();music('boss');toast(ENEMIES[e.type].n);buzz(120);const zi=W.zone&&W.zone.id;if(zi&&STORY[zi]){S.bossMet=S.bossMet||{};if(!S.bossMet[zi]){S.bossMet[zi]=true;save();talk(STORY[zi].boss)}}}
-function bossBar(){const e=W.boss;if(!e)return;$('bossn').textContent=ENEMIES[e.type].n;$('bossb').style.width=(100*Math.max(0,e.hp)/e.mhp)+'%'}
+function bossBar(){const e=W.boss;if(!e)return;bossQuip(e);$('bossn').textContent=ENEMIES[e.type].n;$('bossb').style.width=(100*Math.max(0,e.hp)/e.mhp)+'%'}
 
 /* ----- hero actions ----- */
 function attack(){if(H.acd>0||H.roll>0||H.dash>0||!W||W.kind!=='zone'||busy||mode!=='world')return;const C=CLASSES[S.cls].attack;H.acd=C.cd*(1-tf('acdP'));
@@ -2450,7 +2453,7 @@ function mainButton(){if(sayRes)return adv();if(mode!=='world'||busy)return;cons
 /* ----- home ----- */
 async function goHome(fainted){
   const b={...S.bag},lost=Object.keys(MATS).filter(k=>b[k]).map(k=>b[k]+' '+MATS[k]);let lines;
-  if(fainted){for(const k in b)b[k]=0;lines=['You wake up by the campfire. Wren\'s scouts carried you home.']}else lines=['You follow the trail back to Hearthvale.'];
+  if(fainted){for(const k in b)b[k]=0;lines=['You wake up by the campfire. Wren\'s scouts carried you home. '+pick(FAINTQ)]}else lines=['You follow the trail back to Hearthvale.'];
   const got=Object.keys(MATS).filter(k=>b[k]).map(k=>b[k]+' '+MATS[k]);for(const k in b)S.mats[k]+=b[k];S.bag=emptyMats();S.meal=null;S.sparred=false;
   if(fainted)lines.push(lost.length?'You dropped everything you were carrying: '+lost.join(', ')+'. Your gold and gear are safe.':'You were not carrying any materials, so nothing was lost.');
   else lines.push(got.length?'You brought home '+got.join(', ')+'.':'You came home with no materials this time.');
@@ -2902,7 +2905,7 @@ function setCtl(){const playing=mode==='world'&&!!W;$('acts').hidden=!playing;co
 let lastLbl='',menuTick=0;
 function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   try{update(dt);
-    const pOpen=!$('panel').hidden;if(!pOpen||(++menuTick%8)===0){if(mode==='title')drawTitle(now);else if(W)drawWorld(now)}
+    const pOpen=!$('panel').hidden;if(!pOpen||(++menuTick%8)===0){if(mode==='title')drawTitle(now);else if(mode==='intro')drawIntro(now);else if(W)drawWorld(now)}
     if(mode==='world'&&W){const u=busy?null:findUse(),lbl=u?u.label:W.kind==='zone'?'Attack':'Use';if(lbl!==lastLbl){$('atkn').textContent=lbl;lastLbl=lbl}
       $('b-sk').classList.toggle('cd',H.scd>0||(S&&S.mp<skillCost()));$('b-dg').classList.toggle('cd',H.dcd>0)}
   }catch(err){console.error(err)}
@@ -3164,7 +3167,132 @@ function petMenu(){const nodes=[el('h3',{text:'Companions'}),el('p',{className:'
 // installed as an app: works offline from its own address
 try{if('serviceWorker'in navigator&&document.querySelector('link[rel=manifest]')&&(/^https:/.test(location.protocol)||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
-window.__hh={makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
+/* ----- v12: opening scene ----- */
+let INTRO=null;
+const GOOSE=(()=>{const rows=["..ww....","..wwo...","..ww....","..ww....","wwwwww..",".wwwwwww",".wwwwww.","..o..o.."],pal={w:'#f4f1e6',o:'#e8902a'};
+  const[c,x]=mk(8,8);rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i,j,1,1)}}));x.fillStyle='#1e1512';x.fillRect(3,1,1,1);return{r:c,l:flip(c)}})();
+const PUMPK=(()=>{const rows=["...g...","..gg...",".ooooo.","ooOoOoo","ooOoOoo","ooOoOoo",".ooooo."],pal={g:'#4a8a3a',o:'#e8862a',O:'#c4661a'};
+  const[c,x]=mk(7,7);rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i,j,1,1)}}));return c})();
+function introLines(){const rc=RACES[S.race].n,cl=CLASSES[S.cls].n;return[
+  ['calm','Hearthvale. A sleepy little village, famous for its soup, its pies, and absolutely nothing else.'],
+  ['raid','Then one night, the Red Kerchief gang came charging over the hill with three hundred torches.'],
+  ['goose','One bandit tripped over a goose. The goose won. Everyone else kept charging.'],
+  ['ash','By morning, half the village was ash. Oddly, every single pumpkin was left without a scratch.'],
+  ['hill','On a far-off hill, somebody laughed. Then sneezed. Then laughed again, a little less impressively.'],
+  ['hero','And that is when a '+rc+' '+cl+' named '+S.name+' wandered down the road, looking for breakfast.']]}
+function introWorlds(){const keepW=W,kb=S.built,kbs=S.bstage;
+  S.built={};for(const k in BUILDINGS)S.built[k]=true;W=makeVillage();villageLights();renderMapImage();INTRO.wA=W;
+  S.built={};S.bstage={};W=makeVillage();villageLights();renderMapImage();INTRO.wB=W;
+  S.built=kb;S.bstage=kbs;W=keepW;if(W)renderMapImage()}
+async function playIntro(done){INTRO={i:0,t0:performance.now(),skip:false,smoke:[]};
+  HS=heroSprites(S.race,S.cls,S.gear);const keepMode=mode,keepH={x:H.x,y:H.y,dir:H.dir,moving:H.moving,walk:H.walk};
+  try{introWorlds()}catch(e){console.error(e);INTRO=null;return done&&done()}
+  mode='intro';busy=true;resetInput();showGameUI(false);setCtl();$('title').hidden=true;
+  const sk=el('button',{className:'opt mini',text:'Skip',on:()=>{if(INTRO){INTRO.skip=true;if(sayRes)sayRes()}}});sk.id='introskip';
+  sk.style.cssText='position:absolute;top:10px;right:12px;z-index:6;width:auto;min-width:0;padding:6px 14px';$('game').append(sk);
+  const L=introLines();
+  for(let i=0;i<L.length&&!INTRO.skip;i++){INTRO.i=i;INTRO.k=L[i][0];INTRO.t0=performance.now();
+    if(INTRO.k==='raid')music('boss');if(INTRO.k==='ash')music('village');await say(L[i][1])}
+  sk.remove();$('dlg').hidden=true;S.introSeen=true;Object.assign(H,keepH);INTRO=null;mode=keepMode==='intro'?'world':keepMode;busy=false;music('village');
+  if(done)done();else{if(W){renderMapImage();mode='world';showGameUI(true);setCtl()}}}
+function introBase(Wv,ox,oy,now){const keep=W;W=Wv;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.drawImage(Wv.img,-ox-PAD*16,-oy-PAD*16);
+  try{drawVillageUnder(ox,oy,now);for(const c of Wv.critters)drawCritter(c,ox,oy,now)}catch(e){}W=keep}
+function introTint(c,a){g.save();g.globalCompositeOperation='multiply';g.globalAlpha=a==null?1:a;g.fillStyle=c;g.fillRect(0,0,VW,VH);g.restore()}
+function introGlow(x,y,r,c,a){g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a==null?1:a;g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.restore()}
+function introFlame(x,y,now,s){s=s||1;const f=Math.floor(now/90+x)%3;g.fillStyle='#c43a1a';g.fillRect(x-2*s,y-3*s-f,4*s,3*s+f);g.fillStyle='#ffa53a';g.fillRect(x-1*s,y-4*s-f,2*s,3*s);g.fillStyle='#fff3b0';g.fillRect(x-.5*s,y-2*s,1*s,1*s)}
+function introBandit(x,y,now,dir,torch,fall){const fr=dir<0?RIDER.n:RIDER.f,bob=Math.floor(now/120)%2;g.save();g.translate(Math.round(x),Math.round(y));
+  if(fall){g.translate(0,-3);g.rotate(fall*(dir<0?-1.57:1.57))}g.drawImage(fr,-5,-10-(fall?0:bob));g.restore();
+  if(torch&&!fall){const tx=Math.round(x+(dir<0?-4:4)),ty=Math.round(y-12-bob);g.fillStyle='#5b3a1e';g.fillRect(tx,ty,1,5);introFlame(tx+.5,ty,now,.8);introGlow(tx,ty-2,16,'rgba(255,150,60,.55)')}}
+function drawIntro(now){if(!INTRO||!INTRO.wA)return;const t=(now-INTRO.t0)/1000,k=INTRO.k,A=INTRO.wA,B=INTRO.wB;
+  const cxT=15*16+8-VW/2,cyT=9*16-VH*.42;
+  if(k==='calm'){const ox=Math.round(cxT-30+t*4),oy=Math.round(cyT);introBase(A,ox,oy,now);introTint('rgb(245,180,140)');
+    for(const l of A.lights)introGlow(l.x-ox,l.y-oy,l.r*.7,'rgba(255,200,120,.35)');
+    if(R()<.3)INTRO.smoke.push({x:ox+VW*(.2+R()*.6),y:oy+VH*.3,a:0});drawSmoke(ox,oy,'rgba(220,210,200,')}
+  else if(k==='raid'){const ox=Math.round(cxT),oy=Math.round(cyT);introBase(A,ox,oy,now);introTint('rgb(70,80,140)');
+    for(const l of A.lights)introGlow(l.x-ox,l.y-oy,l.r*.6,'rgba(255,200,120,.3)');
+    const burn=Math.min(1,t/3);for(const id in BUILDINGS){const[bx,by]=BUILDINGS[id].at,ph=(bx*7+by*3)%10/10;if(ph<burn){for(let j=0;j<3;j++){const fx2=bx*16+10+j*12-ox,fy=by*16+8-oy;introFlame(fx2,fy,now,1.2);introGlow(fx2,fy-3,22,'rgba(255,120,40,.4)')}}}
+    const span=VW+220;for(let b=0;b<7;b++){const x=((VW+40+b*30-t*62)%span+span)%span-60,y=VH*.36+(b%3)*14+(b%2)*5;introBandit(x,y,now,-1,true)}}
+  else if(k==='goose'){g.save();g.scale(2,2);const VW2=VW/2,VH2=VH/2,ox=Math.round(15*16-VW2/2),oy=Math.round(12*16-VH2*.55);introBase(A,ox,oy,now);g.restore();introTint('rgb(80,88,150)');
+    const tt=t%6,gy=VH*.52,gx=VW*.5;let bx,fall=0,gdx=0,gdir=-1;
+    if(tt<1.4){bx=VW+10-tt*((VW/2+10)/1.4)}else if(tt<3){bx=gx+6;fall=Math.min(1,(tt-1.4)*5)}else{bx=gx+6-(tt-3)*90;gdx=-(tt-3.2)*90;gdir=-1}
+    if(tt>=3.2)g.drawImage(GOOSE.l,Math.round(gx+gdx*1-8),Math.round(gy-16+(Math.floor(now/90)%2)),16,16);else g.drawImage(tt>1.4&&tt<3?(Math.floor(now/80)%2?GOOSE.l:GOOSE.r):GOOSE.l,Math.round(gx-8),Math.round(gy-16-(tt>1.4&&tt<3?Math.abs(Math.sin(now/70))*4:0)),16,16);
+    g.save();g.translate(Math.round(bx),Math.round(gy));g.scale(2,2);introBandit(0,0,now,-1,!fall,fall);g.restore();
+    if(tt>1.4&&tt<3.2)text('HONK!',gx-4,gy-34-(tt-1.4)*4,'#fff3b0');if(tt>1.6&&tt<3)text('oof',bx+10,gy-26,'#f3ead2')}
+  else if(k==='ash'){const ox=Math.round(cxT+Math.sin(t/3)*8),oy=Math.round(cyT);introBase(B,ox,oy,now);introTint('rgb(178,168,166)');
+    if(R()<.5)INTRO.smoke.push({x:ox+VW*(.1+R()*.8),y:oy+VH*(.3+R()*.3),a:0});drawSmoke(ox,oy,'rgba(90,86,84,');
+    const pts=[[.3,.62],[.38,.66],[.46,.6],[.62,.64],[.7,.6]];pts.forEach(([px3,py3],i)=>{const x=Math.round(VW*px3),y=Math.round(VH*py3);g.drawImage(PUMPK,x-7,y-7,14,14);
+      if(Math.floor(now/400+i*1.7)%4===0){g.fillStyle='#fff3b0';g.fillRect(x+5,y-8,1,3);g.fillRect(x+4,y-7,3,1)}})}
+  else if(k==='hill'){const sky=g.createLinearGradient(0,0,0,VH);sky.addColorStop(0,'#0b0f24');sky.addColorStop(1,'#2a2448');g.fillStyle=sky;g.fillRect(0,0,VW,VH);
+    for(let i=0;i<40;i++){const sx=(i*73)%VW,sy=(i*37)%Math.round(VH*.6);g.fillStyle=(Math.floor(now/500+i)%5)?'#c8d0f0':'#ffffff';g.fillRect(sx,sy,1,1)}
+    g.fillStyle='#f4ecc8';g.beginPath();g.arc(VW*.78,VH*.2,11,0,7);g.fill();g.fillStyle='#0b0f24';g.beginPath();g.arc(VW*.78-4,VH*.2-2,10,0,7);g.fill();
+    g.fillStyle='#07070f';g.beginPath();g.moveTo(0,VH);g.quadraticCurveTo(VW*.25,VH*.66,VW*.5,VH*.6);g.quadraticCurveTo(VW*.78,VH*.55,VW,VH*.7);g.lineTo(VW,VH);g.fill();
+    const fx2=Math.round(VW*.5),fy=Math.round(VH*.6),sh=t>2.2&&t<2.9?2:t<2?Math.round(Math.sin(now/60)):0;g.fillStyle='#07070f';
+    g.fillRect(fx2-3,fy-14+sh,6,12);g.fillRect(fx2-2,fy-19+sh,5,5);g.fillRect(fx2-6,fy-19+sh,12,2);g.fillRect(fx2-3,fy-22+sh,6,3);g.fillRect(fx2+3,fy-11+sh,3,2);
+    g.fillStyle='#e8862a';g.fillRect(fx2-1,fy-24+sh,3,2);// a pumpkin-colored hat band
+    if(t<2)text('HA HA HA!',fx2,fy-38-Math.sin(now/80)*1.5,'#ffd27a');else if(t<3)text('ACHOO!',fx2+4,fy-38,'#f3ead2');else text('...ha.',fx2+8,fy-36,'#c8c0a8')}
+  else{const oy=Math.round(cyT+40),ox=Math.round(cxT),keep=W;introBase(B,ox,oy,now);introTint('rgb(250,220,190)');
+    W=B;const hy=Math.max(11*16+12,16*16+12+20-t*30);H.x=15*16+8;H.y=hy;H.dir=hy>11*16+12?'u':'d';H.moving=hy>11*16+12;H.walk=(H.walk||0)+1;H.inv=H.roll=H.dash=H.swing=H.spin=0;
+    try{drawHero(ox,oy,now)}catch(e){}W=keep;if(!H.moving&&Math.floor(t*2)%4===0)text('?',H.x-ox+6,H.y-oy-30,'#fff3b0')}
+  const V=vigSpr();if(V)g.drawImage(V,0,0)}
+function drawSmoke(ox,oy,col){const sm=INTRO.smoke;for(const p of sm){p.a+=.016;p.y-=.25;p.x+=.1}INTRO.smoke=sm.filter(p=>p.a<1.6).slice(-80);
+  for(const p of INTRO.smoke){const r=3+p.a*7;g.fillStyle=col+(0.55*(1-p.a/1.6)).toFixed(2)+')';g.fillRect(Math.round(p.x-ox-r/2),Math.round(p.y-oy-r/2),Math.round(r),Math.round(r))}}
+
+/* ----- v12: a little more comedy in the story ----- */
+const BOSSMORE={
+ forest:'A small sign is nailed to its trunk: "Please do not feed the tree." Someone has drawn a pumpkin next to it.',
+ mines:'The Warden\'s helmet creaks toward you. Somewhere inside it, a single turnip rolls around.',
+ marsh:'Gulpmaw burps. The whole marsh will smell like old socks for a week.',
+ spire:'The Emberking: Also, all sales are final. No refunds. Especially for heroes.',
+ grotto:'Old Clawmother clacks her claws in a rhythm. It might be a threat. It might be a song.',
+ crypt:'The Bone Regent: Do you know how many tax records this village has? I died of boredom. Twice.',
+ dunes:'Scarlet Sal: And no, I will not tell you where I got this hat.',
+ peaks:'The Thunder Roc squawks. Captain Gale pats it. "Easy, Sir Fluffington."',
+ rift:'The Colossus waves at you. A single pumpkin seed is stuck to its thumb.',
+ farm:'Big Bertha wobbles menacingly. Mostly, she just wobbles.'};
+const WINMORE={
+ forest:'It snores. Loudly. A family of squirrels moves out in protest.',
+ mines:'Wren will be thrilled. She says that pot makes the best soup in three valleys.',
+ marsh:'From somewhere in the reeds: "This is NOT over! ...Gulpmaw, have you seen my boots?"',
+ spire:'A singed flyer drifts past: "Torch sale this week only! 300 for the price of 299."',
+ grotto:'Clawmother looks back once, as if to say "You have not seen the last of me." Then she trips on a rock.',
+ crypt:'His last words: "Finally. A vacation."',
+ dunes:'As she runs, Sal shouts: "Tell the farmer I still want my pumpkin this week!"',
+ peaks:'Sir Fluffington looks relieved. It turns out he never liked heights.',
+ rift:'Somewhere far away, a man yells: "My COMPOST!"'};
+const BOSSQUIP={
+ forest:'Treant: GROOOW... ow. Splinters. OW.',
+ mines:'Warden: GUARD... THE... turnips?',
+ marsh:'Mags: Gulpmaw, do NOT swallow the hero! We talked about this!',
+ spire:'Emberking: You are getting soot on my nice floor!',
+ grotto:'Clawmother snaps twice. That was definitely rude.',
+ crypt:'Bone Regent: My knees! I mean, my knee bones!',
+ dunes:'Sal: Sandmaw, bite the HERO, not my hat!',
+ peaks:'Gale: Evasive moves, Sir Fluffington! No, not the loop again!',
+ rift:'The Colossus drops a chunk of compost. Nobody is happy about it.',
+ farm:'Horace: Not the face! Bertha does not HAVE a face, but still!'};
+const NPCQ={
+ bram:['Bram: I once forged a sword so sharp it cut the wind. The wind has not forgiven me.','Bram: Short? I am not short. I am efficiently built.','Bram: If you hear hammering at night, that is me. If you hear singing, that is also me. Sorry.'],
+ pip:['Pip: I counted the bandits during the raid. I got to seven, then I hid in a barrel.','Pip: Grandma Wren says I am the best lookout ever. I am also the only lookout.','Pip: Geese are not scared of anything. I asked one. It bit me.'],
+ marigold:['Marigold: The secret ingredient in my soup is love. And salt. Mostly salt.','Marigold: Do not tell Bram, but I put carrots in his stew. He thinks they are tiny sweet potatoes.','Marigold: A hero should eat three meals a day. Four if there is pie.'],
+ horace:['Horace: I started a club for people whose pumpkins rolled into ponds. So far it is just me.','Horace: Big Bertha is in a better place now. That place is pie.']};
+const FAINTQ=['They say you are heavier than you look.','Pip says you snored the whole way home.','Bram says the cart ride costs one copper. He is joking. Probably.','Someone left you a bowl of soup. It is still a little warm.','Wren patted your head and said "There, there."'];
+for(const z in BOSSMORE)if(STORY[z])STORY[z].boss.push(BOSSMORE[z]);
+for(const z in WINMORE)if(STORY[z])STORY[z].win.push(WINMORE[z]);
+let quipT=0;function quipToast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);clearTimeout(quipT);quipT=setTimeout(()=>e.style.opacity=0,3600)}
+function bossQuip(e){if(!e||e.quip||e.hp<=0||e.hp>e.mhp*.5)return;e.quip=1;const zi=W&&W.zone&&W.zone.id,q=BOSSQUIP[zi];if(q)quipToast(q)}
+
+
+/* ----- v12 balance: quicker early levels ----- */
+(function(){const done=new Set();for(const z of ZONES){const m=Math.max(1,1.5-z.ilv/50);
+  for(const f of z.floors){for(const t of [...f.foes,f.boss].filter(Boolean)){if(done.has(t)||!ENEMIES[t])continue;done.add(t);ENEMIES[t].xp=Math.round(ENEMIES[t].xp*m)}}}})();
+
+
+(function(){let tried=false;const inApp=()=>{try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
+  const once=()=>{if(tried)return;tried=true;document.removeEventListener('pointerdown',once,true);const d=document.documentElement,fn=d.requestFullscreen||d.webkitRequestFullscreen;
+    if(inApp()||document.fullscreenElement||!fn||window.top!==window.self)return;try{Promise.resolve(fn.call(d)).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}};
+  document.addEventListener('pointerdown',once,true)})();
+
+window.__hh={gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
