@@ -3,10 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hollowhearth</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<title>Hollowhearth</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="A small pixel-art action role-playing game for phones, played sideways. Create a hero by picking a race and a class, rebuild a ruined village with materials, and fight beasts in real time in a forest zone with a touch joystick and attack, skill and dodge buttons. Chiptune music and sound effects; a retro top-down adventure in the style of classic handheld action RPGs.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1108,12 +1105,12 @@ const BODYMAP={
 function raceMap(race,kind,fine){const K=BODYMAP[kind],m=K[race];if(!m)return null;
   const fy=v=>{if(!m.knots)return v;const k=m.knots;for(let i=1;i<k.length;i++)if(v<=k[i][0]){const[a0,b0]=k[i-1],[a1,b1]=k[i];return b0+(v-a0)*(b1-b0)/(a1-a0)}return v};
   const o={wp:false};
-  const fx=(v,row)=>o.wp?v+(m.wpx||0):K.cx+(v-K.cx)*(row<m.headEnd?m.head:m.body),R=Math.round;
+  const fx=(v,row)=>o.wp?v+(o.wdx!=null?o.wdx:(m.wpx||0)):K.cx+(v-K.cx)*(row<m.headEnd?m.head:m.body),R=Math.round;
   // fine=true: coordinates are the 2x portrait canvas, where base y = fine/2-6
   o.rect=(x,a,b,w,h)=>{for(let j=b;j<b+h;j++){let y0,y1,r,X0,X1;
       if(fine){const by=j/2-6;r=Math.floor(by);y0=R((fy(by)+6)*2);y1=R((fy(by+.5)+6)*2);X0=R(fx(a/2,r)*2);X1=R(fx((a+w)/2,r)*2);if(X1<=X0&&w>0)X1=X0+1;if(y1<=y0&&(r>=34&&r<42?0:1))y1=y0+1;
-        if(o.wp){X0=a+(m.wpx||0)*2;X1=X0+w}}
-      else{r=j;y0=R(fy(j));y1=R(fy(j+1));X0=R(fx(a,j));X1=R(fx(a+w,j));if(o.wp){X0=a+(m.wpx||0);X1=X0+w}}
+        if(o.wp){X0=a+Math.round((o.wdx!=null?o.wdx:(m.wpx||0))*2);X1=X0+w}}
+      else{r=j;y0=R(fy(j));y1=R(fy(j+1));X0=R(fx(a,j));X1=R(fx(a+w,j));if(o.wp){X0=a+(o.wdx!=null?o.wdx:(m.wpx||0));X1=X0+w}}
       if(y1>y0&&X1>X0)x.fillRect(X0,y0,X1-X0,y1-y0)}};
   return o}
 // hand-built hero art at twice the detail (32x32, shown at the normal size)
@@ -1258,7 +1255,9 @@ function detailPortrait(c,look){const x=c.getContext('2d'),RM=raceMap(look.race,
   // boots: laces and soles
   for(const bx of[26,42]){for(let i=0;i<3;i++){P('#e8d8b0',bx+3,98+i*3,1,1);P('#e8d8b0',bx+5,99+i*3,1,1);P('#e8d8b0',bx+4,100+i*3,1,1)}P('#140e08',bx,108,12,1);P(shadeCol('#ffffff',.9),bx+1,97,4,1)}
   // weapon edge light and groove
-  if(wp){if(RM)RM.wp=true;const wm=MAT[tierOf(wp)];if(cls0==='ranger'){for(let y=24;y<100;y+=6)P(wm.l,8+Math.round(((y-62)/38)**2*6),y,1,2)}
+  const PB=P;if(wp){const GP=wGrip(cls0),OFF=wOff(look.race,cls0),P0=PB;if(RM){RM.wp=true;RM.wdx=OFF}
+    const P=(col,a,b,w,h)=>{const bb=b+GP.dy*2;if(bb<=82&&bb+h>=74)return;RM?P0(col,a,b+GP.dy*2,w,h):P0(col,a+OFF*2,b+GP.dy*2,w,h)};
+    const wm=MAT[tierOf(wp)];if(cls0==='ranger'){for(let y=42;y<112;y+=6)P(wm.l,15-Math.round(((y-78)/36)**2*8),y,1,2)}
     else if(cls0==='paladin'){P(wm.l,6,18,18,1);P('#ffffff',8,19,2,2);P(wm.d,22,20,2,10)}
     else if(cls0==='warlock'){P('#ffffff',11,40,2,2);P('#e8c8ff',10,42,1,1)}
     else if(cls==='warrior'){P('#ffffff',10,26,1,46);P(wm.d,12,28,1,40);P(wm.l,13,28,1,40);P('#ffffff',11,24,1,1)}
@@ -1449,6 +1448,10 @@ const MAT=[ // material colors by item tier: main, dark, light
   {m:'#e8b84a',d:'#a87a22',l:'#fff4c0',w:'#8a5a2a',wd:'#5a3a18',c:'#d8b070',cd:'#9a7a44'},
   {m:'#7a8ab8',d:'#4a567e',l:'#e8f0ff',w:'#2a3048',wd:'#1a1e30',c:'#3a4a8a',cd:'#26305e'},
   {m:'#7a4ab8',d:'#4a2a7a',l:'#f0c8ff',w:'#2a1a3a',wd:'#1a1026',c:'#5a2a7a',cd:'#3a1a52'}];
+// where each weapon's grip sits (base portrait coords) and how far to lift it, so the fist closes on it
+function wGrip(cls0){const c=AC(cls0);if(cls0==='ranger')return{gc:8,dy:0};if(cls0==='paladin')return{gc:7,dy:0};if(cls0==='warlock')return{gc:7,dy:0};
+  if(c==='warrior')return{gc:6.5,dy:-1};if(c==='mage')return{gc:6.5,dy:0};return{gc:7,dy:-2}}
+function wOff(race,cls0){const K=BODYMAP.p,m=K[race],hc=m?K.cx+(10.5-K.cx)*m.body:10.5;return Math.round(hc-wGrip(cls0).gc)}
 function drawPortraitBase(look){
   const W=40,Hh=58,[c,x]=mk(W,Hh),RM=raceMap(look.race,'p'),P=(col,a,b,w,h)=>{x.fillStyle=col;if(RM)RM.rect(x,a,b,w,h);else x.fillRect(a,b,w,h)};
   const R=RACES[look.race],rp=R.pal,cls0=look.cls,cls=AC(cls0),hc=AH(cls0),G=look.gear,rc=it=>it?RARITY[it.r].c:null;
@@ -1516,13 +1519,18 @@ function drawPortraitBase(look){
     else{P(hm.w,11,3,18,7);P(hm.w,10,8,3,12);P(hm.w,27,8,3,12);P(hm.wd,24,3,5,6);P(hm.wd,27,8,3,12);P(ht,11,8,18,1);P(hm.w,12,2,16,1);P(hm.wd,12,9,2,9);P(hm.wd,26,9,1,9)}
   }
   // weapon in the right hand (viewer's left)
-  if(wp){if(RM)RM.wp=true;const wm=MAT[tierOf(wp)],wt=RARITY[wp.r].c;
-    if(cls0==='ranger'){for(let y=6;y<=50;y++){const bx=3+Math.round(((y-28)/22)**2*4);P(y%9===0?wm.wd:wm.w,bx,y,2,1)}P('#e8e0c8',7,7,1,43);P(wt,3,26,3,5);P(shadeCol(wt,.7),4,30,2,1)}
+  const PB=P;if(wp){const GP=wGrip(cls0),OFF=wOff(look.race,cls0),P0=PB,DY=GP.dy;if(RM){RM.wp=true;RM.wdx=OFF}
+    const P=(col,a,b,w,h)=>RM?P0(col,a,b+DY,w,h):P0(col,a+OFF,b+DY,w,h);
+    const wm=MAT[tierOf(wp)],wt=RARITY[wp.r].c;
+    if(cls0==='ranger'){for(let y=14;y<=51;y++){const bx=7-Math.round(((y-33)/18)**2*4);P(y%9===0?wm.wd:wm.w,bx,y,2,1)}P('#e8e0c8',3,16,1,34);P(wt,7,31,2,5);P(shadeCol(wt,.7),7,35,2,1)}
     else if(cls0==='paladin'){P('#5b3a1e',6,12,2,26);P('#3b2412',7,12,1,26);P(wm.m,1,5,12,8);P(wm.l,1,5,12,1);P(wm.l,1,5,1,8);P(wm.d,10,6,3,7);P(wt,1,9,12,1);P(wt,5,13,4,1);P(wt,6,37,2,2)}
     else if(cls0==='warlock'){P('#3a2a3a',6,18,2,18);P('#5a4a5a',6,18,1,18);P(wm.m,5,16,4,2);P(wt,4,11,6,5);P('#9aff8a',5,12,2,2);P('#ffffff',5,12,1,1);P(shadeCol(wt,.65),8,13,2,3)}
     else if(cls==='warrior'){P(wm.m,5,6,3,26);P(wm.l,5,6,1,25);P(wm.d,7,7,1,25);P(wm.m,6,5,1,1);P(wt,2,31,9,2);P('#5b3a1e',5,33,3,5);P(wt,5,38,3,2)}
     else if(cls==='mage'){P(wm.w,5,8,3,40);P(wm.wd,7,8,1,40);P(wt,3,3,7,6);P('#ffffff',4,4,2,2);P(shadeCol(wt,.7),7,6,2,3)}
     else{P(wm.m,6,24,2,9);P(wm.l,6,24,1,8);P(wt,4,33,6,1);P('#3b2412',6,34,2,3)}
+    if(RM)RM.wp=false;
+    // the fist closes over the grip
+    P0(skin,9,32,4,3);P0(shadeCol(skin,1.12),9,32,3,1);P0(skinD,9,34,4,1);P0(skinD,12,32,1,3);rg(G.ring2,9);
   }
   x.setTransform(1,0,0,1,0,0);outline(c,'#1e1512');
   const[o,ox]=mk(W,Hh);ox.fillStyle='rgba(0,0,0,.3)';ox.beginPath();ox.ellipse(20,56,12,2.5,0,0,7);ox.fill();
@@ -2832,24 +2840,32 @@ function handAt(f){const v=H.dir==='u'?'back':H.dir==='d'?'front':'side',m=BODYM
   if(v==='side'&&H.dir==='l')X=32-X;return[X,Y,v==='front'||H.dir==='l'?-1:1]}
 function heroFrameNo(){return H.moving?[1,0,2,0][Math.floor(H.walk/6)%4]:0}
 // draws the weapon with its grip in the hand. ang: 0 = held upright, otherwise the swing angle
-function drawHeld(it,x,y,ang){const m=MAT[tierOf(it)],cls=S.cls,[X,Y,s]=handAt(heroFrameNo()),OX=x-8,OY=y-15,rt=it.r>=2?RARITY[it.r].c:null;
+let HELDC=null;
+function drawHeld(it,x,y,ang){const m=MAT[tierOf(it)],cls=S.cls,[X0,Y0,s]=handAt(heroFrameNo()),X=Math.round(X0),Y=Math.round(Y0),OX=x-8,OY=y-15,rt=it.r>=2?RARITY[it.r].c:null;
   const sk=(RACES[S.race].pal||{}).s||'#e8b48a';
-  const Q=(col,a,b,w,h)=>{const xx=s>0?X+a:X-a-(w||1);g.fillStyle=col;g.fillRect(OX+Math.round(xx)/2,OY+Math.round(Y+b)/2,(w||1)/2,(h||1)/2)};
-  const fist=()=>{Q(sk,-1,-1,3,3);Q(shadeCol(sk,.75),-1,1,3,1)};
-  if(ang!=null){ // a swing: the blade sweeps out from the hand
-    const L={rogue:13,paladin:22,warrior:22}[cls]||20,cx=OX+X/2,cy=OY+Y/2,dx=Math.cos(ang),dy=Math.sin(ang);
-    for(let i=0;i<=L;i++){const px2=cx+dx*i/2,py2=cy+dy*i/2;
-      if(cls==='paladin'){if(i<L-7){g.fillStyle='#5b3a1e';g.fillRect(Math.round(px2*2)/2,Math.round(py2*2)/2,1,1)}else{g.fillStyle=i===L?m.l:m.m;g.fillRect(Math.round(px2*2)/2-1.5,Math.round(py2*2)/2-1.5,3.5,3.5)}}
-      else{g.fillStyle=i<3?'#5b3a1e':i===3?(rt||'#c9a227'):(i>L-3?m.l:m.m);const wd=i===3?2.5:1.5;g.fillRect(Math.round(px2*2)/2-wd/2,Math.round(py2*2)/2-wd/2,wd,wd);
-        if(i>3&&i%2){g.fillStyle=m.l;g.fillRect(Math.round(px2*2)/2-.5,Math.round(py2*2)/2-.5,.5,.5)}}}
-    g.fillStyle=sk;g.fillRect(Math.round(cx*2)/2-1,Math.round(cy*2)/2-1,2,2);return}
-  if(cls==='ranger'){for(let b=-15;b<=15;b++){const a=Math.round(3-(b/15)**2*3);Q(b%7===0?m.wd:m.w,a,b,2,1)}Q('#e8e0c8',-1,-14,1,28);if(rt)Q(rt,1,-2,3,3);fist();return}
-  if(cls==='paladin'){Q('#3b2412',-1,-16,3,22);Q('#6b4423',-1,-16,1,22);Q(m.m,-5,-24,11,9);Q(m.l,-5,-24,11,1);Q(m.l,-5,-24,1,9);Q(m.d,3,-23,3,8);Q(rt||m.d,-5,-19,11,1);fist();return}
-  if(cls==='warlock'){Q('#3a2a3a',-1,-12,2,18);Q('#5a4a5a',-1,-12,1,18);Q(m.m,-2,-14,4,2);Q(rt||'#7a4ab8',-3,-19,6,5);Q('#9aff8a',-2,-18,2,2);Q('#ffffff',-2,-18,1,1);fist();return}
-  if(cls==='mage'){Q(m.w,-1,-28,3,33);Q(m.wd,1,-28,1,33);Q(rt||m.l,-3,-34,7,6);Q('#ffffff',-2,-33,2,2);fist();return}
-  if(cls==='rogue'){Q(m.m,-1,-12,2,9);Q(m.l,-1,-12,1,8);Q(m.m,0,-13,1,1);Q(rt||'#c9a227',-3,-3,6,2);Q('#3b2412',-1,-1,2,4);fist();return}
-  // warrior sword
-  Q(m.m,-1,-22,3,18);Q(m.l,-1,-22,1,17);Q(m.d,1,-21,1,17);Q(m.m,0,-23,1,1);Q(rt||'#c9a227',-4,-4,9,2);Q('#5b3a1e',-1,-2,3,4);Q(rt||'#c9a227',-1,2,3,2);fist()}
+  const Q=(col,a,b,w,h)=>{const xx=s>0?X+a:X-a-(w||1);g.fillStyle=col;g.fillRect(OX+xx/2,OY+(Y+b)/2,(w||1)/2,(h||1)/2)};
+  const fist=()=>{Q(sk,-1,-1,3,3);Q(shadeCol(sk,1.12),-1,-1,2,1);Q(shadeCol(sk,.75),-1,1,3,1)};
+  if(ang!=null){ // a swing: the grip runs through the fist, the blade sweeps out from it
+    const L={rogue:13,paladin:22,warrior:22}[cls]||20,cx=OX+(X+.5*s)/2,cy=OY+(Y+.5)/2,dx=Math.cos(ang),dy=Math.sin(ang);
+    for(let i=-4;i<=L;i++){const px2=cx+dx*i/2,py2=cy+dy*i/2;
+      if(cls==='paladin'){if(i<L-7){g.fillStyle=i===-4?'#3b2412':'#5b3a1e';g.fillRect(Math.round(px2*2)/2-.5,Math.round(py2*2)/2-.5,1,1)}else{g.fillStyle=i===L?m.l:m.m;g.fillRect(Math.round(px2*2)/2-1.5,Math.round(py2*2)/2-1.5,3.5,3.5)}}
+      else{g.fillStyle=i===-4?(rt||'#c9a227'):i<4?'#5b3a1e':i===4?(rt||'#c9a227'):(i>L-3?m.l:m.m);const wd=i===4?2.5:i===-4?2:1.5;g.fillRect(Math.round(px2*2)/2-wd/2,Math.round(py2*2)/2-wd/2,wd,wd);
+        if(i>4&&i%2){g.fillStyle=m.l;g.fillRect(Math.round(px2*2)/2-.5,Math.round(py2*2)/2-.5,.5,.5)}}}
+    g.fillStyle=sk;g.fillRect(Math.round(cx*2)/2-.75,Math.round(cy*2)/2-.75,1.5,1.5);g.fillStyle=shadeCol(sk,.75);g.fillRect(Math.round(cx*2)/2-.75,Math.round(cy*2)/2+.25,1.5,.5);return}
+  const body=Q=>{
+    if(cls==='ranger'){for(let b=-15;b<=15;b++){const a=Math.round(3-(b/15)**2*3);Q(b%7===0?m.wd:m.w,a,b,2,1)}Q('#e8e0c8',-1,-14,1,28);if(rt)Q(rt,1,-2,3,3);return}
+    if(cls==='paladin'){Q('#3b2412',-1,-16,3,22);Q('#6b4423',-1,-16,1,22);Q(m.m,-5,-24,11,9);Q(m.l,-5,-24,11,1);Q(m.l,-5,-24,1,9);Q(m.d,3,-23,3,8);Q(rt||m.d,-5,-19,11,1);return}
+    if(cls==='warlock'){Q('#3a2a3a',-1,-12,2,18);Q('#5a4a5a',-1,-12,1,18);Q(m.m,-2,-14,4,2);Q(rt||'#7a4ab8',-3,-19,6,5);Q('#9aff8a',-2,-18,2,2);Q('#ffffff',-2,-18,1,1);return}
+    if(cls==='mage'){Q(m.w,-1,-28,3,33);Q(m.wd,1,-28,1,33);Q(rt||m.l,-3,-34,7,6);Q('#ffffff',-2,-33,2,2);return}
+    if(cls==='rogue'){Q(m.m,-1,-12,2,9);Q(m.l,-1,-12,1,8);Q(m.m,0,-13,1,1);Q(rt||'#c9a227',-3,-3,6,2);Q('#3b2412',-1,-1,2,4);return}
+    // warrior sword
+    Q(m.m,-1,-22,3,18);Q(m.l,-1,-22,1,17);Q(m.d,1,-21,1,17);Q(m.m,0,-23,1,1);Q(rt||'#c9a227',-4,-4,9,2);Q('#5b3a1e',-1,-2,3,4);Q(rt||'#c9a227',-1,2,3,2)};
+  if(H.dir==='l'||H.dir==='r'){ // side view: tilt the weapon forward from the hand
+    if(!HELDC)HELDC=mk(128,128);const[c2,x2]=HELDC;x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,128,128);
+    body((col,a,b,w,h)=>{const xx=s>0?64+a:64-a-(w||1);x2.fillStyle=col;x2.fillRect(xx,64+b,w||1,h||1)});
+    g.save();g.translate(OX+(X+.5*s)/2,OY+(Y+.5)/2);g.rotate(s>0?.6:-.6);g.imageSmoothingEnabled=false;g.drawImage(c2,-(64+.5*s)/2,-64.5/2,64,64);g.restore()}
+  else body(Q);
+  fist()}
 function drawEnt(e,cx,cy,now){const x=Math.round(e.x-cx),y=Math.round(e.y-cy);
   if(e.type==='elder'){shadow(x,y,10);g.drawImage(e.npc?npcSpr(e.npc).front[0]:ELDER,x-8,y-15-(Math.floor(now/600)%2));return}
   if(W.kind==='zone'&&!W.raid&&Math.hypot(e.x/16-H.x/16,e.y/16-H.y/16)>LIGHT+.5)return;
