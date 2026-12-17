@@ -1,4 +1,4 @@
-# Hollowhearth
+# Ashes of Oakhollow
 
 A pixel-art action RPG for phones, played in the browser in landscape.
 

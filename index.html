@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hollowhearth</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Ashes of Oakhollow</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="A small pixel-art action role-playing game for phones, played sideways. Create a hero by picking a race and a class, rebuild a ruined village with materials, and fight beasts in real time in a forest zone with a touch joystick and attack, skill and dodge buttons. Chiptune music and sound effects; a retro top-down adventure in the style of classic handheld action RPGs.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -276,7 +276,7 @@ textarea.code{width:100%;height:4.6em;resize:none;font:12px/1.35 ui-monospace,mo
   </div>
   <div id="dlg" class="ui" hidden><span id="dlgt"></span><b id="more">&#9660;</b></div>
   <div id="title">
-    <h1>Hollowhearth</h1>
+    <h1>Ashes of Oakhollow</h1>
     <p>Rebuild your village. Brave the wilds.</p>
     <button class="big" id="newb">New game</button>
     <button class="big ghost" id="contb" hidden>Continue</button>
@@ -289,7 +289,7 @@ textarea.code{width:100%;height:4.6em;resize:none;font:12px/1.35 ui-monospace,mo
 <script>
 {
 /* =========================================================
-   Hollowhearth: a tiny real-time action RPG demo.
+   Ashes of Oakhollow: a tiny real-time action RPG demo.
    Game content lives in the DATA section: add races, classes,
    enemies, zones, buildings and shop items as new entries.
    ========================================================= */
@@ -379,7 +379,7 @@ const ZONES=[
             {n:'Frozen Tunnels',foes:['slime','frostbat','kobold','golem']},
             {n:'Crystal Depths',foes:['golem','frostbat','kobold','slime'],boss:'warden'}],
     loot:{ore:5,stone:4,crystal:2,timber:1},bossLoot:['crystal','crystal','crystal','crystal','ore','ore','ore','ore','stone','stone','stone'],bossHint:'Frost creeps across the walls. Something huge guards the crystal vein.',
-    intro:['The old mine is colder than any winter. Kobolds have moved in, and the tunnels glitter with Frost Crystal.','Frost Crystal is new. The Jeweler in Hearthvale will need it.'],
+    intro:['The old mine is colder than any winter. Kobolds have moved in, and the tunnels glitter with Frost Crystal.','Frost Crystal is new. The Jeweler in Oakhollow will need it.'],
     win:['The Frostbound Warden shatters into a thousand shards!','Frostpeak Mines is cleared, and the path to Mirefen Marsh is open at the village gate.','Gather the crystals, then take the trail sign home.']},
   {id:'marsh',n:'Mirefen Marsh',theme:'marsh',music:'marsh',ilv:9,needs:'mines',
     floors:[{n:'Reed Shallows',foes:['toad','gnat','lurker','toad']},
@@ -438,7 +438,7 @@ Object.assign(ENEMIES,{
   colossus:{n:'The Rift Colossus',spr:'colossus',hp:7200,atk:100,def:33,spd:20,aggro:130,ai:'boss',boss:true,xp:10400,gold:[2600,2600],
     moves:{slam:.3,volley:.3,summon:.2,leap:.2},minion:'spawn',shot:'void',shots:[16,24],slamR:40,rage:'The Rift Colossus splits open with purple light!',col:['#2a1a3a','#7a4ab8','#e07aff']}
 });
-const winT=(boss,zn,next)=>[boss,zn+' is cleared'+(next?', and the road to '+next+' is open at the village gate.':'. Every road from Hearthvale is safe, for now.'),'Gather the spoils, then take the trail sign home.'];
+const winT=(boss,zn,next)=>[boss,zn+' is cleared'+(next?', and the road to '+next+' is open at the village gate.':'. Every road from Oakhollow is safe, for now.'),'Gather the spoils, then take the trail sign home.'];
 ZONES.push(
   {id:'spire',n:'Ashen Spire',theme:'ash',music:'ash',ilv:13,needs:'marsh',
     floors:[{n:'Cinder Steps',foes:['imp','hound','emberbat','imp']},{n:'Smoldering Halls',foes:['acolyte','magslime','hound','emberbat']},{n:'The Burning Crown',foes:['acolyte','hound','imp','magslime'],boss:'emberking'}],
@@ -475,9 +475,9 @@ const ZMAT=['ember','pearl','bone','glass','storm','rift'];
 // v8 story: the Red Kerchief bandits and Pumpwhistle Farm (all names original)
 {const BAND=(b,n,o)=>({...ENEMIES[b],n,spr:'bandit',ai:'melee',range:14,wind:.45,cd:1.1,dash:undefined,fly:undefined,shot:undefined,split:undefined,steal:true,...(o||{})});
  Object.assign(ENEMIES,{
-  cutpurse:BAND('goblin','Kerchief Cutpurse'),digger:BAND('kobold','Kerchief Digger'),bogrunner:BAND('lurker','Kerchief Bog-Runner'),
-  torchie:BAND('hound','Kerchief Torchbearer'),smuggler:BAND('drowned','Kerchief Smuggler'),graverob:BAND('ghoul','Kerchief Graverobber'),
-  lookout:BAND('ram','Kerchief Lookout'),
+  cutpurse:BAND('goblin','Ashen Cutpurse'),digger:BAND('kobold','Ashen Digger'),bogrunner:BAND('lurker','Ashen Bog-Runner'),
+  torchie:BAND('hound','Ashen Torchbearer'),smuggler:BAND('drowned','Ashen Smuggler'),graverob:BAND('ghoul','Ashen Graverobber'),
+  lookout:BAND('ram','Ashen Lookout'),
   hand:BAND('spawn','Hired Hand',{spr:'bandit2',hp:240,atk:78}),
   scarecrow:{...ENEMIES.stalker,n:'Angry Scarecrow',spr:'scarecrow',ai:'melee',range:14,wind:.5,cd:1.2,dash:undefined,hp:280,atk:80},
   crow:{...ENEMIES.vulture,n:'Field Crow',spr:'crow',hp:190,atk:76,def:18,xp:480,gold:[24,40]},
@@ -485,7 +485,7 @@ const ZMAT=['ember','pearl','bone','glass','storm','rift'];
   horace:{...ENEMIES.colossus,n:'Horace & Big Bertha',spr:'horace',hp:8200,atk:104,xp:12000,gold:[3000,3000],
     moves:{rush:.35,slam:.25,summon:.2,volley:.2},minion:'pumpling',shot:'seed',shots:[14,22],slamR:40,
     rage:'Big Bertha rolls with thirty years of fury!',col:['#e8862a','#a8501a','#4a8a3a']}});
- Object.assign(ENEMIES.raider,{n:'Kerchief Raider',spr:'bandit2'});
+ Object.assign(ENEMIES.raider,{n:'Ashen Raider',spr:'bandit2'});
  ENEMIES.gulpmaw.n='Mudfoot Mags & Gulpmaw';ENEMIES.wyrm.n='Scarlet Sal & Sandmaw';ENEMIES.roc.n='Captain Gale & the Roc';
  const add={forest:'cutpurse',mines:'digger',marsh:'bogrunner',spire:'torchie',grotto:'smuggler',crypt:'graverob',peaks:'lookout'};
  for(const z of ZONES)if(add[z.id])z.floors.forEach(f=>f.foes.push(add[z.id]));
@@ -543,7 +543,7 @@ function gearName(slot,cls,t){if(t<4){const L=GEARBASE[slot].names[cls]||GEARBAS
 // extra stats that Uncommon and better items roll; the first one names the item
 const AFFIX=[{k:'atk',p:'Sharp',v:l=>1+Math.round(l*.4)},{k:'def',p:'Sturdy',v:l=>1+Math.round(l*.25)},{k:'hp',p:'Hearty',v:l=>4+l*2},{k:'mp',p:'Mystic',v:l=>2+l},
   {k:'cr',p:'Keen',v:()=>.03},{k:'ev',p:'Nimble',v:()=>.03},{k:'spd',p:'Swift',v:()=>3}];
-const SUFFIX=['of the Grove','of Embers','of the Hawk','of Hearthvale','of Old Roots','of the Moon','of Deep Frost','of the Mire'];
+const SUFFIX=['of the Grove','of Embers','of the Hawk','of Oakhollow','of Old Roots','of the Moon','of Deep Frost','of the Mire'];
 const BAGMAX=24;
 const tierOf=it=>it.t||0;
 const slotKeys=it=>it.slot==='ring'?['ring1','ring2']:[it.slot];
@@ -861,7 +861,7 @@ function talentMenu(){heroTab='tal';const L=TALENTS[S.cls],sp=spentPts(),T0=L.fi
      el('button',{className:'opt tlearn',disabled:!can,on:()=>{S.tal[t.id]=r+1;S.tp--;delete S.talNote;TFX=null;SFX.level();if(t.cap)shake(4);hud();save();talentMenu()}},[el('span',{text:maxed?'Maxed':!open?'Locked':!S.tp?'No points':'Learn'})])]))}
   nodes.push(el('div',{className:'tgrid'},TR));
   if(sp)nodes.push(hall&&inV?opt('Reset talents for '+resetCost()+' gold','Get all '+sp+' points back to spend again.',()=>{S.gold-=resetCost();S.tp+=sp;S.tal={};TFX=null;SFX.build();hud();save();talentMenu()},S.gold<resetCost())
-    :opt('Reset talents',hall?'Visit the Training Hall in Hearthvale to reset.':'Rebuild the Training Hall in Hearthvale to reset your talents.',null,true));
+    :opt('Reset talents',hall?'Visit the Training Hall in Oakhollow to reset.':'Rebuild the Training Hall in Oakhollow to reset your talents.',null,true));
   const keep=!$('panel').hidden&&$('card').dataset.v==='tal';showPanel(nodes,true,keep);$('card').dataset.v='tal'}
 const resetCost=()=>10+S.lv*8;
 
@@ -1948,8 +1948,8 @@ function placeHero(tx,ty,dir){H.x=tx*16+8;H.y=ty*16+12;H.dir=dir;H.fx=0;H.fy=dir
 function enterVillage(first){
   W=makeVillage();placeNPCs();wxInit(rollWeather('village'));villageLights();clearWorld();renderMapImage();HS=heroSprites(S.race,S.cls,S.gear);
   placeHero(15,first?16:2,first?'u':'d');mode='world';$('title').hidden=true;showGameUI(true);setCtl();hud();save();music('village');
-  if(first)talk(['You reach Hearthvale the morning after a bandit raid. Smoke still rises from the roofs. An old woman waves you over from her cottage.','Drag on the '+(CTL.lefty?'right':'left')+' side of the screen to walk. Use the gold button to talk and interact.']);
-  else toast('Hearthvale');
+  if(first)talk(['You reach Oakhollow the morning after a bandit raid. Smoke still rises from the roofs. An old woman waves you over from her cottage.','Drag on the '+(CTL.lefty?'right':'left')+' side of the screen to walk. Use the gold button to talk and interact.']);
+  else toast('Oakhollow');
 }
 function villageUse(u){const ch=u.ch;
   if(ch==='M')return zoneMenu();
@@ -1960,24 +1960,24 @@ function villageUse(u){const ch=u.ch;
   if(BID[ch]){SFX.door();return buildingMenu(BID[ch])}
 }
 function petCat(c){c.pet=1.5;pop('♥',c.x,c.y-14,'#f29bb5');arp(['E5','G5','E5'],.09,'triangle',.07)}
-/* ===================== v8 STORY: The Red Kerchief Raids ===================== */
+/* ===================== v8 STORY: The Ashen Hand Raids ===================== */
 const STORY={
  forest:{ch:'The Morning After',goal:'Find out what is wrong in Whisperwood Forest and calm its guardian.',
   wren:['Wren: The bandits ran off through Whisperwood Forest. Since then the old Treant in the Heartwood has gone wild.','Wren: Go and see what they did to it. And bring back timber, stone and ore while you are there.'],
   boss:['The Treant\'s bark is smeared with bright green goo. It smells sweet, like candy and manure.','Treant: GROOOW... MUST... GROOOW...'],
   win:['The Treant sighs, shrinks a little, and falls fast asleep.'],
   clue:{n:'Sticky Tonic Bottle',d:'"Prize Grow-Tonic. Makes ANYTHING bigger! Do not feed to trees." Someone fed it to the Treant anyway.'}},
- mines:{ch:'Stolen Goods',goal:'Get Hearthvale\'s stolen things back from the bandit stash in Frostpeak Mines.',
+ mines:{ch:'Stolen Goods',goal:'Get Oakhollow\'s stolen things back from the bandit stash in Frostpeak Mines.',
   wren:['Wren: Grow-Tonic? That is a farmer\'s brew. Strange thing for bandits to carry.','Wren: The Red Kerchiefs stash their loot in Frostpeak Mines. My good soup pot is in there somewhere.'],
-  boss:['A huge suit of frozen armor stands guard over a pile of stolen Hearthvale goods.','A note is pinned to its chest: "Guard the loot. Paid in full: 40 turnips."'],
+  boss:['A huge suit of frozen armor stands guard over a pile of stolen Oakhollow goods.','A note is pinned to its chest: "Guard the loot. Paid in full: 40 turnips."'],
   win:['The Warden shatters, and Wren\'s soup pot rolls out of the pile!'],
   clue:{n:'Turnip Receipt',d:'"Paid to the Warden: 40 turnips." Who pays a guard in turnips?'}},
  marsh:{ch:'Mudfoot Mags',goal:'Defeat Mudfoot Mags, the bandit captain who rides a giant toad in Mirefen Marsh.',
   wren:['Wren: Turnips. How odd. One of the Kerchief captains, Mudfoot Mags, rides a giant toad in Mirefen Marsh.','Wren: She led the raid on us. Ask her who is paying.'],
-  boss:['Mudfoot Mags: Oi! Hearthvale sent a hero? Ha! The boss pays us double for every roof we burn.','Mudfoot Mags: Get them, Gulpmaw!'],
+  boss:['Mudfoot Mags: Oi! Oakhollow sent a hero? Ha! The boss pays us double for every roof we burn.','Mudfoot Mags: Get them, Gulpmaw!'],
   win:['Old Gulpmaw sinks into the mud. Mudfoot Mags hops off into the reeds, shouting rude words.'],
-  clue:{n:'Mags\'s Map',d:'A map of Hearthvale with every building circled. A note in the corner says "Especially the old Fair Grounds."'}},
- spire:{ch:'Three Hundred Torches',goal:'Find out who sold the bandits the torches that burned Hearthvale.',
+  clue:{n:'Mags\'s Map',d:'A map of Oakhollow with every building circled. A note in the corner says "Especially the old Fair Grounds."'}},
+ spire:{ch:'Three Hundred Torches',goal:'Find out who sold the bandits the torches that burned Oakhollow.',
   wren:['Wren: The Fair Grounds? We have not held the Harvest Fair in thirty years.','Wren: Those torches came from the Ashen Spire. The Emberking sells fire to anyone with coin. Find out who bought them.'],
   boss:['The Emberking: Torches? Yes, I sold the Kerchiefs three hundred. Business is business.','The Emberking: Nothing personal, little hero. Now burn!'],
   win:['The Emberking crumbles into cooling stone. His order book survives the heat.'],
@@ -1988,7 +1988,7 @@ const STORY={
   win:['Old Clawmother scuttles back into the deep water. One of her crates cracks open.'],
   clue:{n:'Smuggled Seeds',d:'A crate of seeds labeled "GIANT PUMPKIN. Grow your revenge!" Strange cargo for bandits.'}},
  crypt:{ch:'Old Records',goal:'Find out why the bandits hired the dead of Gloamhollow to dig through old village papers.',
-  wren:['Wren: Pumpkin seeds? Revenge? Now I am worried.','Wren: The Kerchiefs paid the Bone Regent to dig up Hearthvale\'s oldest records. What are they looking for?'],
+  wren:['Wren: Pumpkin seeds? Revenge? Now I am worried.','Wren: The Kerchiefs paid the Bone Regent to dig up Oakhollow\'s oldest records. What are they looking for?'],
   boss:['The Bone Regent: The living pay me to read dusty village papers. Such boring work.','The Bone Regent: I have earned a break. You will do nicely.'],
   win:['The Bone Regent falls to dust, crown and all. He was holding one very old page.'],
   clue:{n:'Old Fair Record',d:'"Harvest Fair, thirty years ago. Biggest Pumpkin: Horace P. Result: rolled down the hill into the pond. Whole village laughed."'}},
@@ -1996,13 +1996,13 @@ const STORY={
   wren:['Wren: Horace! Horace Pumpwhistle! His prize pumpkin rolled straight into the pond, and we all laughed until we cried.','Wren: I never thought he minded. The gang\'s war chief, Scarlet Sal, rides a wyrm in the Sunscar Dunes. She will know.'],
   boss:['Scarlet Sal: So you found out about the pumpkin farmer. He pays well, and he never stops talking about that pond.','Scarlet Sal: Dig in, Sandmaw!'],
   win:['The Sandmaw Wyrm crashes down. Scarlet Sal tips her hat and runs off over the dunes.'],
-  clue:{n:'Sal\'s Contract',d:'"Burn Hearthvale. Ruin the Fair Grounds. Payment: one pumpkin a week, forever." Signed with a muddy thumbprint.'}},
+  clue:{n:'Sal\'s Contract',d:'"Burn Oakhollow. Ruin the Fair Grounds. Payment: one pumpkin a week, forever." Signed with a muddy thumbprint.'}},
  peaks:{ch:'Captain Gale',goal:'Get past Captain Gale, the last bandit captain, in Stormcrown Peaks.',
   wren:['Wren: One pumpkin a week? Those bandits will never eat a vegetable again.','Wren: The last Kerchief captain, Captain Gale, keeps watch from Stormcrown Peaks on a thunder bird. Horace\'s farm must be past there.'],
   boss:['Captain Gale: Too late, hero. The farmer dug so deep for perfect pumpkin soil that he cracked the world open.','Captain Gale: The Hollow Rift is his now. Fly, Roc!'],
   win:['The Thunder Roc falls from the sky. Captain Gale lands in a snowbank and decides to retire.'],
   clue:{n:'Gale\'s Spyglass',d:'Through it, past the Hollow Rift, you can see a farm with one truly enormous pumpkin.'}},
- rift:{ch:'The Hole Horace Dug',goal:'Close the Hollow Rift before it swallows Horace\'s farm, and Hearthvale with it.',
+ rift:{ch:'The Hole Horace Dug',goal:'Close the Hollow Rift before it swallows Horace\'s farm, and Oakhollow with it.',
   wren:['Wren: He dug a hole in the world for pumpkin soil? That is Horace, all right.','Wren: Close that Rift before it swallows his farm and us with it. Then we can have a word with him.'],
   boss:['The Rift Colossus rises. It is made of rift stone and, by the smell of it, a lot of compost.'],
   win:['The Rift Colossus breaks apart and the Rift begins to close. A muddy farm road appears beyond it.'],
@@ -2023,6 +2023,56 @@ const STORY={
    'And so the Red Kerchief raids ended, not with a war, but with a pie-eating contest.'],
   clue:{n:'Blue Ribbon',d:'Wren made it herself. It says "Biggest Pumpkin, 30 years late." Horace has not stopped smiling.'}}
 };
+/* ----- v12c: serious story; the humor is saved for Horace's reveal. The gang is the Ashen Hand. ----- */
+Object.assign(STORY.forest,{ch:'The Morning After',goal:'Find out what is wrong in Whisperwood Forest and calm its guardian.',
+  wren:['Wren: The bandits fled through Whisperwood Forest. Since that night the old Treant in the Heartwood has gone wild.','Wren: Find out what they did to it. And bring back timber, stone and ore while you are there.'],
+  boss:['Thick green sap oozes from the Treant\'s bark. Something has poisoned its roots and driven it mad.','The Treant: GROOOW... MUST... GROOOW...'],
+  win:['The Treant shudders, shrinks back to its old size, and falls into a deep sleep.'],
+  clue:{n:'Growth Draught Flask',d:'A farmer\'s growth draught, far too strong for any field. Someone poured it on the Treant\'s roots. Scratched on the base: "Old Farm Road."'}});
+Object.assign(STORY.mines,{ch:'Stolen Goods',goal:'Get Oakhollow\'s stolen goods back from the bandit stash in Frostpeak Mines.',
+  wren:['Wren: A growth draught? That is a farmer\'s brew. Strange thing for bandits to carry.','Wren: The Ashen Hand hides its loot in Frostpeak Mines. The village bell is in there somewhere.'],
+  boss:['A huge suit of frozen armor stands guard over a pile of stolen Oakhollow goods.','A black handprint is burned into its chest plate. The mark of the Ashen Hand.'],
+  win:['The Warden shatters, and Oakhollow\'s old bronze bell rolls out of the pile.'],
+  clue:{n:'Warden\'s Pay Ledger',d:'"Paid to the Warden: forty sacks of grain, delivered from the Old Farm Road." Bandits do not grow grain.'}});
+Object.assign(STORY.marsh,{ch:'Mudfoot Mags',goal:'Defeat Mudfoot Mags, the bandit captain who rides a giant toad in Mirefen Marsh.',
+  wren:['Wren: Grain from the Old Farm Road. Someone out there is paying them. One of the Ashen Hand\'s captains, Mudfoot Mags, rides a giant toad in Mirefen Marsh.','Wren: She led the raid on us. Make her tell you who is paying.'],
+  boss:['Mudfoot Mags: Oakhollow sent a hero? Our patron pays double for every roof we burn.','Mudfoot Mags: Get them, Gulpmaw!'],
+  win:['Old Gulpmaw sinks into the mud. Mudfoot Mags escapes into the reeds, swearing revenge.'],
+  clue:{n:'Mags\'s Map',d:'A map of Oakhollow with every building circled. A note in the corner says "Especially the old Fair Grounds."'}});
+Object.assign(STORY.spire,{ch:'Three Hundred Torches',goal:'Find out who sold the bandits the torches that burned Oakhollow.',
+  wren:['Wren: The Fair Grounds? We have not held the Harvest Fair in thirty years.','Wren: Those torches came from the Ashen Spire. The Emberking sells fire to anyone with coin. Find out who bought them.'],
+  boss:['The Emberking: Torches? Yes, I sold the Ashen Hand three hundred. Business is business.','The Emberking: Nothing personal, hero. Now burn!'],
+  win:['The Emberking crumbles into cooling stone. His order book survives the heat.'],
+  clue:{n:'Torch Order',d:'"300 torches. Bill to H.P., at the end of the Old Farm Road." Who is H.P.?'}});
+Object.assign(STORY.grotto,{ch:'The Smugglers\' Cove',goal:'Search the bandits\' supply cave in Saltmere Grotto.',
+  wren:['Wren: H.P.... I know those letters from somewhere, long ago. I cannot place them.','Wren: Smugglers bring the gang\'s supplies into Saltmere Grotto. Old Clawmother guards their crates.'],
+  boss:['Crates marked with black handprints fill the cave. Old Clawmother crouches over them.','She snaps her claws. Someone has been feeding her well.'],
+  win:['Old Clawmother sinks back into the deep water. One of her crates cracks open.'],
+  clue:{n:'Sealed Seed Crate',d:'Seed and growth draught by the cartload, every crate sealed with the same initials: H.P.'}});
+Object.assign(STORY.crypt,{ch:'Old Records',goal:'Find out why the bandits hired the dead of Gloamhollow to search the village\'s oldest records.',
+  wren:['Wren: Seeds and growth draughts. Whoever this is, they are a farmer, and a rich one.','Wren: The Ashen Hand paid the Bone Regent to dig up Oakhollow\'s oldest records. What are they looking for?'],
+  boss:['The Bone Regent: The living paid me to search the village records. Now I will add you to them.','The Bone Regent: Kneel, hero.'],
+  win:['The Bone Regent falls to dust, crown and all. In his hand is one very old page.'],
+  clue:{n:'Old Fair Record',d:'"Harvest Fair, thirty years ago. Entrant: Horace P. He left the Fair Grounds that night and swore Oakhollow would remember him."'}});
+Object.assign(STORY.dunes,{ch:'Scarlet Sal',goal:'Defeat Scarlet Sal, the Ashen Hand\'s war chief, and her wyrm in the Sunscar Dunes.',
+  wren:['Wren: Horace... Horace Pumpwhistle. He farmed the land past the old road. After that Fair he never spoke to any of us again.','Wren: Thirty years of silence. The gang\'s war chief, Scarlet Sal, rides a wyrm in the Sunscar Dunes. She will know what he wants.'],
+  boss:['Scarlet Sal: So you found the farmer\'s name. He pays in gold, and he has waited a very long time for this.','Scarlet Sal: Dig in, Sandmaw!'],
+  win:['The Sandmaw Wyrm crashes down. Scarlet Sal flees over the dunes.'],
+  clue:{n:'Sal\'s Contract',d:'"Burn Oakhollow. Ruin the Fair Grounds. Payment in full on delivery." Signed with a muddy thumbprint and the initials H.P.'}});
+Object.assign(STORY.peaks,{ch:'Captain Gale',goal:'Get past Captain Gale, the last bandit captain, in Stormcrown Peaks.',
+  wren:['Wren: Ruin the Fair Grounds. All of this, for something that happened at a Fair?','Wren: The last captain of the Ashen Hand, Captain Gale, keeps watch from Stormcrown Peaks on a thunder bird. Horace\'s farm must lie beyond.'],
+  boss:['Captain Gale: You are too late. The farmer dug so deep beneath his fields that he cracked the world open.','Captain Gale: The Hollow Rift is his now. Fly, Roc!'],
+  win:['The Thunder Roc falls from the sky. Captain Gale drops her weapons and surrenders.'],
+  clue:{n:'Gale\'s Spyglass',d:'Through it, past the Hollow Rift, you can see a lone farmhouse. In its field, something huge waits under a canvas sheet.'}});
+Object.assign(STORY.rift,{ch:'The Hole Horace Dug',goal:'Close the Hollow Rift before it swallows Horace\'s farm, and Oakhollow with it.',
+  wren:['Wren: He tore open the world itself. Whatever he is growing out there, it cannot be good.','Wren: Close that Rift before it swallows his farm and us with it. Then we face Horace.'],
+  boss:['The Rift Colossus rises from the broken ground, made of rift stone and dark soil.'],
+  win:['The Rift Colossus breaks apart and the Rift begins to close. A muddy farm road appears beyond it.'],
+  clue:{n:'Worn Shovel',d:'Worn down to the handle from years of digging. Burned into the wood: H. Pumpwhistle.'}});
+STORY.farm.wren=['Wren: Pumpwhistle Farm lies just past the old Rift. Thirty years of anger end there.','Wren: Be careful. Whatever is under that sheet, he has been growing it for a long time.'];
+STORY.farm.boss=['The canvas sheet slides away. Beneath it sits the biggest pumpkin you have ever seen.','Horace: THIRTY YEARS! Thirty years ago, at the Harvest Fair, my prize pumpkin rolled down the hill...','Horace: ...straight into the duck pond. And the whole village LAUGHED.','Horace: This is Big Bertha, the biggest pumpkin ever grown. And this time, NOBODY is laughing!'];
+STORY.farm.win=STORY.farm.win.map(l=>l.replace('And so the Red Kerchief raids ended','And so the Ashen Hand raids ended'));
+
 const STORYORDER=['forest','mines','marsh','spire','grotto','crypt','dunes','peaks','rift','farm'];
 function storyStage(){let i=0;while(i<STORYORDER.length&&S.cleared[STORYORDER[i]])i++;return i}
 function hasClue(id){return!!((S.clues&&S.clues[id])||S.cleared[id])}
@@ -2037,18 +2087,18 @@ const NPCDEF={
 const NPCSPR={};function npcSpr(k){if(!NPCSPR[k]){const d=NPCDEF[k];NPCSPR[k]=heroSprites(d.race,d.cls,{})}return NPCSPR[k]}
 function npcLines(k){const s=storyStage(),b=S.built,end=!!S.cleared.farm;
   if(k==='bram'){if(end)return['Bram: Horace is fixing roofs now. Badly. But he is fixing them.'];
-    if(s>=7)return['Bram: Horace Pumpwhistle? He used to buy nails from me. Always the big nails. For pumpkin fences.'];
-    if(s>=4)return['Bram: Torches from the Ashen Spire, eh? I knew that soot smelled expensive.'];
+    if(s>=7)return['Bram: Horace Pumpwhistle. He used to buy nails from me, years ago. Kept to himself. I never thought he would do this.'];
+    if(s>=4)return['Bram: Torches from the Ashen Spire. Someone planned this raid with care, and paid well for it.'];
     if(b.smithy)return['Bram: The forge is hot again. Bring me better metals and I will make you better gear.'];
-    return['Bram: They smashed my anvil. MY ANVIL. Bring timber and stone, and I will make those bandits pay in horseshoes.']}
+    return['Bram: They smashed my anvil and burned my forge. Bring timber and stone, and we will build it again.']}
   if(k==='pip'){if(end)return['Pip: The Harvest Fair is coming back! I am entering a turnip. It is small, but it has heart.'];
     if(s>=6)return['Pip: Grandma Wren says there used to be a Harvest Fair, with pie. Why did it stop?'];
     if(s>=3)return['Pip: No raids since you started fighting back. I think the bandits are scared of you!'];
-    return['Pip: I am the village lookout now! If I see a red kerchief, I ring the bell. Very loudly.']}
+    return['Pip: I am the village lookout now. If I see the Ashen Hand coming, I ring the bell.']}
   if(k==='marigold'){if(end)return['Marigold: Horace ordered forty pumpkin pies. Forty. He says it is for "research".'];
-    if(s>=6)return['Marigold: Thirty years ago my pie won the Fair. The same year Horace\'s pumpkin... oh dear.'];
+    if(s>=6)return['Marigold: Thirty years ago my pie won the Fair. I remember a farmer storming off that night. I never knew why.'];
     if(b.tavern)return['Marigold: Eat before you head out. A full hero is a strong hero.'];
-    return['Marigold: Bring me Marsh Herbs and the Tavern will serve soup again. Bandits hate soup. Probably.']}
+    return['Marigold: Bring me Marsh Herbs and the Tavern can serve hot meals again.']}
   if(k==='horace')return pick([['Horace: Bertha the Second is coming along nicely. Do NOT push her down any hills.'],['Horace: Sorry about the roofs. And the torches. And the Treant. Mostly the Treant.'],['Horace: The bandits still send me letters asking for pumpkins. I send them turnips.']]);
   return['...']}
 function placeNPCs(){if(!W||W.kind!=='village')return;W.ents=W.ents.filter(e=>!e.npc);for(const k in NPCDEF){const d=NPCDEF[k];if(d.show())W.ents.push({type:'elder',npc:k,x:d.at[0]*16+8,y:d.at[1]*16+12})}}
@@ -2056,20 +2106,20 @@ function npcTalk(k){const q=NPCQ[k];if(q&&R()<.35)return talk([pick(q)]);return 
 function storyWin(z){const T=STORY[z.id],lines=z.id==='farm'?[...T.win]:T?[...T.win,'Clue found: '+T.clue.n+'. It is in your Journal.',...(z.win||[]).slice(1)]:[...(z.win||[])];
   (async()=>{await talk(lines);if(z.id==='farm'&&!S.ended){S.ended=true;save();showEnding()}})()}
 function showEnding(){resetInput();const t=st(),cl=CLASSES[S.cls].n,rc=RACES[S.race].n;
-  showPanel([el('h3',{text:'The End'}),el('p',{text:'Hearthvale is rebuilt, the Red Kerchiefs have scattered, and the Harvest Fair is back on. Thank you for playing!'}),
+  showPanel([el('h3',{text:'The End'}),el('p',{text:'Oakhollow is rebuilt, the Ashen Hand has scattered, and the Harvest Fair is back on. Thank you for playing!'}),
     el('p',{text:S.name+', '+rc+' '+cl+', level '+S.lv+'. Clues found: '+STORYORDER.filter(hasClue).length+' of '+STORYORDER.length+'.'}),
-    el('p',{text:'Your adventure goes on. Keep exploring, finding gear and growing stronger. Horace now lives in Hearthvale.'}),
+    el('p',{text:'Your adventure goes on. Keep exploring, finding gear and growing stronger. Horace now lives in Oakhollow.'}),
     opt('Keep playing',null,closePanel)])}
 function journalMenu(){heroTab='story';const s=storyStage(),cur=STORYORDER[Math.min(s,STORYORDER.length-1)],done=s>=STORYORDER.length,ST=STORY[cur];
   const nb=Object.keys(BUILDINGS).length,nbuilt=Object.keys(BUILDINGS).filter(k=>S.built[k]).length;
   const nodes=[el('h3',{text:'Journal'}),
     el('div',{className:'lbl',text:done?'The story is complete':'Chapter '+(s+1)+': '+ST.ch}),
-    el('p',{text:done?'You settled the Harvest Feud. Hearthvale is safe, and the Fair is coming back.':ST.goal}),
-    el('div',{className:'lbl',text:'Rebuild Hearthvale: '+nbuilt+' of '+nb+' done'})];
+    el('p',{text:done?'You settled the Harvest Feud. Oakhollow is safe, and the Fair is coming back.':ST.goal}),
+    el('div',{className:'lbl',text:'Rebuild Oakhollow: '+nbuilt+' of '+nb+' done'})];
   for(const id in BUILDINGS)if(!S.built[id]){const st=nextStep(id);{const o=opt(BUILDINGS[id].n+', step '+(bst(id)+1)+' of 3',NPCDEF[PLAN[id].who].n+' needs '+costText(st[1])+' for: '+st[0]+'.',null,true);o.className+=' mini';nodes.push(o)}}
-  const dq=S.dq||0;nodes.push(el('div',{className:'lbl',text:'Defend Hearthvale'}));
+  const dq=S.dq||0;nodes.push(el('div',{className:'lbl',text:'Defend Oakhollow'}));
   nodes.push(el('p',{text:dq===0?(allBuilt()?'Talk to Pip. Pip has seen something on the ridge.':'Rebuild every building first. Then the village will need defenses.'):
-    S.raidNext?'The bandits will attack the next time you come home. Be ready!':dq>=7?'Hearthvale is defended. Raids repelled: '+(S.raids||0)+'.':''}));
+    S.raidNext?'The bandits will attack the next time you come home. Be ready!':dq>=7?'Oakhollow is defended. Raids repelled: '+(S.raids||0)+'.':''}));
   for(const id of['walls','tower','traps'])if(dq>=DEFQ[id]){const s3=bst(id),st=nextStep(id);{const o=opt(DEFN[id].n+(s3>=3?', built':', step '+(s3+1)+' of 3'),st?NPCDEF[PLAN[id].who].n+' needs '+costText(st[1])+' for: '+st[0]+'.':DEFN[id].d,null,true);o.className+=' mini';nodes.push(o)}}
   nodes.push(el('p',{className:'hint',text:'Materials you carry are lost if you fall. Bring them home to keep them.'}));
   nodes.push(el('div',{className:'lbl',text:'Clues'}));
@@ -2080,12 +2130,12 @@ function journalMenu(){heroTab='story';const s=storyStage(),cur=STORYORDER[Math.
 
 function elderTalk(){const s=storyStage(),cur=STORYORDER[s],b=S.built;
   if(!S.metWren){S.metWren=true;S.story1=true;save();return talk([
-    'Wren: You came! Welcome to Hearthvale, '+S.name+'. Or what is left of it.',
-    'Wren: Bandits in red kerchiefs rode in with torches last night. They burned half the village and ran off laughing.',
+    'Wren: You came! Welcome to Oakhollow, '+S.name+'. Or what is left of it.',
+    'Wren: Bandits of the Ashen Hand rode in with torches last night. They burned half the village and ran off laughing.',
     'Wren: Will you help us? Rebuild our homes, make us strong enough to stop the next raid, and find out who sent them.',
     'Wren: Gather timber, stone and ore out there and bring it home. Bram needs help with the Smithy first.',
     'Wren: Your Journal on the Hero screen keeps track of what we learn.',...STORY.forest.wren])}
-  if(!S.story1){S.story1=true;save();return talk(['Wren: '+S.name+', I keep thinking about the raid that burned us. That was the Red Kerchief gang, and bandits do not pick a sleepy village for no reason.',
+  if(!S.story1){S.story1=true;save();return talk(['Wren: '+S.name+', I keep thinking about the raid that burned us. That was the Ashen Hand, and bandits do not pick a quiet village for no reason.',
     'Wren: Let us find out who sent them. I started a Journal for you on the Hero screen.',...(cur?STORY[cur].wren:[])])}
   if(!b.smithy)return talk(['Wren: Bram needs help rebuilding the Smithy. Talk to him by the plot on the left.']);
   if(!b.store)return talk(['Wren: Next, Tobin\'s General Store on the right. He has a list for you.']);
@@ -2095,7 +2145,7 @@ function elderTalk(){const s=storyStage(),cur=STORYORDER[s],b=S.built;
 }
 function elderTalkOld(){
   if(!S.metWren){S.metWren=true;save();return talk([
-    'Wren: You came! Welcome to Hearthvale, '+S.name+'.','Wren: Beasts from Whisperwood Forest tore this place apart. Most folk fled.',
+    'Wren: You came! Welcome to Oakhollow, '+S.name+'.','Wren: Beasts from Whisperwood Forest tore this place apart. Most folk fled.',
     'Wren: The forest is full of timber, stone and ore. Bring materials home and we can rebuild.',
     'Wren: The Smithy on the left first, then the General Store on the right.',
     'Wren: Keep any gear you find out there. Tap Hero at the top to see it and put it on.',
@@ -2107,7 +2157,7 @@ function elderTalkOld(){
   if(!S.cleared.forest)return talk(['Wren: Something ancient stirs in the Heartwood, the deepest part of the forest. Upgrade your gear at the Smithy before you face it.','Wren: The other empty plots can be rebuilt too. Walk up to one to see what it needs.',...tip]);
   if(!S.cleared.mines)return talk(['Wren: The Treant is at rest, bless you. The old road to Frostpeak Mines is open from the gate.','Wren: Kobolds have dug in there. They say the deep tunnels glitter with Frost Crystal, and our Jeweler will need it.',...tip]);
   if(!S.cleared.marsh)return talk(['Wren: Frostpeak is quiet now. South of the gate lies Mirefen Marsh, and something huge croaks out there at night.','Wren: Bring back Marsh Herbs and the Tavern can open again. A hot meal before a trip does wonders.',...tip]);
-  return talk(['Wren: Forest, mines and marsh, all safe again. Hearthvale owes you everything, '+S.name+'.','Wren: Travelers talk of an Ashen Spire far to the east. That is a story for another day.',...tip]);
+  return talk(['Wren: Forest, mines and marsh, all safe again. Oakhollow owes you everything, '+S.name+'.','Wren: Travelers talk of an Ashen Spire far to the east. That is a story for another day.',...tip]);
 }
 function buildingMenu(id){const B=BUILDINGS[id];if(!S.built[id])return projectMenu(id);
   if(false){const ok=canPay(B.cost);
@@ -2136,15 +2186,15 @@ function sellMenu(){const nodes=[el('h3',{text:'Sell gear'}),el('p',{text:'You h
   S.inv.slice().sort((a,b)=>sellValue(a)-sellValue(b)).forEach(it=>nodes.push(itemOpt(it,itemName(it)+' for '+sellValue(it)+' gold',RARITY[it.r].n+' '+KINDN[it.slot]+'. '+statText(it),()=>{S.inv.splice(S.inv.indexOf(it),1);S.gold+=sellValue(it);SFX.coin();hud();save();sellMenu()})));
   nodes.push(opt('Back',null,storeMenu));showPanel(nodes)}
 /* ===================== WORLD MAP ===================== */
-const MAPLOC={village:[132,90,'Hearthvale'],forest:[72,56,'Whisperwood'],mines:[188,38,'Frostpeak'],marsh:[66,128,'Mirefen'],spire:[196,114,'Ashen Spire'],
+const MAPLOC={village:[132,90,'Oakhollow'],forest:[72,56,'Whisperwood'],mines:[188,38,'Frostpeak'],marsh:[66,128,'Mirefen'],spire:[196,114,'Ashen Spire'],
   grotto:[24,84,'Saltmere'],crypt:[136,138,'Gloamhollow'],dunes:[250,134,'Sunscar'],peaks:[256,32,'Stormcrown'],rift:[256,92,'Hollow Rift'],farm:[222,70,'Pumpwhistle']};
-const ZBLURB={farm:'A muddy farm past the old Rift, with angry scarecrows and very large pumpkins. Horace Pumpwhistle lives here.',forest:'Shady woods full of rats, goblins and hawks. The Enraged Treant rules the deep woods.',
+const ZBLURB={farm:'A dark farm past the old Rift, its fields guarded by scarecrows. Horace Pumpwhistle lives here.',forest:'Shady woods full of rats, goblins and hawks. The Enraged Treant rules the deep woods.',
   mines:'Frozen tunnels where kobolds dig for Frost Crystal. The Frostbound Warden guards the deepest vein.',
-  marsh:'A misty bog full of toads and Kerchief bandits. Mudfoot Mags rides Old Gulpmaw here.',
+  marsh:'A misty bog full of toads and Ashen Hand bandits. Mudfoot Mags rides Old Gulpmaw here.',
   spire:'A tower of black stone in the ash fields, home to fire imps. The Emberking rules from the top.',
   grotto:'A sea cave under the western cliffs, full of crabs, eels and glowing jellies. Old Clawmother guards the deep pool.',
   crypt:'Old tombs under a forgotten graveyard where the dead walk. The Bone Regent sits on his throne below.',
-  dunes:'Hot sand and buried ruins, home to Kerchief raiders and scorpions. Scarlet Sal rides the Sandmaw Wyrm.',
+  dunes:'Hot sand and buried ruins, home to Ashen Hand raiders and scorpions. Scarlet Sal rides the Sandmaw Wyrm.',
   peaks:'The highest mountains in the land, where the storm never stops. Captain Gale flies the Thunder Roc from the top.',
   rift:'A glowing crack in the world. Strange things crawl out of it, and the Rift Colossus waits at its heart.'};
 let mapSel=null,WMAP=null,WMAPK='';
@@ -2234,7 +2284,7 @@ function zoneMenu(){
     const p=el('button',{className:'pin'+(mapSel===id?' on':'')+(lock?' lock':'')+(z&&S.cleared[id]?' done':''),on:()=>{mapSel=id;zoneMenu()}},[el('span',{text:n}),lock?el('small',{text:'Locked'}):null]);
     p.style.left=(a/288*100)+'%';p.style.top=((b+(id==='mines'||id==='peaks'?13:9))/168*100)+'%';p.setAttribute('aria-label',n+(lock?', locked':''));return p});
   const info=[];
-  if(mapSel==='village'){info.push(el('h3',{text:'Hearthvale'}),el('p',{className:'sub',text:'You are here.'}),el('p',{text:'Your village. Rest by the campfire, visit the shops and rebuild with what you bring home.'}),opt('Stay in the village',null,closePanel))}
+  if(mapSel==='village'){info.push(el('h3',{text:'Oakhollow'}),el('p',{className:'sub',text:'You are here.'}),el('p',{text:'Your village. Rest by the campfire, visit the shops and rebuild with what you bring home.'}),opt('Stay in the village',null,closePanel))}
   else{const z=ZONES.find(q=>q.id===mapSel),open=zOpen(z),prev=z.needs&&ZONES.find(q=>q.id===z.needs);
     info.push(el('h3',{text:z.n}),el('p',{className:'sub',text:z.locked?(open?'Coming in a later version.':'Locked'):!open?'Locked':S.cleared[z.id]?'Boss defeated. Gear level '+z.ilv+' and up.':'Gear level '+z.ilv+' and up.'}),el('p',{text:ZBLURB[z.id]||''}));
     if(z.locked)info.push(el('p',{className:'hint',text:open?'This place will open in a later version.':'Defeat the boss of '+prev.n+' to unlock the road.'}));
@@ -2460,7 +2510,7 @@ function mainButton(){if(sayRes)return adv();if(mode!=='world'||busy)return;cons
 /* ----- home ----- */
 async function goHome(fainted){
   const b={...S.bag},lost=Object.keys(MATS).filter(k=>b[k]).map(k=>b[k]+' '+MATS[k]);let lines;
-  if(fainted){for(const k in b)b[k]=0;lines=['You wake up by the campfire. Wren\'s scouts carried you home. '+pick(FAINTQ)]}else lines=['You follow the trail back to Hearthvale.'];
+  if(fainted){for(const k in b)b[k]=0;lines=['You wake up by the campfire. Wren\'s scouts carried you home. '+pick(FAINTQ)]}else lines=['You follow the trail back to Oakhollow.'];
   const got=Object.keys(MATS).filter(k=>b[k]).map(k=>b[k]+' '+MATS[k]);for(const k in b)S.mats[k]+=b[k];S.bag=emptyMats();S.meal=null;S.sparred=false;
   if(fainted)lines.push(lost.length?'You dropped everything you were carrying: '+lost.join(', ')+'. Your gold and gear are safe.':'You were not carrying any materials, so nothing was lost.');
   else lines.push(got.length?'You brought home '+got.join(', ')+'.':'You came home with no materials this time.');
@@ -2505,7 +2555,7 @@ function update(dt){
     if(busy)return;
     const tc=tileAt(H.x/16|0,(H.y-3)/16|0);
     if(tc!==H.lastTile){H.lastTile=tc;
-      if(tc==='<'){resetInput();showPanel([el('h3',{text:'Head home?'}),el('p',{text:'Return to Hearthvale with everything in your bag.'}),opt('Go home',bagSummary(),()=>{closePanel();goHome(false)}),opt('Keep exploring',null,closePanel)])}
+      if(tc==='<'){resetInput();showPanel([el('h3',{text:'Head home?'}),el('p',{text:'Return to Oakhollow with everything in your bag.'}),opt('Go home',bagSummary(),()=>{closePanel();goHome(false)}),opt('Keep exploring',null,closePanel)])}
       if(tc==='>'){resetInput();enterZone(W.zone,W.fi+1)}}
   }
 }
@@ -2637,14 +2687,14 @@ function vigSpr(){if(VIG&&VIG.width===VW&&VIG.height===VH)return VIG;try{const[c
 /* ===================== v8 MATERIALS: gathering, villager requests, defenses, raids ===================== */
 // Every rebuild and defense project, step by step. Change the numbers here to rebalance.
 const PLAN={
- smithy:{who:'bram',steps:[['Clear the rubble',{stone:3},'Bram: First, haul away this broken stone. I cannot work on a pile of rocks.'],['Raise the frame',{timber:5},'Bram: Now timber for the frame and the roof beams.'],['A new anvil',{ore:2,stone:1},'Bram: Last, iron for a new anvil. They smashed my old one. MY ANVIL.']]},
- store:{who:'tobin',steps:[['Sweep out the ashes',{stone:2},'Tobin: Stone to patch the floor, so my customers stop falling in holes.'],['New shelves',{timber:6},'Tobin: Shelves! A shop with no shelves is just a room.'],['A lock for the cash box',{ore:2},'Tobin: And iron for a good lock. I have learned my lesson about bandits.']]},
- hall:{who:'holt',steps:[['Clear the yard',{stone:6},'Sergeant Holt: The training yard is full of rubble. Clear it.'],['Training dummies',{timber:8},'Holt: Timber for dummies. Something to hit that does not hit back.'],['Weapon racks',{ore:3,stone:2},'Holt: Iron for the weapon racks, and we are open.']]},
- apoth:{who:'fennel',steps:[['Dig out the cellar',{stone:5},'Sister Fennel: My cellar is buried. Stone to shore up the walls, please.'],['Shelves and tables',{timber:8},'Fennel: Timber for shelves. Potions do not like the floor.'],['A copper still',{ore:3,stone:1},'Fennel: Iron for a still, and I can brew again.']]},
+ smithy:{who:'bram',steps:[['Clear the rubble',{stone:3},'Bram: First, haul away this broken stone. I cannot work on a pile of rocks.'],['Raise the frame',{timber:5},'Bram: Now timber for the frame and the roof beams.'],['A new anvil',{ore:2,stone:1},'Bram: Last, iron for a new anvil. They smashed my old one.']]},
+ store:{who:'tobin',steps:[['Sweep out the ashes',{stone:2},'Tobin: Stone to patch the floor. The fire left holes everywhere.'],['New shelves',{timber:6},'Tobin: Timber for new shelves, so I can stock goods again.'],['A lock for the cash box',{ore:2},'Tobin: And iron for a good lock. I have learned my lesson about bandits.']]},
+ hall:{who:'holt',steps:[['Clear the yard',{stone:6},'Sergeant Holt: The training yard is full of rubble. Clear it.'],['Training dummies',{timber:8},'Holt: Timber for training dummies. Our people need to learn to fight.'],['Weapon racks',{ore:3,stone:2},'Holt: Iron for the weapon racks, and we are open.']]},
+ apoth:{who:'fennel',steps:[['Dig out the cellar',{stone:5},'Sister Fennel: My cellar is buried. Stone to shore up the walls, please.'],['Shelves and tables',{timber:8},'Fennel: Timber for shelves and tables to work at.'],['A copper still',{ore:3,stone:1},'Fennel: Iron for a still, and I can brew again.']]},
  jewel:{who:'gilda',steps:[['Stone workbench',{stone:8},'Gilda: A jeweler needs a steady bench. Stone, and lots of it.'],['A strongbox',{ore:6},'Gilda: Iron for a strongbox. The bandits will not get my gems twice.'],['Polishing wheel',{crystal:4,ore:2},'Gilda: Frost Crystal for the polishing wheel. It has to sparkle.']]},
- tavern:{who:'marigold',steps:[['New walls',{timber:10,stone:4},'Marigold: First, walls. Soup tastes better without wind in it.'],['A big kitchen',{stone:2,ore:2},'Marigold: Stone and iron for a proper oven.'],['Fill the pantry',{herb:5},'Marigold: Marsh Herbs for the pantry, and the Tavern opens!']]},
+ tavern:{who:'marigold',steps:[['New walls',{timber:10,stone:4},'Marigold: First, walls. The Tavern needs to stand again.'],['A big kitchen',{stone:2,ore:2},'Marigold: Stone and iron for a proper oven.'],['Fill the pantry',{herb:5},'Marigold: Marsh Herbs for the pantry, and the Tavern opens!']]},
  walls:{who:'bram',steps:[['North stakes',{timber:16},'Bram: Sharp timber stakes along the north side. Bring me timber, lots of it.'],['South and side stakes',{timber:14,stone:4},'Bram: Now the south and the sides, so they can only come through the gates.'],['Stone footings',{stone:14,ore:6},'Bram: Stone footings, so nobody can push the stakes over.']]},
- tower:{who:'pip',steps:[['Stone base',{stone:14},'Pip: A watchtower! It needs a strong stone base first.'],['Frame and ladder',{timber:14,ore:4},'Pip: Timber for the frame, and a ladder. A tall one!'],['Roof and bell',{ore:8,crystal:4},'Pip: Iron for a bell and crystal for the lookout lamp. Then I can see EVERYTHING.']]},
+ tower:{who:'pip',steps:[['Stone base',{stone:14},'Pip: A watchtower! It needs a strong stone base first.'],['Frame and ladder',{timber:14,ore:4},'Pip: Timber for the frame, and a ladder. A tall one!'],['Roof and bell',{ore:8,crystal:4},'Pip: Iron for a bell and crystal for the lookout lamp. Then nothing gets past us.']]},
  traps:{who:'holt',steps:[['Spikes by the north gate',{ore:8,timber:6},'Holt: Iron spikes by the north gate. Bandits hate surprises.'],['Snares on the south road',{ore:8,herb:6},'Holt: Snares on the south road. Marsh Herb rope holds best.'],['Traps at every gate',{ore:12,crystal:6},'Holt: More traps, better traps. Crystal triggers do not rust.']]}};
 const DEFN={walls:{n:'Palisade Walls',d:'Wooden walls around the village. Fewer raiders get in, and only through the gates.'},
  tower:{n:'Watchtower',d:'A lookout tower. An archer on top shoots at raiders.'},traps:{n:'Gate Traps',d:'Spike traps on the roads in. They hurt raiders and stop them in their tracks.'}};
@@ -2668,21 +2718,21 @@ function projectMenu(id){const P=PLAN[id],st=nextStep(id),who=NPCDEF[P.who].n,s=
     opt('Close',null,closePanel)])}
 function finishProj(id){renderMapImage();closePanel();SFX.build();
   if(BUILDINGS[id]){S.built[id]=true;villageLights();renderMapImage();save();const L=['The villagers pitch in. The '+BUILDINGS[id].n+' is open for business!'];
-    if(allBuilt())L.push('Every building in Hearthvale stands again! Pip looks worried about something, though.');return talk(L)}
-  const L={walls:['Bram: The walls are up! Let them come.','Pip: Um. I think they heard you. I can see kerchiefs on the ridge.'],
-    tower:['Pip climbs straight to the top. Pip: I can see my house from here! And, um, bandits.'],
+    if(allBuilt())L.push('Every building in Oakhollow stands again! Pip looks worried about something, though.');return talk(L)}
+  const L={walls:['Bram: The walls are up! Let them come.','Pip: They are already coming. I can see the Ashen Hand on the ridge.'],
+    tower:['Pip climbs straight to the top. Pip: I can see the whole valley from here. And bandits on the move.'],
     traps:['Holt: Every road in is a bad day for bandits now.','Pip: The big one is coming. The Quartermaster himself.']}[id];
   if(S.dq===DEFQ[id]){S.dq++;S.raidNext=true}save();return talk([...L,'The bandits will attack the next time you come home from an adventure.'])}
 /* ----- villager talk ----- */
 const npcTalk0=npcTalk;
 npcTalk=function(k){
-  if(k==='pip'&&allBuilt()&&!S.dq){S.dq=1;save();return talk(['Pip: '+S.name+'! I saw red kerchiefs on the ridge again, watching us.','Pip: Now that Hearthvale is rebuilt, it is worth robbing again. They will be back.','Bram: Then we build a wall. Bring me timber, lots of it.','New quest: help Bram build the Palisade Walls. Your Journal has the details.'])}
+  if(k==='pip'&&allBuilt()&&!S.dq){S.dq=1;save();return talk(['Pip: '+S.name+'! I saw the Ashen Hand on the ridge again, watching us.','Pip: Now that Oakhollow is rebuilt, it is worth robbing again. They will be back.','Bram: Then we build a wall. Bring me timber, lots of it.','New quest: help Bram build the Palisade Walls. Your Journal has the details.'])}
   const own=Object.keys(PLAN).find(id=>PLAN[id].who===k&&projOpen(id));if(own)return projectMenu(own);
   if(k==='pip'&&S.raidNext)return talk(['Pip: They are gathering on the ridge. Next time you come home, be ready!']);
   if(k==='pip'&&S.dq>=7)return talk(['Pip: Nobody gets past my tower. NOBODY.']);
   return npcTalk0(k)};
 const npcLines0=npcLines;
-npcLines=function(k){const L={tobin:['Tobin: Potions, tonics, and nothing stolen. Probably.'],holt:[bst('traps')>=3?'Sergeant Holt: Every gate is a bad day for bandits now.':'Sergeant Holt: Swing, dodge, swing. Again.'],
+npcLines=function(k){const L={tobin:['Tobin: Potions and tonics, at fair prices for those who rebuilt this place.'],holt:[bst('traps')>=3?'Sergeant Holt: Every gate is a bad day for bandits now.':'Sergeant Holt: Swing, dodge, swing. Again.'],
   fennel:['Sister Fennel: A potion a day keeps the bandits away. That is not how it works, but it rhymes.'],gilda:['Gilda: Bring me crystal and I will make you sparkle.']}[k];return L||npcLines0(k)};
 /* ----- gathering ----- */
 const NODEI={};
@@ -2731,17 +2781,17 @@ function drawTower(cx,cy,now){const s=bst('tower'),X=TWR[0]*16-cx,Y=TWR[1]*16+30
 function drawTraps(cx,cy,now){const L=W.traps||trapList().map(p=>({x:p[0]*16+8,y:p[1]*16+10,t:0}));for(const t of L){const x=Math.round(t.x-cx),y=Math.round(t.y-cy),up=t.t>0;
   g.fillStyle='#2a2a30';g.fillRect(x-5,y-3,10,7);g.fillStyle='#5a5a62';g.fillRect(x-4,y-2,8,5);g.fillStyle=up?'#e07a5a':'#c8ccd4';for(let i=0;i<4;i++)g.fillRect(x-4+i*2+(i>1?1:0),y-(up?4:1),1,up?4:2)}}
 /* ----- raids ----- */
-const RAIDZ={id:'raid',n:'Hearthvale',theme:'village',music:'boss',ilv:1,loot:{timber:3,stone:3,ore:2},bossLoot:[]};
+const RAIDZ={id:'raid',n:'Oakhollow',theme:'village',music:'boss',ilv:1,loot:{timber:3,stone:3,ore:2},bossLoot:[]};
 function raidDue(){return!!S.raidNext||((S.dq||0)>=7&&R()<.2)}
 function raidFoes(){const L=[['cutpurse',1],['digger',5],['bogrunner',9],['torchie',13],['smuggler',19],['graverob',25],['raider',31],['lookout',37],['hand',46]].filter(a=>a[1]<=S.lv+2);return L.slice(-2).map(a=>a[0])}
-async function startRaid(){SFX.bell();buzz(200);await talk(['CLANG CLANG CLANG! Pip is ringing the bell like crazy.','Pip: Red kerchiefs at the gates! Everybody inside!']);enterRaid()}
+async function startRaid(){SFX.bell();buzz(200);await talk(['The alarm bell rings out across the village.','Pip: The Ashen Hand is at the gates! Everybody inside!']);enterRaid()}
 function enterRaid(){const v=makeVillage(),final=S.dq===6,ws=bst('walls'),n=Math.max(4,6+Math.min(4,S.raids||0)-ws)+(final?2:0);RAIDZ.ilv=Math.max(1,S.lv-1);
   const gates=ws>=2?[[15,2],[15,16]]:[[15,2],[15,16],[3,9],[28,9]],foes=raidFoes(),ents=[];
   for(let i=0;i<n;i++){const[gx,gy]=gates[i%gates.length],e=mkEnemy(pick(foes),gx*16+8+ri(-6,6),gy*16+12+ri(-3,3),1);ents.push(e)}
   if(ents.length>3)makeElite(ents[3],1);
   if(final){const L=mkEnemy(foes[foes.length-1],15*16+8,2*16+12,2);makeElite(L,2);L.D={...(L.D||ENEMIES[L.type]),n:'Grizzle the Quartermaster'};L.hp=L.mhp=Math.round(L.mhp*1.6);L.leader=1;ents.push(L)}
   for(const e of ents){e.D={...(e.D||ENEMIES[e.type]),aggro:900};e.st='chase';e.aggro=true;e.raider=1;e.cd=1.2}
-  W={...v,kind:'zone',raid:true,zone:RAIDZ,fi:1,floor:{n:'Hearthvale'},blasts:[],ents,critters:[],seen:v.grid.map(r=>r.map(()=>true)),boss:null,nodes:[],tarrows:[],twt:1,
+  W={...v,kind:'zone',raid:true,zone:RAIDZ,fi:1,floor:{n:'Oakhollow'},blasts:[],ents,critters:[],seen:v.grid.map(r=>r.map(()=>true)),boss:null,nodes:[],tarrows:[],twt:1,
     traps:trapList().map(p=>({x:p[0]*16+8,y:p[1]*16+10,t:0}))};
   villageLights();wxInit(null);clearWorld();renderMapImage();HS=heroSprites(S.race,S.cls,S.gear);placeHero(15,9,'u');mode='world';busy=false;setCtl();hud();music('boss');
   toast(final?'The final raid! Grizzle leads '+(ents.length-1)+' bandits':'Raid! Drive off '+ents.length+' bandits');if(final)setTimeout(()=>{if(W&&W.raid)talk(['Grizzle the Quartermaster: You took back EVERYTHING we stole! Do you know how hard it is to steal things?','Grizzle: Get them, lads!'])},600)}
@@ -2760,8 +2810,8 @@ function bankBag(){const b=S.bag,got=Object.keys(MATS).filter(k=>b[k]).map(k=>b[
 async function raidWon(){W.won=true;busy=true;resetInput();await sleep(800);const dq=S.dq||0,final=dq===6;S.raids=(S.raids||0)+1;S.raidNext=false;
   const gold=Math.round((30+S.lv*8)*(final?3:1));S.gold+=gold;const got=bankBag();let L;
   if(dq===2)L=['The last bandit drops a sack and runs for the trees.','Pip: We did it! They could not get past the walls!','Bram: They will bring more next time. We need eyes up high.','Pip: A watchtower? YES. I will draw the plans!'];
-  else if(dq===4)L=['The bandits scatter, yelling about arrows.','Sergeant Holt: Good work. One more thing would make the roads a nightmare for them. Traps.'];
-  else if(final)L=['Grizzle the Quartermaster: My kerchief! You cut my favorite kerchief!','Grizzle: That is it. I quit. I am going to be a baker.','Wren: Hearthvale is safe. Truly safe. Thank you, '+S.name+'.'];
+  else if(dq===4)L=['The bandits scatter under the watchtower\'s arrows.','Sergeant Holt: Good work. One more thing would make the roads a nightmare for them. Traps.'];
+  else if(final)L=['Grizzle the Quartermaster: Enough! Fall back, all of you!','Grizzle and the last of the Ashen Hand flee into the hills. They will not be back.','Wren: Oakhollow is safe. Truly safe. Thank you, '+S.name+'.'];
   else L=['The raiders run off, leaving behind what they stole.'];
   if(dq===2||dq===4||final)S.dq=dq+1;
   L.push('You earned '+gold+' gold'+(got.length?' and recovered '+got.join(', '):'')+'.');
@@ -2973,7 +3023,7 @@ async function makeSaveCode(s){const j=JSON.stringify(s||S);let tag='J',u=new Te
   const body=b64e(u);return'HH1'+tag+'-'+body+'-'+codeSum(body)}
 // returns {s} with a checked save, or {err} with a plain reason
 async function readSaveCode(txt){const t=String(txt||'').replace(/\s+/g,'');const m=/^HH1([ZJ])-([A-Za-z0-9+/=]+)-([0-9a-f]{8})$/.exec(t);
-  if(!m)return{err:'That does not look like a Hollowhearth save code. Copy the whole code, from HH1 to the end.'};
+  if(!m)return{err:'That does not look like an Ashes of Oakhollow save code. Copy the whole code, from HH1 to the end.'};
   if(codeSum(m[2])!==m[3])return{err:'Part of that code is missing or changed. Copy the whole code again.'};
   try{let u=b64d(m[2]);if(m[1]==='Z'){const st2=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));u=new Uint8Array(await new Response(st2).arrayBuffer())}
     const s=JSON.parse(new TextDecoder().decode(u));
@@ -2989,7 +3039,7 @@ function backupMenu(){heroTab='set';const ta=el('textarea',{className:'code',rea
   const nodes=[tabBar('set'),el('h3',{text:'Save backup'}),
     el('p',{text:'Your hero is saved only in this browser. Copy this code and keep it somewhere safe, like a note or an email to yourself. Paste it back here on any phone to get your hero back.'}),ta,
     opt('Copy code',S.backedUp?'Last copied '+new Date(S.backedUp).toLocaleDateString()+'.':'Not copied yet.',copy)];
-  if(navigator.share)nodes.push(opt('Share code','Send it to your notes or email.',()=>{navigator.share({title:'Hollowhearth save',text:code}).then(()=>{S.backedUp=Date.now();save()},()=>{})}));
+  if(navigator.share)nodes.push(opt('Share code','Send it to your notes or email.',()=>{navigator.share({title:'Ashes of Oakhollow save',text:code}).then(()=>{S.backedUp=Date.now();save()},()=>{})}));
   nodes.push(opt('Load a save code','Replaces the hero on this device. You will be asked first.',()=>loadCodeMenu(false)));
   if(hasUndo())nodes.push(opt('Undo the last load','Brings back '+undoHero()+'.',()=>confirmReplace(JSON.parse(localStorage.getItem(UNDOKEY)),true)));
   nodes.push(opt('Back',null,settingsMenu));showPanel(nodes);$('card').dataset.v='backup'}
@@ -3066,10 +3116,10 @@ const ac=()=>S.ach.c,cnt=(k)=>ac()[k]||0;
 const FEATS=[
   {id:'forest',n:'Into the Woods',d:'Beat the boss of Whisperwood Forest.',ok:()=>!!S.cleared.forest,r:{title:'Treant Tamer'}},
   {id:'kills',n:'Monster Hunter',d:'Defeat 250 enemies.',goal:250,p:()=>cnt('k'),r:{trail:'leaves'}},
-  {id:'bandits',n:'Kerchief Collector',d:'Defeat 100 Red Kerchief bandits.',goal:100,p:()=>cnt('band'),r:{title:'Bandit Bane'}},
+  {id:'bandits',n:'Hand Breaker',d:'Defeat 100 Ashen Hand bandits.',goal:100,p:()=>cnt('band'),r:{title:'Bandit Bane'}},
   {id:'champs',n:'Champion Slayer',d:'Defeat 25 champions.',goal:25,p:()=>cnt('champ'),r:{aura:'gold'}},
   {id:'chests',n:'Treasure Hunter',d:'Open 40 chests.',goal:40,p:()=>cnt('chest'),r:{trail:'coins'}},
-  {id:'rebuilt',n:'Hearthvale Rebuilt',d:'Rebuild all six buildings.',goal:6,p:()=>Object.keys(BUILDINGS).filter(k=>S.built[k]).length,r:{title:'Hearthwarden'}},
+  {id:'rebuilt',n:'Oakhollow Rebuilt',d:'Rebuild all six buildings.',goal:6,p:()=>Object.keys(BUILDINGS).filter(k=>S.built[k]).length,r:{title:'Hearthwarden'}},
   {id:'raids',n:'Hold the Wall',d:'Win 3 bandit raids.',goal:3,p:()=>S.raids||0,r:{aura:'frost'}},
   {id:'untouched',n:'Untouched',d:'Beat a zone boss without getting hit.',ok:()=>!!cnt('clean'),r:{aura:'moon'}},
   {id:'horace',n:'Flawless Harvest',d:'Beat Horace without ever falling at Pumpwhistle Farm.',ok:()=>!!cnt('horace'),r:{title:'Champion of the Fair'}},
@@ -3078,7 +3128,7 @@ const FEATS=[
   {id:'zones',n:'Trailblazer',d:'Beat every zone boss.',goal:10,p:()=>SETORDER.filter(id=>S.cleared[id]).length,r:{trail:'stars'}},
   {id:'pet',n:'Best Friends',d:'Raise a companion to level 10.',goal:10,p:()=>Math.max(0,...Object.values(S.pets||{}).map(p=>p.lv||1)),r:{trail:'hearts'}},
   {id:'rich',n:'Deep Pockets',d:'Hold 3000 gold at once.',goal:3000,p:()=>S.gold,r:{title:'Moneybags'}},
-  {id:'lv50',n:'Legend of Hearthvale',d:'Reach level 50.',goal:50,p:()=>S.lv,r:{title:'Legend of Hearthvale'}}];
+  {id:'lv50',n:'Legend of Oakhollow',d:'Reach level 50.',goal:50,p:()=>S.lv,r:{title:'Legend of Oakhollow'}}];
 const featDone=f=>f.ok?f.ok():f.p()>=f.goal;
 const rewardText=r=>r.title?'Title: '+r.title:r.aura?'Aura: '+AURAS[r.aura].n:'Trail: '+TRAILS[r.trail].n;
 let featBusy=false;
@@ -3181,12 +3231,12 @@ const GOOSE=(()=>{const rows=["..ww....","..wwo...","..ww....","..ww....","wwwww
 const PUMPK=(()=>{const rows=["...g...","..gg...",".ooooo.","ooOoOoo","ooOoOoo","ooOoOoo",".ooooo."],pal={g:'#4a8a3a',o:'#e8862a',O:'#c4661a'};
   const[c,x]=mk(7,7);rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i,j,1,1)}}));return c})();
 function introLines(){const rc=RACES[S.race].n,cl=CLASSES[S.cls].n;return[
-  ['calm','Hearthvale. A sleepy little village, famous for its soup, its pies, and absolutely nothing else.'],
-  ['raid','Then one night, the Red Kerchief gang came charging over the hill with three hundred torches.'],
-  ['goose','One bandit tripped over a goose. The goose won. Everyone else kept charging.'],
-  ['ash','By morning, half the village was ash. Oddly, every single pumpkin was left without a scratch.'],
-  ['hill','On a far-off hill, somebody laughed. Then sneezed. Then laughed again, a little less impressively.'],
-  ['hero','And that is when a '+rc+' '+cl+' named '+S.name+' wandered down the road, looking for breakfast.']]}
+  ['calm','Oakhollow. A quiet village of farmers and craftsfolk, at the edge of the wild lands.'],
+  ['raid','Then one night, a bandit gang called the Ashen Hand came over the hill with three hundred torches.'],
+  ['goose','They burned homes, smashed the forge, and carried off everything of value.'],
+  ['ash','By morning, half the village was ash. Strangely, the pumpkin field beside it was left untouched.'],
+  ['hill','On a far hill, a lone figure watched the fires burn. Then it turned away and was gone.'],
+  ['hero','Days later, a '+rc+' '+cl+' named '+S.name+' came down the road to Oakhollow, answering a call for help.']]}
 function introWorlds(){const keepW=W,kb=S.built,kbs=S.bstage;
   S.built={};for(const k in BUILDINGS)S.built[k]=true;W=makeVillage();villageLights();renderMapImage();INTRO.wA=W;
   S.built={};S.bstage={};W=makeVillage();villageLights();renderMapImage();INTRO.wB=W;
@@ -3198,8 +3248,8 @@ async function playIntro(done){INTRO={i:0,t0:performance.now(),skip:false,smoke:
   const sk=el('button',{className:'opt mini',text:'Skip',on:()=>{if(INTRO){INTRO.skip=true;if(sayRes)sayRes()}}});sk.id='introskip';
   sk.style.cssText='position:absolute;top:10px;right:12px;z-index:6;width:auto;min-width:0;padding:6px 14px';$('game').append(sk);
   const L=introLines();
-  for(let i=0;i<L.length&&!INTRO.skip;i++){INTRO.i=i;INTRO.k=L[i][0];INTRO.t0=performance.now();
-    if(INTRO.k==='raid')music('boss');if(INTRO.k==='ash')music('village');await say(L[i][1])}
+  for(let i=0;i<L.length&&!INTRO.skip;i++){INTRO.i=i;INTRO.k=L[i][0];INTRO.t0=performance.now();INTRO.smoke=[];
+    if(INTRO.k==='raid')music('boss');if(INTRO.k==='hero')music('village');await say(L[i][1])}
   sk.remove();$('dlg').hidden=true;S.introSeen=true;Object.assign(H,keepH);INTRO=null;mode=keepMode==='intro'?'world':keepMode;busy=false;music('village');
   if(done)done();else{if(W){renderMapImage();mode='world';showGameUI(true);setCtl()}}}
 function introBase(Wv,ox,oy,now){const keep=W;W=Wv;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.drawImage(Wv.img,-ox-PAD*16,-oy-PAD*16);
@@ -3219,72 +3269,51 @@ function drawIntro(now){if(!INTRO||!INTRO.wA)return;const t=(now-INTRO.t0)/1000,
     for(const l of A.lights)introGlow(l.x-ox,l.y-oy,l.r*.6,'rgba(255,200,120,.3)');
     const burn=Math.min(1,t/3);for(const id in BUILDINGS){const[bx,by]=BUILDINGS[id].at,ph=(bx*7+by*3)%10/10;if(ph<burn){for(let j=0;j<3;j++){const fx2=bx*16+10+j*12-ox,fy=by*16+8-oy;introFlame(fx2,fy,now,1.2);introGlow(fx2,fy-3,22,'rgba(255,120,40,.4)')}}}
     const span=VW+220;for(let b=0;b<7;b++){const x=((VW+40+b*30-t*62)%span+span)%span-60,y=VH*.36+(b%3)*14+(b%2)*5;introBandit(x,y,now,-1,true)}}
-  else if(k==='goose'){g.save();g.scale(2,2);const VW2=VW/2,VH2=VH/2,ox=Math.round(15*16-VW2/2),oy=Math.round(12*16-VH2*.55);introBase(A,ox,oy,now);g.restore();introTint('rgb(80,88,150)');
-    const tt=t%6,gy=VH*.52,gx=VW*.5;let bx,fall=0,gdx=0,gdir=-1;
-    if(tt<1.4){bx=VW+10-tt*((VW/2+10)/1.4)}else if(tt<3){bx=gx+6;fall=Math.min(1,(tt-1.4)*5)}else{bx=gx+6-(tt-3)*90;gdx=-(tt-3.2)*90;gdir=-1}
-    if(tt>=3.2)g.drawImage(GOOSE.l,Math.round(gx+gdx*1-8),Math.round(gy-16+(Math.floor(now/90)%2)),16,16);else g.drawImage(tt>1.4&&tt<3?(Math.floor(now/80)%2?GOOSE.l:GOOSE.r):GOOSE.l,Math.round(gx-8),Math.round(gy-16-(tt>1.4&&tt<3?Math.abs(Math.sin(now/70))*4:0)),16,16);
-    g.save();g.translate(Math.round(bx),Math.round(gy));g.scale(2,2);introBandit(0,0,now,-1,!fall,fall);g.restore();
-    if(tt>1.4&&tt<3.2)text('HONK!',gx-4,gy-34-(tt-1.4)*4,'#fff3b0');if(tt>1.6&&tt<3)text('oof',bx+10,gy-26,'#f3ead2')}
+  else if(k==='goose'){const[bx0,by0]=BUILDINGS.tavern.at,VW2=VW/2,VH2=VH/2,cx=bx0*16+24,cy=by0*16+18,ox=Math.round(cx-VW2/2),oy=Math.round(cy-VH2*.42);
+    g.save();g.scale(2,2);introBase(A,ox,oy,now);g.restore();introTint('rgb(80,88,150)');
+    const tt=t%6,lit=tt>1.9?Math.min(1,(tt-1.9)/1.6):0,S2=(wx,wy)=>[(wx-ox)*2,(wy-oy)*2];
+    for(let j=0;j<4;j++){if(j/4>=lit)continue;const[fx2,fy]=S2(bx0*16+6+j*12,by0*16+6+(j%2)*3);introFlame(fx2,fy,now,2.2);introGlow(fx2,fy-6,40,'rgba(255,120,40,.5)')}
+    if(lit>0&&R()<.5)INTRO.smoke.push({x:S2(bx0*16+6+R()*40,0)[0],y:S2(0,by0*16)[1],a:0});drawSmoke(0,0,'rgba(40,36,44,');
+    const gy=S2(0,by0*16+50)[1],stop=S2(bx0*16+34,0)[0];let bx,torch=true;
+    if(tt<1.5)bx=VW+20-(VW+20-stop)*(tt/1.5);else if(tt<1.9)bx=stop;else{bx=stop+(tt-1.9)*120;torch=false}
+    if(tt>=1.5&&tt<1.9){const p=(tt-1.5)/.4,[rx,ry]=S2(bx0*16+20,by0*16+8),tx=bx+(rx-bx)*p,ty=gy-30+(ry-gy+30)*p-Math.sin(p*3.14)*30;introFlame(tx,ty,now,1.6)}
+    g.save();g.translate(Math.round(bx),Math.round(gy));g.scale(2,2);introBandit(0,0,now,tt<1.9?-1:1,torch);g.restore()}
   else if(k==='ash'){const ox=Math.round(cxT+Math.sin(t/3)*8),oy=Math.round(cyT);introBase(B,ox,oy,now);introTint('rgb(178,168,166)');
     if(R()<.5)INTRO.smoke.push({x:ox+VW*(.1+R()*.8),y:oy+VH*(.3+R()*.3),a:0});drawSmoke(ox,oy,'rgba(90,86,84,');
-    const pts=[[.3,.62],[.38,.66],[.46,.6],[.62,.64],[.7,.6]];pts.forEach(([px3,py3],i)=>{const x=Math.round(VW*px3),y=Math.round(VH*py3);g.drawImage(PUMPK,x-7,y-7,14,14);
-      if(Math.floor(now/400+i*1.7)%4===0){g.fillStyle='#fff3b0';g.fillRect(x+5,y-8,1,3);g.fillRect(x+4,y-7,3,1)}})}
+    const pts=[[.3,.62],[.38,.66],[.46,.6],[.62,.64],[.7,.6]];pts.forEach(([px3,py3],i)=>{const x=Math.round(VW*px3),y=Math.round(VH*py3);g.drawImage(PUMPK,x-7,y-7,14,14)})}
   else if(k==='hill'){const sky=g.createLinearGradient(0,0,0,VH);sky.addColorStop(0,'#0b0f24');sky.addColorStop(1,'#2a2448');g.fillStyle=sky;g.fillRect(0,0,VW,VH);
     for(let i=0;i<40;i++){const sx=(i*73)%VW,sy=(i*37)%Math.round(VH*.6);g.fillStyle=(Math.floor(now/500+i)%5)?'#c8d0f0':'#ffffff';g.fillRect(sx,sy,1,1)}
     g.fillStyle='#f4ecc8';g.beginPath();g.arc(VW*.78,VH*.2,11,0,7);g.fill();g.fillStyle='#0b0f24';g.beginPath();g.arc(VW*.78-4,VH*.2-2,10,0,7);g.fill();
     g.fillStyle='#07070f';g.beginPath();g.moveTo(0,VH);g.quadraticCurveTo(VW*.25,VH*.66,VW*.5,VH*.6);g.quadraticCurveTo(VW*.78,VH*.55,VW,VH*.7);g.lineTo(VW,VH);g.fill();
-    const fx2=Math.round(VW*.5),fy=Math.round(VH*.6),sh=t>2.2&&t<2.9?2:t<2?Math.round(Math.sin(now/60)):0;g.fillStyle='#07070f';
+    const fx2=Math.round(VW*.5),fy=Math.round(VH*.6),sh=0;g.save();g.globalAlpha=Math.max(0,Math.min(1,(4.2-t)/1.2));g.fillStyle='#07070f';
     g.fillRect(fx2-3,fy-14+sh,6,12);g.fillRect(fx2-2,fy-19+sh,5,5);g.fillRect(fx2-6,fy-19+sh,12,2);g.fillRect(fx2-3,fy-22+sh,6,3);g.fillRect(fx2+3,fy-11+sh,3,2);
     g.fillStyle='#e8862a';g.fillRect(fx2-1,fy-24+sh,3,2);// a pumpkin-colored hat band
-    if(t<2)text('HA HA HA!',fx2,fy-38-Math.sin(now/80)*1.5,'#ffd27a');else if(t<3)text('ACHOO!',fx2+4,fy-38,'#f3ead2');else text('...ha.',fx2+8,fy-36,'#c8c0a8')}
+    g.restore();for(let j=0;j<4;j++){const fxx=VW*(.08+j*.05),fyy=VH*.9-(j%2)*3;introGlow(fxx,fyy,10,'rgba(255,120,40,.5)')}}
   else{const oy=Math.round(cyT+40),ox=Math.round(cxT),keep=W;introBase(B,ox,oy,now);introTint('rgb(250,220,190)');
     W=B;const hy=Math.max(11*16+12,16*16+12+20-t*30);H.x=15*16+8;H.y=hy;H.dir=hy>11*16+12?'u':'d';H.moving=hy>11*16+12;H.walk=(H.walk||0)+1;H.inv=H.roll=H.dash=H.swing=H.spin=0;
-    try{drawHero(ox,oy,now)}catch(e){}W=keep;if(!H.moving&&Math.floor(t*2)%4===0)text('?',H.x-ox+6,H.y-oy-30,'#fff3b0')}
+    try{drawHero(ox,oy,now)}catch(e){}W=keep}
   const V=vigSpr();if(V)g.drawImage(V,0,0)}
 function drawSmoke(ox,oy,col){const sm=INTRO.smoke;for(const p of sm){p.a+=.016;p.y-=.25;p.x+=.1}INTRO.smoke=sm.filter(p=>p.a<1.6).slice(-80);
   for(const p of INTRO.smoke){const r=3+p.a*7;g.fillStyle=col+(0.55*(1-p.a/1.6)).toFixed(2)+')';g.fillRect(Math.round(p.x-ox-r/2),Math.round(p.y-oy-r/2),Math.round(r),Math.round(r))}}
 
-/* ----- v12: a little more comedy in the story ----- */
-const BOSSMORE={
- forest:'A small sign is nailed to its trunk: "Please do not feed the tree." Someone has drawn a pumpkin next to it.',
- mines:'The Warden\'s helmet creaks toward you. Somewhere inside it, a single turnip rolls around.',
- marsh:'Gulpmaw burps. The whole marsh will smell like old socks for a week.',
- spire:'The Emberking: Also, all sales are final. No refunds. Especially for heroes.',
- grotto:'Old Clawmother clacks her claws in a rhythm. It might be a threat. It might be a song.',
- crypt:'The Bone Regent: Do you know how many tax records this village has? I died of boredom. Twice.',
- dunes:'Scarlet Sal: And no, I will not tell you where I got this hat.',
- peaks:'The Thunder Roc squawks. Captain Gale pats it. "Easy, Sir Fluffington."',
- rift:'The Colossus waves at you. A single pumpkin seed is stuck to its thumb.',
- farm:'Big Bertha wobbles menacingly. Mostly, she just wobbles.'};
-const WINMORE={
- forest:'It snores. Loudly. A family of squirrels moves out in protest.',
- mines:'Wren will be thrilled. She says that pot makes the best soup in three valleys.',
- marsh:'From somewhere in the reeds: "This is NOT over! ...Gulpmaw, have you seen my boots?"',
- spire:'A singed flyer drifts past: "Torch sale this week only! 300 for the price of 299."',
- grotto:'Clawmother looks back once, as if to say "You have not seen the last of me." Then she trips on a rock.',
- crypt:'His last words: "Finally. A vacation."',
- dunes:'As she runs, Sal shouts: "Tell the farmer I still want my pumpkin this week!"',
- peaks:'Sir Fluffington looks relieved. It turns out he never liked heights.',
- rift:'Somewhere far away, a man yells: "My COMPOST!"'};
+/* ----- v12: boss lines at half health, extra villager lines, waking lines (serious tone; humor only at Horace's reveal) ----- */
 const BOSSQUIP={
- forest:'Treant: GROOOW... ow. Splinters. OW.',
- mines:'Warden: GUARD... THE... turnips?',
- marsh:'Mags: Gulpmaw, do NOT swallow the hero! We talked about this!',
- spire:'Emberking: You are getting soot on my nice floor!',
- grotto:'Clawmother snaps twice. That was definitely rude.',
- crypt:'Bone Regent: My knees! I mean, my knee bones!',
- dunes:'Sal: Sandmaw, bite the HERO, not my hat!',
- peaks:'Gale: Evasive moves, Sir Fluffington! No, not the loop again!',
- rift:'The Colossus drops a chunk of compost. Nobody is happy about it.',
+ forest:'The Treant roars, and roots tear up out of the ground!',
+ mines:'The Warden\'s armor cracks. Freezing mist pours out of it!',
+ marsh:'Mudfoot Mags: Gulpmaw! Finish this one!',
+ spire:'The Emberking: You will burn like the rest of them!',
+ grotto:'Old Clawmother shrieks and thrashes in the water!',
+ crypt:'The Bone Regent: Rise, all of you! Defend your king!',
+ dunes:'Scarlet Sal: Dig deep, Sandmaw! Swallow them whole!',
+ peaks:'Captain Gale: Higher, Roc! Bring the storm down on them!',
+ rift:'The Rift Colossus groans, and the ground splits around it!',
  farm:'Horace: Not the face! Bertha does not HAVE a face, but still!'};
 const NPCQ={
- bram:['Bram: I once forged a sword so sharp it cut the wind. The wind has not forgiven me.','Bram: Short? I am not short. I am efficiently built.','Bram: If you hear hammering at night, that is me. If you hear singing, that is also me. Sorry.'],
- pip:['Pip: I counted the bandits during the raid. I got to seven, then I hid in a barrel.','Pip: Grandma Wren says I am the best lookout ever. I am also the only lookout.','Pip: Geese are not scared of anything. I asked one. It bit me.'],
- marigold:['Marigold: The secret ingredient in my soup is love. And salt. Mostly salt.','Marigold: Do not tell Bram, but I put carrots in his stew. He thinks they are tiny sweet potatoes.','Marigold: A hero should eat three meals a day. Four if there is pie.'],
+ bram:['Bram: My father built this forge. I will not let it fall a second time.','Bram: A good blade is patience and fire. Mostly patience.','Bram: When the bell rings, you will find me at the gate with my hammer.'],
+ pip:['Pip: I saw the fires from the ridge that night. I will not forget it.','Pip: Grandma Wren says a lookout\'s eyes keep the whole village safe.','Pip: Some nights I still smell smoke. Then I remember we are rebuilding.'],
+ marigold:['Marigold: A warm meal is the best thing I can give anyone who fights for us.','Marigold: The Tavern was the heart of this village. It will be again.','Marigold: Eat well before you go. The wilds do not forgive an empty stomach.'],
  horace:['Horace: I started a club for people whose pumpkins rolled into ponds. So far it is just me.','Horace: Big Bertha is in a better place now. That place is pie.']};
-const FAINTQ=['They say you are heavier than you look.','Pip says you snored the whole way home.','Bram says the cart ride costs one copper. He is joking. Probably.','Someone left you a bowl of soup. It is still a little warm.','Wren patted your head and said "There, there."'];
-for(const z in BOSSMORE)if(STORY[z])STORY[z].boss.push(BOSSMORE[z]);
-for(const z in WINMORE)if(STORY[z])STORY[z].win.push(WINMORE[z]);
+const FAINTQ=['Wren sat with you until you woke.','Your wounds have been cleaned and bandaged.','Someone left a bowl of soup by your side. It is still warm.','Pip kept watch over you through the night.','Sister Fennel says you were lucky. Next time, you may not be.'];
 let quipT=0;function quipToast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);clearTimeout(quipT);quipT=setTimeout(()=>e.style.opacity=0,3600)}
 function bossQuip(e){if(!e||e.quip||e.hp<=0||e.hp>e.mhp*.5)return;e.quip=1;const zi=W&&W.zone&&W.zone.id,q=BOSSQUIP[zi];if(q)quipToast(q)}
 
