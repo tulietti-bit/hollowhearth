@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Ashes of Oakhollow</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+
 <meta name="claude:search" content="A small pixel-art action role-playing game for phones, played sideways. Create a hero by picking a race and a class, rebuild a ruined village with materials, and fight beasts in real time in a forest zone with a touch joystick and attack, skill and dodge buttons. Chiptune music and sound effects; a retro top-down adventure in the style of classic handheld action RPGs.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3282,7 +3283,8 @@ function introLines(){const rc=RACES[S.race].n,cl=CLASSES[S.cls].n;return[
   ['calm','Oakhollow. A quiet village of farmers and craftsfolk, at the edge of the wild lands.'],
   ['raid','Then one night, a bandit gang called the Ashen Hand came over the hill with three hundred torches.'],
   ['goose','They burned homes, smashed the forge, and carried off everything of value.'],
-  ['ash','By morning, half the village was ash. Strangely, the pumpkin field beside it was left untouched.'],
+  ['ash','By morning, half the village was ash.'],
+  ['field','Strangely, the pumpkin farm just outside the village was left untouched.'],
   ['hill','On a far hill, a lone figure watched the fires burn. Then it turned away and was gone.'],
   ['hero','Days later, a '+rc+' '+cl+' named '+S.name+' came down the road to Oakhollow, answering a call for help.']]}
 function introWorlds(){const keepW=W,kb=S.built,kbs=S.bstage;
@@ -3327,8 +3329,8 @@ function drawIntro(now){if(!INTRO||!INTRO.wA)return;const t=(now-INTRO.t0)/1000,
     if(tt>=1.5&&tt<1.9){const p=(tt-1.5)/.4,[rx,ry]=S2(bx0*16+20,by0*16+8),tx=bx+(rx-bx)*p,ty=gy-30+(ry-gy+30)*p-Math.sin(p*3.14)*30;introFlame(tx,ty,now,1.6)}
     g.save();g.translate(Math.round(bx),Math.round(gy));g.scale(2,2);introBandit(0,0,now,tt<1.9?-1:1,torch);g.restore()}
   else if(k==='ash'){const ox=Math.round(cxT+Math.sin(t/3)*8),oy=Math.round(cyT);introBase(B,ox,oy,now);introTint('rgb(178,168,166)');
-    if(R()<.5)INTRO.smoke.push({x:ox+VW*(.1+R()*.8),y:oy+VH*(.3+R()*.3),a:0});drawSmoke(ox,oy,'rgba(90,86,84,');
-    const pts=[[.3,.62],[.38,.66],[.46,.6],[.62,.64],[.7,.6]];pts.forEach(([px3,py3],i)=>{const x=Math.round(VW*px3),y=Math.round(VH*py3);g.drawImage(PUMPK,x-7,y-7,14,14)})}
+    if(R()<.5)INTRO.smoke.push({x:ox+VW*(.1+R()*.8),y:oy+VH*(.3+R()*.3),a:0});drawSmoke(ox,oy,'rgba(90,86,84,')}
+  else if(k==='field'){introFarm(t,now)}
   else if(k==='hill'){const sky=g.createLinearGradient(0,0,0,VH);sky.addColorStop(0,'#0b0f24');sky.addColorStop(1,'#2a2448');g.fillStyle=sky;g.fillRect(-1,-1,VW+2,VH+2);
     for(let i=0;i<40;i++){const sx=(i*73)%VW,sy=(i*37)%Math.round(VH*.6);g.fillStyle=(Math.floor(now/500+i)%5)?'#c8d0f0':'#ffffff';g.fillRect(sx,sy,1,1)}
     g.fillStyle='#f4ecc8';g.beginPath();g.arc(VW*.78,VH*.2,11,0,7);g.fill();g.fillStyle='#0b0f24';g.beginPath();g.arc(VW*.78-4,VH*.2-2,10,0,7);g.fill();
@@ -3341,6 +3343,32 @@ function drawIntro(now){if(!INTRO||!INTRO.wA)return;const t=(now-INTRO.t0)/1000,
     W=B;const hy=Math.max(11*16+12,16*16+12+20-t*30);H.x=15*16+8;H.y=hy;H.dir=hy>11*16+12?'u':'d';H.moving=hy>11*16+12;H.walk=(H.walk||0)+1;H.inv=H.roll=H.dash=H.swing=H.spin=0;
     try{drawHero(ox,oy,now)}catch(e){}W=keep}
   const V=vigSpr();if(V)g.drawImage(V,0,0)}
+function introFarm(t,now){const pan=t*2.2,P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  const hz=Math.round(VH*.44);
+  const sky=g.createLinearGradient(0,0,0,hz);sky.addColorStop(0,'#7c8098');sky.addColorStop(.6,'#c9b3a4');sky.addColorStop(1,'#e8cfae');g.fillStyle=sky;g.fillRect(-1,-1,VW+2,hz+2);
+  const sx=VW*.74-pan*.1,sy=VH*.2;introGlow(sx,sy,40,'rgba(255,225,170,.35)');g.fillStyle='#f6e6c0';g.beginPath();g.arc(sx,sy,8,0,7);g.fill();
+  // far hills, with the burned village on the left
+  const hill=(base,amp,f,par,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-1,VH);for(let x=-1;x<=VW+1;x+=2)g.lineTo(x,Math.round(base+Math.sin((x+pan*par)*f)*amp+Math.sin((x+pan*par)*f*2.7+1)*amp*.4));g.lineTo(VW+1,VH);g.fill()};
+  hill(hz-10,5,.018,.2,'#8a8f98');
+  const vx=VW*.16-pan*.25,vy=hz-8;
+  for(const[dx,w,h]of[[-30,10,6],[-18,12,8],[-4,9,5],[8,14,7],[24,10,6]]){P(vx+dx,vy-h,w,h,'#4e4a52');g.fillStyle='#3e3a42';g.beginPath();g.moveTo(Math.round(vx+dx-1),Math.round(vy-h));g.lineTo(Math.round(vx+dx+w/2),Math.round(vy-h-4));g.lineTo(Math.round(vx+dx+w+1),Math.round(vy-h));g.fill()}
+  if(R()<.35){const c=[-26,-12,12,28][Math.floor(R()*4)];INTRO.smoke.push({x:vx+c+(R()-.5)*3,y:vy-8,a:0})}
+  hill(hz,4,.03,.35,'#6e7f5c');
+  // fence and barn at the edge of the field
+  const fy=hz+4;P(-1,fy,VW+2,1,'#6a4a2c');P(-1,fy+3,VW+2,1,'#6a4a2c');for(let x=((-pan*.5)%12+12)%12-12;x<VW+12;x+=12)P(x,fy-2,2,8,'#5a3c22');
+  const bx=VW*.8-pan*.5,by=fy+2;P(bx,by-16,24,16,'#8a3a2a');P(bx+9,by-8,6,8,'#4a2218');P(bx+11,by-14,2,3,'#e8c070');
+  g.fillStyle='#4a2a22';g.beginPath();g.moveTo(Math.round(bx-3),Math.round(by-16));g.lineTo(Math.round(bx+12),Math.round(by-26));g.lineTo(Math.round(bx+27),Math.round(by-16));g.fill();P(bx-2,by-16,28,1,'#3a1e18');
+  // the field: rows of soil and vines, heavy with pumpkins
+  P(-1,fy+5,VW+2,VH-fy,'#5d7a3a');
+  const rows=[[fy+9,1,22,.6],[fy+17,1,20,.75],[fy+28,2,30,.95],[fy+44,2,34,1.15],[fy+64,3,46,1.45]];
+  rows.forEach(([ry,s,gap,par],ri)=>{const h=2+ri*2;P(-1,ry,VW+2,h,'#6b4a2a');P(-1,ry,VW+2,1,'#4f3520');
+    const off=((-pan*par+ri*13)%gap+gap)%gap-gap;
+    for(let x=off;x<VW+gap;x+=gap/2){P(x,ry-1-s,3*s,s+1,'#3f7a2f');P(x+2*s,ry-s,2*s,s,'#558f3a')}
+    let n=0;for(let x=off;x<VW+gap;x+=gap,n++){if((n*7+ri*3)%5===0)continue;const sz=7*s+((n+ri)%3===0?s:0),px2=Math.round(x+((n*5)%7)),py2=Math.round(ry+h/2-sz+1);g.drawImage(PUMPK,px2,py2,sz,sz)}});
+  // a scarecrow standing watch over the rows
+  const cx2=Math.round(VW*.6-pan*1.15),cy2=fy+46;P(cx2,cy2-26,2,28,'#5a3c22');P(cx2-9,cy2-20,20,2,'#5a3c22');P(cx2-4,cy2-21,10,11,'#5a5f3a');P(cx2-10,cy2-21,6,4,'#5a5f3a');P(cx2+6,cy2-21,6,4,'#5a5f3a');
+  P(cx2-11,cy2-18,2,3,'#d8b860');P(cx2+11,cy2-18,2,3,'#d8b860');P(cx2-2,cy2-28,6,6,'#d8b860');P(cx2-4,cy2-29,10,2,'#3a2a20');P(cx2-2,cy2-33,6,4,'#3a2a20');P(cx2,cy2-26,1,1,'#1e1512');P(cx2+3,cy2-26,1,1,'#1e1512');
+  drawSmoke(0,0,'rgba(70,66,72,');introTint('rgb(236,214,196)',.55)}
 function drawSmoke(ox,oy,col){const sm=INTRO.smoke;for(const p of sm){p.a+=.016;p.y-=.25;p.x+=.1}INTRO.smoke=sm.filter(p=>p.a<1.6).slice(-80);
   for(const p of INTRO.smoke){const r=3+p.a*7;g.fillStyle=col+(0.55*(1-p.a/1.6)).toFixed(2)+')';g.fillRect(Math.round(p.x-ox-r/2),Math.round(p.y-oy-r/2),Math.round(r),Math.round(r))}}
 

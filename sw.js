@@ -1,5 +1,5 @@
 // Hollowhearth offline cache. Change VER when the game updates.
-const VER='hollowhearth-v12e',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const VER='hollowhearth-v12f',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
