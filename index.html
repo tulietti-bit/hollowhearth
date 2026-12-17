@@ -244,6 +244,13 @@ textarea.code{width:100%;height:4.6em;resize:none;font:12px/1.35 ui-monospace,mo
 .fdet>div{flex:1}.fdet .opt{flex:none;margin:0}
 .fdet .opt{width:auto;white-space:nowrap;padding:5px 14px}
 .fdet>div{min-width:0}
+.scol{display:flex;flex-direction:column;gap:6px}
+.scol .opt{margin:0;max-width:none}
+.det.sdet{position:static;margin-top:0;height:156px;overflow:auto;box-shadow:none;font-size:14px}
+.det.sdet>div{margin-top:3px}
+.det.sdet small.gain{display:block;color:#7be07b;margin-top:3px}
+.opt.warn{background:#7a3424;box-shadow:0 3px 0 #3a140c}
+@media (orientation:landscape) and (min-width:641px){.bagv:not(.sellv){align-items:stretch}.bagv:not(.sellv)>div:last-child{position:relative;min-height:140px}.bagv:not(.sellv)>div:last-child>.det{position:absolute;left:0;right:0;top:0;max-height:100%;overflow:auto;margin-top:0}}
 #matbar{position:absolute;left:calc(6px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;background:var(--panel);border:3px solid var(--edge);border-radius:10px;padding:5px 7px;max-height:calc(100% - 12px);overflow:hidden;z-index:2}
 #matbar[hidden]{display:none}
 #matbar div{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--ink);line-height:1;min-height:20px}
@@ -1640,16 +1647,22 @@ function matBar(){const p=$('panel');if(!p)return;let b=$('matbar');if(!matCtx||
   b.replaceChildren(row(coinIco(),S.gold,'Gold','g'),...ks.map(k=>row(nodeSpr(k),S.mats[k]||0,MATS[k])));b.hidden=false;p.classList.add('withmats')}
 // Shrinks a menu so all of it fits on the screen, on any phone size. Wider screens get more columns first.
 let fitQ=0;function fitCard(){if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitNow()})}
+let FITL={key:'',k:1,h:0};
 function fitNow(){const c=$('card'),p=$('panel');if(!c||p.hidden||!c.getBoundingClientRect)return;
   const cs=getComputedStyle(p),aw=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  c.style.transform='';c.style.width='';c.style.maxWidth='';c.classList.remove('over');p.classList.remove('over');
-  if(c.offsetHeight<=ah+.5&&c.offsetWidth<=aw+.5)return;
-  let k=1,ok=false;for(;k>=.5;k-=.025){c.style.maxWidth='none';c.style.width=Math.min(aw/k,1320)+'px';if(c.offsetHeight*k<=ah+.5){ok=true;break}}
-  if(!ok)k=.5;c.style.width=Math.min(aw/k,1320)+'px';c.style.maxWidth='none';c.style.transform='scale('+k.toFixed(3)+')';
-  if(!ok){c.classList.add('over');p.classList.add('over')}}
+  const h3=c.querySelector?c.querySelector('h3'):null,key=(c.dataset.v||'')+'|'+(h3?h3.textContent:'')+'|'+c.className,same=key===FITL.key;
+  c.style.transform='';c.style.width='';c.style.maxWidth='';c.style.minHeight='';c.classList.remove('over');p.classList.remove('over');
+  let k=1,ok=true;
+  if(!(c.offsetHeight<=ah+.5&&c.offsetWidth<=aw+.5)){ok=false;for(;k>=.5;k-=.025){c.style.maxWidth='none';c.style.width=Math.min(aw/k,1320)+'px';if(c.offsetHeight*k<=ah+.5){ok=true;break}}if(!ok)k=.5}
+  if(same&&k>FITL.k)k=FITL.k;
+  if(k<1){c.style.width=Math.min(aw/k,1320)+'px';c.style.maxWidth='none';c.style.transform='scale('+k.toFixed(3)+')'}
+  if(same&&FITL.h&&c.offsetHeight<FITL.h)c.style.minHeight=Math.min(FITL.h,(ah+.5)/k)+'px';
+  if(!ok){c.classList.add('over');p.classList.add('over')}
+  FITL={key,k,h:c.offsetHeight}}
+addEventListener('resize',()=>{FITL.key=''});
 addEventListener('resize',()=>fitCard());try{new MutationObserver(()=>fitCard()).observe(document.getElementById('card'),{childList:true,subtree:true,characterData:true})}catch(e){}
 try{document.fonts&&document.fonts.ready.then(()=>fitCard())}catch(e){}
-function closePanel(){matCtx=false;matBar();$('panel').hidden=true;busy=!!sayRes;hud();if(S)save()}
+function closePanel(){matCtx=false;FITL.key='';matBar();$('panel').hidden=true;busy=!!sayRes;hud();if(S)save()}
 function costText(cost){return Object.entries(cost).map(([k,v])=>v+' '+MATS[k]+' (you have '+(S.mats[k]||0)+')').join(', ')}
 function canPay(cost){return Object.entries(cost).every(([k,v])=>(k==='gold'?S.gold:(S.mats[k]||0))>=v)}
 function pay(cost){for(const[k,v]of Object.entries(cost)){if(k==='gold')S.gold-=v;else S.mats[k]-=v}}
@@ -1720,8 +1733,8 @@ function drawTile(x,grid,tx,ty,theme){
   if(ch==='b'){px(x,'rgba(0,0,0,.2)',ox+1,oy+14,14,2);px(x,'#7a4a26',ox+1,oy+4,7,11);px(x,'#9a6236',ox+2,oy+4,3,11);px(x,'#3b2412',ox+1,oy+6,7,1);px(x,'#3b2412',ox+1,oy+12,7,1);px(x,'#5b3a1e',ox+1,oy+4,7,1);
     px(x,'#a07a48',ox+9,oy+7,6,8);px(x,'#7a5a34',ox+9,oy+7,6,1);px(x,'#7a5a34',ox+11,oy+7,1,8);px(x,'#c49a5a',ox+9,oy+8,1,6)}
   if(ch==='y'){px(x,'rgba(0,0,0,.2)',ox+1,oy+14,14,2);px(x,'#d9b44a',ox+1,oy+5,14,10);px(x,'#f2d27a',ox+2,oy+5,10,2);for(let i=0;i<4;i++)px(x,'#b38f2a',ox+2+i*3,oy+8,1,6);px(x,'#8a5a2b',ox+1,oy+9,14,1)}
-  if(ch==='M'){px(x,'#2c5a2a',ox,oy,16,16);px(x,'#7a5230',ox+1,oy+2,3,14);px(x,'#7a5230',ox+12,oy+2,3,14);px(x,'#9a6a40',ox+1,oy+2,1,14);px(x,'#5c3c20',ox-2,oy,20,3);px(x,'#a66c34',ox-2,oy,20,1);
-    px(x,'#13321a',ox+4,oy+4,8,12);px(x,'#c9a66b',ox+4,oy+14,8,2);px(x,'#e04a5a',ox+2,oy+5,1,1);px(x,'#f2c14e',ox+13,oy+7,1,1);px(x,'#3c8a3e',ox+1,oy+3,2,3);px(x,'#3c8a3e',ox+13,oy+4,2,2)}
+  if(ch==='M'){px(x,'#c9a66b',ox,oy,16,16);for(let i=0;i<7;i++)px(x,i%2?'#b38f55':'#d9bb85',ox+Math.floor(hash(tx*5+i,ty)*15),oy+Math.floor(hash(tx,ty*5+i)*15),1+(i%3===0),1);
+    px(x,'#a98a55',ox,oy,1,16);px(x,'#6cb653',ox,oy+3,1,2);px(x,'#a98a55',ox+15,oy,1,16);px(x,'#6cb653',ox+15,oy+10,1,2);px(x,'#8a6a40',ox+3,oy+6,2,1);px(x,'#8a6a40',ox+10,oy+11,2,1)}
 }
 function drawRuin(x,ox,oy,h){
   px(x,'rgba(0,0,0,.18)',ox+2,oy+28,30,3);
@@ -1915,6 +1928,7 @@ const GROUPS={x:[2,2],S:[3,2],G:[3,2],H:[3,2],K:[3,2],A:[3,2],J:[3,2],V:[3,2]};
 function renderMapImage(){
   const fill=W.kind==='village'||W.raid?'T':'#',pw=W.w+PAD*2,ph=W.h+PAD*2;
   const pg=[...Array(ph)].map((_,y)=>[...Array(pw)].map((_,x)=>{const gx=x-PAD,gy=y-PAD;return(gy>=0&&gx>=0&&gy<W.h&&gx<W.w)?W.grid[gy][gx]:fill}));
+  if(fill==='T')for(let y=0;y<W.h;y++){const mx=W.grid[y].indexOf('M');if(mx<0)continue;for(let yy=y-1+PAD;yy>=0;yy--)pg[yy][mx+PAD]='=';break}
   const[c,x]=mk(pw*16,ph*16);
   for(let y=0;y<ph;y++)for(let i=0;i<pw;i++)drawTile(x,pg,i,y,W.theme);
   if(W.kind==='village'||W.raid){
@@ -2199,11 +2213,24 @@ function smithyMenu(){matCtx=true;
 function storeMenu(){matCtx=true;
   const nodes=[el('h3',{text:'General Store'}),el('p',{text:'You have '+S.gold+' gold, '+S.pots+' Potions and '+S.tonics+' Tonics.'})];
   SHOP.forEach(it=>nodes.push(opt('Buy '+it.n+' for '+it.price+' gold',shopDesc(it),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();storeMenu()},S.gold<it.price)));
-  nodes.push(opt('Sell gear from your bag',S.inv.length?S.inv.length+' item'+(S.inv.length>1?'s':'')+' in your bag.':'Your bag has no gear.',sellMenu,!S.inv.length));
+  nodes.push(opt('Sell gear from your bag',S.inv.length?S.inv.length+' item'+(S.inv.length>1?'s':'')+' in your bag. You can sell them one at a time or all at once.':'Your bag has no gear.',()=>{sellSel=null;sellArm=false;sellMenu()},!S.inv.length));
   nodes.push(opt('Close',null,closePanel));showPanel(nodes)}
-function sellMenu(){const nodes=[el('h3',{text:'Sell gear'}),el('p',{text:'You have '+S.gold+' gold.'})];
-  S.inv.slice().sort((a,b)=>sellValue(a)-sellValue(b)).forEach(it=>nodes.push(itemOpt(it,itemName(it)+' for '+sellValue(it)+' gold',RARITY[it.r].n+' '+KINDN[it.slot]+'. '+statText(it),()=>{S.inv.splice(S.inv.indexOf(it),1);S.gold+=sellValue(it);SFX.coin();hud();save();sellMenu()})));
-  nodes.push(opt('Back',null,storeMenu));showPanel(nodes)}
+let sellSel=null,sellArm=false;
+function sellMenu(selId){if(selId!=null&&typeof selId!=='object')sellSel=selId;const it=S.inv.find(i=>i.id===sellSel)||null;if(!it)sellSel=null;
+  const tot=S.inv.reduce((a,i)=>a+sellValue(i),0),nb=S.inv.filter(i=>isBetter(i)).length,n=S.inv.length;
+  const sc=i=>{const b=el('button',{className:'cell'+(i===it?' sel':''),on:()=>{sellArm=false;sellMenu(i.id)}},[iconEl(i,30)]);b.style.borderColor=RARITY[i.r].c;if(i.up)b.append(el('i',{className:'lv',text:'+'+i.up}));if(isBetter(i))b.append(el('i',{className:'better',text:'▲'}));b.setAttribute('aria-label',itemName(i));return b};
+  const bag=el('div',{className:'bag'});S.inv.forEach(i=>bag.append(sc(i)));for(let k=n;k<BAGMAX;k++)bag.append(el('div',{className:'cell blank'}));
+  let det;if(it){const nm=el('b',{text:itemName(it)});nm.style.color=RARITY[it.r].c;
+    det=el('div',{className:'det sdet'},[nm,el('div',{text:RARITY[it.r].n+' '+KINDN[it.slot]+'. '+statText(it)}),isBetter(it)?el('small',{className:'gain',text:'▲ Better than what you wear.'}):null,
+      el('div',{className:'acts'},[el('button',{className:'pri',text:'Sell for '+sellValue(it)+' gold',on:()=>sellOne(it)})])])}
+  else det=el('div',{className:'det sdet empty',text:n?'Tap an item to see it here, then sell it.':'Your bag has no gear to sell.'});
+  const all=opt(sellArm?'Tap again to sell all '+n:'Sell all',n?n+' item'+(n>1?'s':'')+' for '+tot+' gold.':'Nothing to sell.',
+    ()=>{if(!sellArm){sellArm=true;return sellMenu()}sellArm=false;S.gold+=tot;S.inv.length=0;sellSel=null;SFX.coin();hud();save();toast('Sold '+n+' item'+(n>1?'s':'')+' for '+tot+' gold');sellMenu()},!n);
+  if(sellArm)all.classList.add('warn');
+  const body=el('div',{className:'bagv sellv'},[el('div',null,[el('div',{className:'lbl',text:'Your bag ('+n+' of '+BAGMAX+')'+(nb?'. ▲ is better than what you wear.':'')}),bag]),
+    el('div',{className:'scol'},[det,all,opt('Back',null,()=>{sellArm=false;sellSel=null;storeMenu()})])]);
+  showPanel([el('h3',{text:'Sell gear'}),el('p',{className:'sub',text:'You have '+S.gold+' gold.'}),body],true,true)}
+function sellOne(it){const i=S.inv.indexOf(it);if(i<0)return sellMenu();S.inv.splice(i,1);S.gold+=sellValue(it);SFX.coin();hud();save();const nx=S.inv[i]||S.inv[i-1];sellSel=nx?nx.id:null;sellMenu()}
 /* ===================== WORLD MAP ===================== */
 const MAPLOC={village:[132,90,'Oakhollow'],forest:[72,56,'Whisperwood'],mines:[188,38,'Frostpeak'],marsh:[66,128,'Mirefen'],spire:[196,114,'Ashen Spire'],
   grotto:[24,84,'Saltmere'],crypt:[136,138,'Gloamhollow'],dunes:[250,134,'Sunscar'],peaks:[256,32,'Stormcrown'],rift:[256,92,'Hollow Rift'],farm:[222,70,'Pumpwhistle']};
