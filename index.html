@@ -46,6 +46,13 @@
 <meta name="theme-color" content="#0b1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="A small pixel-art action role-playing game for phones, played sideways. Create a hero by picking a race and a class, rebuild a ruined village with materials, and fight beasts in real time in a forest zone with a touch joystick and attack, skill and dodge buttons. Chiptune music and sound effects; a retro top-down adventure in the style of classic handheld action RPGs.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1a10;--panel:#1f3d2a;--edge:#08130c;--ink:#f3ead2;--mute:#d6dfc8;--gold:#f2c14e;--red:#e0574f;--blue:#5aa9e6;--btn:#2c4d39;--btn2:#37604a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -311,6 +318,39 @@ textarea.code{width:100%;height:4.6em;resize:none;font:12px/1.35 ui-monospace,mo
 @media (prefers-reduced-motion:reduce){#dlg b,#rot .ph{animation:none}}
 .hrow{display:flex;gap:6px;align-items:center;margin:2px 0 6px}.hrow .hb{flex:0 0 44px;justify-content:center;font-size:20px}.hrk{flex:1;display:flex;flex-direction:column}.hrk small{opacity:.8}
 .tdgrid{display:grid;gap:6px;margin:6px 0}.tdrow{display:grid;grid-template-columns:7.5em 1fr;gap:4px 8px;align-items:center}.tdrow .hint,.tdrow .opt{grid-column:2}
+
+#card[data-v="map"]{background:radial-gradient(ellipse at 50% 45%,#e3cc98 0%,#d2b47a 70%,#b8955a 100%);border-color:#5a3a1a;color:#2a1a0c}
+#card[data-v="map"] .hd h3{font-family:Georgia,'Noto Serif',serif;font-style:italic;font-weight:700;color:#3a2410;font-size:19px}
+#card[data-v="map"] .tab.x{background:#e8d4a4;border-color:#6a4a28;color:#3a2410}
+#card[data-v="map"] .wmap{border:0;border-radius:3px;box-shadow:0 3px 10px rgba(40,20,0,.45);overflow:visible}
+.wmimg.parch{image-rendering:auto;border-radius:3px}
+.pin.pseal{transform:translate(-50%,-50%);width:40px;height:40px;padding:0;background:none;border:0;box-shadow:none;line-height:1;animation:none}
+.pin.pseal .sl{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px Georgia,'Noto Serif',serif;color:#f6dcc0;background:radial-gradient(circle at 38% 34%,#a8483a,#7a2416 70%);box-shadow:1px 2px 0 rgba(50,15,5,.55),inset 0 0 0 3px rgba(255,200,170,.18)}
+.pin.pseal .nm{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);font:italic 700 13px Georgia,'Noto Serif',serif;color:#2a1a0c;white-space:nowrap;text-shadow:0 0 3px #f0dfb4,0 0 3px #f0dfb4,0 0 2px #f0dfb4}
+.pin.pseal.done span::after{content:none}
+.pin.pseal.home .sl{width:28px;height:28px;margin:-14px 0 0 -14px;font-size:15px;color:#4a3410;background:radial-gradient(circle at 38% 34%,#e8c060,#b8902a 70%)}
+.pin.pseal.goal .sl{background:radial-gradient(circle at 38% 34%,#e8904a,#c0601a 70%);animation:pg 1.6s infinite}
+.pin.pseal.lock .sl{background:radial-gradient(circle at 38% 34%,#9a9080,#6a6050 70%);color:#e8e0d0}
+.pin.pseal.lock .nm{color:#7a6a50;font-weight:600}
+.pin.pseal:not(.done):not(.lock):not(.home):not(.goal) .sl{background:radial-gradient(circle at 38% 34%,#7a5a40,#4a3020 70%)}
+.pin.pseal.on .sl{box-shadow:0 0 0 3px #f2c14e,0 0 10px 3px rgba(242,193,78,.7),1px 2px 0 rgba(50,15,5,.55)}
+.pin.pseal.on .nm{color:#7a2414;font-size:14px}
+.wnote{position:relative;padding-top:2px}
+.wtabs{display:flex;gap:4px;padding:0 10px;margin-bottom:-2px;position:relative;z-index:1}
+.wtab{flex:1 1 0;min-height:34px;padding:4px 2px;border:2px solid #8a6a40;border-bottom:0;border-radius:8px 8px 0 0;background:#c9ad74;color:#4a3418;font:700 13.5px Georgia,'Noto Serif',serif;box-shadow:none}
+.wtab.on{background:#f6ebcc;color:#7a2414;padding-bottom:6px}
+#card[data-v="map"] .wminfo{background:#f6ebcc;border:2px solid #8a6a40;border-radius:4px;padding:10px 11px 8px;box-shadow:3px 4px 0 rgba(60,35,10,.3);color:#2a1a0c;max-height:min(66vh,520px)}
+#card[data-v="map"] .wminfo h3{font-family:Georgia,'Noto Serif',serif;font-style:italic;color:#2a1a0c;font-size:18px}
+#card[data-v="map"] .wminfo .chip{background:#efe0b8;border-color:#b8955a;color:#4a3418}
+#card[data-v="map"] .wminfo .chip.ok{border-color:#8a2a1a;color:#8a2a1a}
+#card[data-v="map"] .wminfo .chip.go{border-color:#c0601a;color:#a04a10}
+#card[data-v="map"] .wminfo .chip.lk{color:#8a7a60;border-color:#c8b48a}
+#card[data-v="map"] .wminfo p.blurb{color:#3a2a18}
+#card[data-v="map"] .wminfo p.wmmats,#card[data-v="map"] .wminfo .hint,#card[data-v="map"] .wminfo .lbl{color:#6a4a28}
+#card[data-v="map"] .wminfo .opt{background:#ead7a8;color:#2a1a0c;box-shadow:0 2px 0 #a8875a;border:1px solid #b8955a}
+#card[data-v="map"] .wminfo .opt small{color:#6a4a28}
+#card[data-v="map"] .wminfo .opt:first-of-type{}
+#card[data-v="map"] .wminfo .hrk b,#card[data-v="map"] .wminfo .hrk small{color:#2a1a0c}
 </style>
 </head>
 <body>
@@ -2502,30 +2542,90 @@ function worldMapHi(){const base=worldMapImage();if(WMH&&WMHK===WMAPK&&WMH._b===
   const W2=MW*K,H2=MH*K;P('#2a1e12',0,0,W2,3);P('#2a1e12',0,H2-3,W2,3);P('#2a1e12',0,0,3,H2);P('#2a1e12',W2-3,0,3,H2);P('#b8904a',3,3,W2-6,1);P('#b8904a',3,H2-4,W2-6,1);P('#b8904a',3,3,1,H2-6);P('#b8904a',W2-4,3,1,H2-6);
   for(const[a,b]of[[3,3],[W2-10,3],[3,H2-10],[W2-10,H2-10]]){P('#b8904a',a,b,7,7);P('#2a1e12',a+2,b+2,3,3);P('#f0c040',a+3,b+3,1,1)}
   c._b=base;WMHK=WMAPK;return WMH=c}
+let PMB=null,PMS=null,PMK='',wmTab='map';
+const PROUTES=[['village','forest'],['village','mines'],['village','marsh'],['village','spire'],['forest','grotto'],['village','crypt'],['spire','dunes'],['mines','peaks'],['spire','rift'],['mines','farm'],['farm','rift']];
+function pmBase(){if(PMB)return PMB;const K=3,W=288*K,HH=168*K,[c,g]=mk(W,HH);g.imageSmoothingEnabled=true;
+  let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,PERM=[];for(let i=0;i<512;i++)PERM.push(R());
+  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,h=(p,q)=>PERM[((p*57+q*131)%512+512)%512],s=t=>t*t*(3-2*t);const A=h(xi,yi),B=h(xi+1,yi),C=h(xi,yi+1),D=h(xi+1,yi+1),u=s(xf),v=s(yf);return A+(B-A)*u+(C-A)*v+(A-B-C+D)*u*v},
+    fbm=(x,y)=>{let t=0,am=.5,f=1;for(let i=0;i<5;i++){t+=vn(x*f,y*f)*am;am*=.5;f*=2}return t},L=MAPLOC,
+    Hf=(x,y)=>{const nx=x/288,ny=y/168;let e=fbm(nx*5,ny*4)*1.15;e-=Math.max(0,.10-nx)*4+Math.max(0,ny-.88)*4+Math.max(0,nx-.96)*6+Math.max(0,.05-ny)*6;
+      for(const k of['mines','peaks'])e+=.35*Math.exp(-(((x-L[k][0])/34)**2+((y-L[k][1])/22)**2));e-=.12*Math.exp(-(((x-L.marsh[0])/30)**2+((y-L.marsh[1])/18)**2));return e};
+  const SEA=.36,st=2,GW=W/st+2,GH=HH/st+2,E=new Float32Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)E[j*GW+i]=Hf(i*st/K,j*st/K);
+  const e=(i,j)=>E[Math.min(GH-1,Math.max(0,j))*GW+Math.min(GW-1,Math.max(0,i))],em=(x,y)=>e(Math.round(x*K/st),Math.round(y*K/st));
+  const BIO={forest:'forest',mines:'snow',peaks:'snow',marsh:'marsh',dunes:'sand',spire:'ash',crypt:'grave',rift:'rift',farm:'farm',grotto:'coast',village:'field'},
+    near=(x,y)=>{let bk=null,bd=1e9;for(const k in L){const d=(x-L[k][0])**2+(y-L[k][1])**2;if(d<bd){bd=d;bk=k}}return[bk,bd]};
+  // paper
+  g.fillStyle='#e6d2a4';g.fillRect(0,0,W,HH);for(let n=0;n<7000;n++){g.fillStyle=R()<.5?'rgba(120,80,30,.05)':'rgba(255,250,230,.06)';g.fillRect(R()*W,R()*HH,2+R()*3,2+R()*3)}
+  // sea tint and hill shading
+  for(let j=0;j<HH;j+=4)for(let i=0;i<W;i+=4){const v=e(i/st,j/st);if(v<SEA){g.fillStyle='rgba(110,90,60,'+(.06+Math.min(.12,SEA-v))+')';g.fillRect(i,j,4,4)}else{const sh=e(i/st+2,j/st+2)-v;if(sh<-.01){g.fillStyle='rgba(90,60,30,'+Math.min(.22,-sh*6)+')';g.fillRect(i,j,4,4)}}}
+  // inked coast
+  g.fillStyle='#3a2810';for(let j=0;j<GH-1;j++)for(let i=0;i<GW-1;i++){const v=E[j*GW+i]<SEA;if(v!==(E[j*GW+i+1]<SEA)||v!==(E[(j+1)*GW+i]<SEA))g.fillRect(i*st,j*st,st+.5,st+.5)}
+  // sea ripples
+  g.strokeStyle='rgba(80,60,30,.35)';g.lineWidth=1.2;for(let j=0;j<HH;j+=11)for(let i=(j%22?0:18);i<W;i+=36)if(e(i/st,j/st)<SEA-.03){g.beginPath();g.moveTo(i,j);g.quadraticCurveTo(i+7,j-4,i+14,j);g.stroke()}
+  // inked trees, peaks, reeds, dunes and hills
+  const ink='#3a2810',lw=1.8,tree=(X,Y)=>{g.beginPath();g.moveTo(X-6,Y+2);g.lineTo(X,Y-11);g.lineTo(X+6,Y+2);g.closePath();g.stroke();g.beginPath();g.moveTo(X,Y+2);g.lineTo(X,Y+6);g.stroke()},
+    peak=(X,Y)=>{g.beginPath();g.moveTo(X-12,Y+6);g.lineTo(X,Y-13);g.lineTo(X+12,Y+6);g.stroke();g.beginPath();g.moveTo(X,Y-13);g.lineTo(X-2,Y-5);g.lineTo(X+2,Y);g.lineTo(X+1,Y+6);g.stroke()},
+    reed=(X,Y)=>{for(let q=-4;q<=4;q+=4){g.beginPath();g.moveTo(X+q,Y+4);g.quadraticCurveTo(X+q,Y-4,X+q*1.6,Y-7);g.stroke()}g.beginPath();g.moveTo(X-7,Y+4);g.lineTo(X+7,Y+4);g.stroke()},
+    arcs=(X,Y,r)=>{g.beginPath();g.arc(X,Y+r*.7,r,Math.PI*1.15,Math.PI*1.85);g.stroke()};
+  g.strokeStyle=ink;g.lineWidth=lw;for(let n=0;n<420;n++){const x=R()*288,y=R()*168;if(em(x,y)<SEA+.03)continue;const[k,d]=near(x,y),bi=BIO[k],X=x*K,Y=y*K;
+    if(bi==='forest'&&d<1100||(bi==='field'&&R()<.15))tree(X,Y);else if(bi==='snow'&&d<1300)peak(X,Y);else if(bi==='marsh'&&d<900){g.lineWidth=lw*.8;reed(X,Y);g.lineWidth=lw}else if(bi==='sand'&&d<1100&&R()<.4)arcs(X,Y,11);else if(R()<.05)arcs(X,Y,8)}
+  // doodles in open water
+  const seaAt=(list)=>list.find(([x,y])=>em(x,y)<SEA-.06&&em(x+12,y)<SEA-.06&&em(x,y-6)<SEA-.06);
+  g.lineWidth=1.8;{const p=seaAt([[14,152],[22,160],[150,162],[40,14],[10,30]]);if(p){const X=p[0]*K,Y=p[1]*K;for(let q=0;q<3;q++){g.beginPath();g.arc(X+q*20,Y,9,Math.PI,0);g.stroke()}g.beginPath();g.arc(X+62,Y-7,6,0,7);g.stroke()}}
+  {const p=seaAt([[262,160],[230,162],[280,150],[200,163]]);if(p){const X=p[0]*K,Y=p[1]*K;g.beginPath();g.moveTo(X-18,Y);g.quadraticCurveTo(X,Y+9,X+18,Y);g.stroke();g.beginPath();g.moveTo(X,Y);g.lineTo(X,Y-25);g.lineTo(X+14,Y-9);g.lineTo(X,Y-9);g.stroke()}}
+  // compass rose
+  {const X=192*K,Y=150*K;g.lineWidth=1.4;g.beginPath();g.arc(X,Y,24,0,7);g.stroke();g.fillStyle=ink;
+    for(let q=0;q<4;q++){const an=q*Math.PI/2-Math.PI/2;g.beginPath();g.moveTo(X+Math.cos(an)*30,Y+Math.sin(an)*30);g.lineTo(X+Math.cos(an+.32)*6,Y+Math.sin(an+.32)*6);g.lineTo(X+Math.cos(an-.32)*6,Y+Math.sin(an-.32)*6);g.fill()}
+    g.fillStyle='#8a2a1a';g.beginPath();g.moveTo(X,Y-30);g.lineTo(X+5,Y-6);g.lineTo(X-5,Y-6);g.fill();g.font='700 13px Georgia,serif';g.textAlign='center';g.fillStyle=ink;g.fillText('N',X,Y-34)}
+  // folds and a stain
+  g.fillStyle='rgba(60,40,20,.1)';g.fillRect(W/3-1,0,3,HH);g.fillRect(2*W/3-1,0,3,HH);g.fillRect(0,HH/2-1,W,3);g.fillStyle='rgba(255,255,240,.14)';g.fillRect(W/3+2,0,2,HH);g.fillRect(2*W/3+2,0,2,HH);g.fillRect(0,HH/2+2,W,2);
+  g.strokeStyle='rgba(120,70,20,.16)';g.lineWidth=6;g.beginPath();g.arc(W*.86,HH*.2,34,.3,5.6);g.stroke();
+  // worn edges
+  const rg=g.createRadialGradient(W/2,HH/2,Math.min(W,HH)*.35,W/2,HH/2,Math.max(W,HH)*.72);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(90,50,10,.38)');g.fillStyle=rg;g.fillRect(0,0,W,HH);
+  g.strokeStyle='#5a3a1a';g.lineWidth=4;g.strokeRect(2,2,W-4,HH-4);g.strokeStyle='rgba(90,60,30,.5)';g.lineWidth=1;g.strokeRect(9,9,W-18,HH-18);
+  PMB={c,K,R};return PMB}
+function parchMap(){const key=ZONES.map(z=>(zOpen(z)&&!z.locked?1:0)+''+(S.cleared[z.id]?1:0)).join('');if(PMS&&PMK===key)return PMS;
+  const B=pmBase(),K=B.K,[c,g]=mk(B.c.width,B.c.height);g.imageSmoothingEnabled=true;g.drawImage(B.c,0,0);const L=MAPLOC,open=id=>{if(id==='village')return true;const z=ZONES.find(q=>q.id===id);return z&&zOpen(z)&&!z.locked};
+  let sd=19;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  g.lineCap='round';for(const[p,q]of PROUTES){if(!L[p]||!L[q])continue;const A=L[p],Bq=L[q],on=open(q);g.setLineDash(on?[10,7]:[5,8]);g.lineWidth=on?3:2;g.strokeStyle=on?'#7a2414':'rgba(90,70,40,.35)';
+    g.beginPath();g.moveTo(A[0]*K,A[1]*K);g.quadraticCurveTo((A[0]+Bq[0])*K/2+12,(A[1]+Bq[1])*K/2-10,Bq[0]*K,Bq[1]*K);g.stroke()}g.setLineDash([]);
+  // unexplored land fades to blank parchment
+  ZONES.forEach(z=>{const P=L[z.id];if(!P||open(z.id))return;for(let n=0;n<520;n++){const an=R()*7,r=Math.sqrt(R())*58;g.fillStyle='rgba(230,210,164,.72)';g.fillRect(P[0]*K+Math.cos(an)*r*1.4,P[1]*K+Math.sin(an)*r,6,6)}});
+  PMK=key;return PMS=c}
+function wmTabs(){const t=(id,n)=>el('button',{className:'wtab'+(wmTab===id?' on':''),text:n,on:()=>{wmTab=id;zoneMenu()}});return el('div',{className:'wtabs'},[t('map','Map'),t('journal','Journal'),t('heroic','Heroic')])}
 function zoneMenu(){matCtx=false;
-  const zs=ZONES.filter(z=>MAPLOC[z.id]);
-  if(!mapSel||(mapSel!=='village'&&!zs.find(z=>z.id===mapSel)))mapSel=(zs.find(z=>zOpen(z)&&!z.locked&&!S.cleared[z.id])||zs.filter(z=>zOpen(z)&&!z.locked).pop()||zs[0]).id;
-  const img=worldMapHi(),cv=el('canvas');cv.width=img.width;cv.height=img.height;const cx2=cv.getContext('2d');cx2.imageSmoothingEnabled=false;cx2.drawImage(img,0,0);cv.className='wmimg';
-  const pins=Object.keys(MAPLOC).map(id=>{const[a,b,n]=MAPLOC[id],z=ZONES.find(q=>q.id===id),lock=z&&(!zOpen(z)||z.locked);
-    const goal=z&&!lock&&!S.cleared[id]&&ZONES.filter(q=>MAPLOC[q.id]&&zOpen(q)&&!q.locked&&!S.cleared[q.id])[0]===z;const p=el('button',{className:'pin'+(mapSel===id?' on':'')+(lock?' lock':'')+(z&&S.cleared[id]?' done':'')+(goal?' goal':'')+(id==='village'?' home':''),on:()=>{mapSel=id;zoneMenu()}},[el('span',{text:(goal?'★ ':'')+n}),lock?el('small',{text:'Locked'}):z?el('small',{text:'Gear lv '+z.ilv+'+'}):el('small',{text:'You are here'})]);
-    p.style.left=(a/288*100)+'%';p.style.top=((b+(id==='mines'||id==='peaks'?13:9))/168*100)+'%';p.setAttribute('aria-label',n+(lock?', locked':''));return p});
+  const zs=ZONES.filter(z=>MAPLOC[z.id]),avail=zs.filter(z=>zOpen(z)&&!z.locked),nextZ=avail.filter(z=>!S.cleared[z.id])[0];
+  if(!mapSel||(mapSel!=='village'&&!zs.find(z=>z.id===mapSel)))mapSel=(nextZ||avail.pop()||zs[0]).id;
+    const img=parchMap(),cv=el('canvas');cv.width=img.width;cv.height=img.height;const cx2=cv.getContext('2d');cx2.drawImage(img,0,0);cv.className='wmimg parch';
+  const pins=Object.keys(MAPLOC).map(id=>{const[a,b,n]=MAPLOC[id],z=ZONES.find(q=>q.id===id),lock=z&&(!zOpen(z)||z.locked),done=z&&S.cleared[id],goal=z&&z===nextZ;
+    const p=el('button',{className:'pin pseal'+(mapSel===id?' on':'')+(lock?' lock':'')+(done?' done':'')+(goal?' goal':'')+(id==='village'?' home':''),on:()=>{mapSel=id;if(wmTab!=='heroic'||id==='village')wmTab='map';zoneMenu()}},
+      [el('span',{className:'nm',text:n}),el('b',{className:'sl',text:lock?'?':done?'\u2713':id==='village'?'\u2302':String(z.ilv)})]);
+    p.style.left=(a/288*100)+'%';p.style.top=(b/168*100)+'%';p.setAttribute('aria-label',n+(lock?', locked':done?', boss defeated':z?', gear level '+z.ilv:''));return p});
   const info=[];
-  if(mapSel==='village'){{const nb=Object.keys(BUILDINGS).filter(k=>S.built[k]).length,nx=ZONES.filter(q=>MAPLOC[q.id]&&zOpen(q)&&!q.locked&&!S.cleared[q.id])[0];info.push(el('h3',{text:'Oakhollow'}),el('div',{className:'chips'},[el('span',{className:'chip ok',text:'You are here'}),el('span',{className:'chip',text:nb+' of '+Object.keys(BUILDINGS).length+' rebuilt'}),S.raids?el('span',{className:'chip',text:S.raids+' raids repelled'}):null]),el('p',{className:'blurb',text:'Your village. Rest by the campfire, visit the shops and rebuild with what you bring home.'}),nx?opt('Next: '+nx.n,'Gear level '+nx.ilv+' and up. Tap to see the way.',()=>{mapSel=nx.id;zoneMenu()}):null,opt('Stay in the village',null,closePanel))}}
+  if(wmTab==='journal'){const nb=Object.keys(BUILDINGS).filter(k=>S.built[k]).length,nc=zs.filter(z=>S.cleared[z.id]).length;
+    info.push(el('h3',{text:'Journal'}),el('div',{className:'chips'},[el('span',{className:'chip',text:nc+' of '+zs.length+' bosses defeated'}),el('span',{className:'chip',text:nb+' of '+Object.keys(BUILDINGS).length+' rebuilt'}),S.raids?el('span',{className:'chip',text:S.raids+' raids repelled'}):null]));
+    zs.forEach(z=>{const open=zOpen(z)&&!z.locked,prev=z.needs&&ZONES.find(q=>q.id===z.needs);
+      info.push(opt((S.cleared[z.id]?'\u2713 ':z===nextZ?'\u2605 ':!open?'? ':'')+z.n,'Gear lv '+z.ilv+'+  \u00b7  '+(S.cleared[z.id]?'Boss defeated':open?(S.deepest[z.id]?'Explored '+Math.min(S.deepest[z.id],z.floors.length)+' of '+z.floors.length:'Not visited yet'):z.locked&&zOpen(z)?'Later version':'Beat '+(prev?prev.n:'the last boss')+' first'),()=>{mapSel=z.id;wmTab='map';zoneMenu()}))})}
+  else if(wmTab==='heroic'){info.push(el('h3',{text:'Heroic runs'}));
+    if(!S.ended)info.push(el('p',{className:'blurb',text:'Defeat the final boss to open Heroic runs. Then any area whose boss you have beaten can be replayed at higher ranks, with end-game set pieces and Legendary gear to find.'}));
+    else{const mx=Math.max(1,S.hr||1);hSel=Math.min(Math.max(1,hSel||mx),mx);const cz=zs.filter(z=>S.cleared[z.id]&&!z.locked);let hz=ZONES.find(q=>q.id===mapSel);if(!hz||!S.cleared[hz.id])hz=cz[0];
+      info.push(el('div',{className:'hrow'},[el('button',{className:'opt hb',disabled:hSel<=1,on:()=>{hSel--;zoneMenu()}},[el('span',{text:'\u2212'})]),
+          el('div',{className:'hrk'},[el('b',{text:'Rank '+hSel}),el('small',{text:'Enemies '+Math.round(140*Math.pow(1.1,hSel-1))+'% of end-game health. Gear level '+(50+2*hSel)+'.'})]),
+          el('button',{className:'opt hb',disabled:hSel>=mx,on:()=>{hSel++;zoneMenu()}},[el('span',{text:'+'})])]));
+      if(hz)info.push(el('p',{className:'wmmats',text:'Chosen area: '+hz.n+'. Tap a seal on the map or a name below to change it.'}),opt('Start a Heroic run','From '+hz.floors[0].n+'. The boss returns, and it can drop end-game set pieces and Legendary gear.',()=>{closePanel();HEROIC=hSel;enterZone(hz,0)}));
+      info.push(el('div',{className:'lbl',text:'Areas you can replay'}));cz.forEach(z=>info.push(opt((z===hz?'\u2605 ':'')+z.n,null,()=>{mapSel=z.id;zoneMenu()})))}}
+  else if(mapSel==='village'){const nb=Object.keys(BUILDINGS).filter(k=>S.built[k]).length;info.push(el('h3',{text:'Oakhollow'}),el('div',{className:'chips'},[el('span',{className:'chip ok',text:'You are here'}),el('span',{className:'chip',text:nb+' of '+Object.keys(BUILDINGS).length+' rebuilt'}),S.raids?el('span',{className:'chip',text:S.raids+' raids repelled'}):null]),el('p',{className:'blurb',text:'Your village. Rest by the campfire, visit the shops and rebuild with what you bring home.'}),nextZ?opt('Next: '+nextZ.n,'Gear level '+nextZ.ilv+' and up. Tap to see the way.',()=>{mapSel=nextZ.id;zoneMenu()}):null,opt('Stay in the village',null,closePanel))}
   else{const z=ZONES.find(q=>q.id===mapSel),open=zOpen(z),prev=z.needs&&ZONES.find(q=>q.id===z.needs);
-    info.push(el('h3',{text:z.n}),el('div',{className:'chips'},[el('span',{className:'chip',text:'Gear lv '+z.ilv+'+'}),el('span',{className:'chip '+(z.locked&&open?'lk':!open?'lk':S.cleared[z.id]?'ok':'go'),text:z.locked&&open?'Later version':!open?'Locked':S.cleared[z.id]?'Boss defeated':'Boss ahead'}),open&&!z.locked&&S.deepest[z.id]?el('span',{className:'chip',text:'Explored '+Math.min(S.deepest[z.id],z.floors.length)+' of '+z.floors.length}):null]),el('p',{className:'blurb',text:ZBLURB[z.id]||''}),z.loot?el('p',{className:'wmmats',text:'Found here: '+Object.keys(z.loot).map(k=>MATS[k]).join(', ')+'.'}):null);
+    info.push(el('h3',{text:z.n}),el('div',{className:'chips'},[el('span',{className:'chip',text:'Gear lv '+z.ilv+'+'}),el('span',{className:'chip '+(!open||z.locked?'lk':S.cleared[z.id]?'ok':'go'),text:z.locked&&open?'Later version':!open?'Locked':S.cleared[z.id]?'Boss defeated':'Boss ahead'}),open&&!z.locked&&S.deepest[z.id]?el('span',{className:'chip',text:'Explored '+Math.min(S.deepest[z.id],z.floors.length)+' of '+z.floors.length}):null]),el('p',{className:'blurb',text:ZBLURB[z.id]||''}),z.loot?el('p',{className:'wmmats',text:'Found here: '+Object.keys(z.loot).map(k=>MATS[k]).join(', ')+'.'}):null);
     if(z.locked)info.push(el('p',{className:'hint',text:open?'This place will open in a later version.':'Defeat the boss of '+prev.n+' to unlock the road.'}));
     else if(!open)info.push(el('p',{className:'hint',text:'Defeat the boss of '+prev.n+' to unlock the road.'}));
     else{const deep=S.deepest[z.id]||1;z.floors.forEach((f,i)=>{if(i<deep)info.push(opt('Travel to '+f.n,'Area '+(i+1)+' of '+z.floors.length+'.'+(f.boss?(S.cleared[z.id]?' Boss defeated.':' The zone boss waits here.'):''),()=>{closePanel();enterZone(z,i)}))});
       if(deep<z.floors.length)info.push(el('p',{className:'hint',text:'Reach deeper areas once to travel straight to them.'}));
-      if(S.ended&&S.cleared[z.id]){const mx=Math.max(1,S.hr||1);hSel=Math.min(Math.max(1,hSel||mx),mx);
-        info.push(el('div',{className:'lbl',text:'Heroic'}),el('div',{className:'hrow'},[el('button',{className:'opt hb',disabled:hSel<=1,on:()=>{hSel--;zoneMenu()}},[el('span',{text:'−'})]),
-          el('div',{className:'hrk'},[el('b',{text:'Rank '+hSel}),el('small',{text:'Enemies '+Math.round(140*Math.pow(1.1,hSel-1))+'% of end-game health. Gear level '+(50+2*hSel)+'.'})]),
-          el('button',{className:'opt hb',disabled:hSel>=mx,on:()=>{hSel++;zoneMenu()}},[el('span',{text:'+'})])]),
-          opt('Start a Heroic run','From '+z.floors[0].n+'. The boss returns, and it can drop end-game set pieces and Legendary gear.',()=>{closePanel();HEROIC=hSel;enterZone(z,0)}))}}
+      if(S.ended&&S.cleared[z.id])info.push(opt('Heroic runs','Replay this area at a higher rank.',()=>{wmTab='heroic';zoneMenu()}))}
     info.push(opt('Stay in the village',null,closePanel))}
-  const x=el('button',{className:'tab x',text:'✕',on:closePanel});x.setAttribute('aria-label','Close');
+  const x=el('button',{className:'tab x',text:'\u2715',on:closePanel});x.setAttribute('aria-label','Close');
   const keep=!$('panel').hidden&&$('card').dataset.v==='map';
-  showPanel([el('div',{className:'hd'},[el('h3',{text:'Where to?'}),x]),el('div',{className:'wm'},[el('div',{className:'wmap'},[cv,...pins]),el('div',{className:'wminfo'},info)])],true,keep);$('card').dataset.v='map'}
+  showPanel([el('div',{className:'hd'},[el('h3',{text:'The Vale of Oakhollow'}),x]),el('div',{className:'wm'},[el('div',{className:'wmap'},[cv,...pins]),el('div',{className:'wnote'},[wmTabs(),el('div',{className:'wminfo'},info)])])],true,keep);$('card').dataset.v='map'}
 
 /* ===================== ZONES ===================== */
 
