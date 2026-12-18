@@ -18,6 +18,13 @@
 <meta name="theme-color" content="#0b1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="A small pixel-art action role-playing game for phones, played sideways. Create a hero by picking a race and a class, rebuild a ruined village with materials, and fight beasts in real time in a forest zone with a touch joystick and attack, skill and dodge buttons. Chiptune music and sound effects; a retro top-down adventure in the style of classic handheld action RPGs.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1a10;--panel:#1f3d2a;--edge:#08130c;--ink:#f3ead2;--mute:#d6dfc8;--gold:#f2c14e;--red:#e0574f;--blue:#5aa9e6;--btn:#2c4d39;--btn2:#37604a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -181,6 +188,9 @@ p.hint{color:var(--mute);font-size:14.5px}
 .talb.cap.has{border-color:#ffd27a;box-shadow:0 0 12px rgba(255,210,122,.45)}
 @media (max-width:560px){.tal.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .talb.locked{opacity:.4}
+.talb.other{opacity:.5}
+.trow .talb small{display:block;color:var(--mute)}
+.trow .talb.cap small{color:#c9a8ff}
 .talb:disabled.has{opacity:1}
 /* ---- fit-to-screen menus ---- */
 #panel{padding:6px calc(6px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left));overflow:hidden}
@@ -721,167 +731,113 @@ function equip(it,key,quiet){key=key||swapKey(it);const old=S.gear[key],i=S.inv.
 // the capstone opens after 40. Points come from levels (one each, up to level 50) and first boss wins.
 // fx lists what one rank adds; the combat code reads the totals from talentFx().
 const pct=v=>Math.round(v*100)+'%';
-const TROWS=9,CAPROW=8,rowNeed=row=>row*5;
+const TROWS=8,CAPROW=7,ROWLV=[2,6,11,16,22,29,37,45],rowNeed=row=>ROWLV[row];
+const TKIND={ab:'New ability',up:'Skill upgrade',tr:'Trigger',ch:'Build choice',cap:'Capstone'};
+const RB=' Your roll then recharges in 2.5 seconds.';
+const TT=(id,n,row,k,fx,d)=>({id,n,row,k,max:1,cap:k==='cap',fx,d:()=>d});
 const TALENTS={
-  warrior:[
-    {id:'skin',n:'Iron Skin',row:0,max:5,fx:{def:1},d:r=>'+'+r+' Defense.'},
-    {id:'brawn',n:'Brawn',row:0,max:5,fx:{atkP:.03},d:r=>'+'+3*r+'% Attack.'},
-    {id:'hide',n:'Thick Hide',row:0,max:3,fx:{hpP:.03},d:r=>'+'+3*r+'% HP.'},
-    {id:'sweep',n:'Wide Swing',row:1,max:3,fx:{arc:.1},d:r=>'Your sword reaches '+10*r+'% further.'},
-    {id:'whirl',n:'Whirlwind Mastery',row:1,max:3,fx:{skillMult:.1,skillRange:.06},d:r=>'Whirlwind deals '+10*r+'% more damage and reaches '+6*r+'% further.'},
-    {id:'tough',n:'Toughness',row:1,max:3,fx:{hpF:6},d:r=>'+'+6*r+' HP.'},
-    {id:'thirst',n:'Bloodthirst',row:2,max:3,fx:{lifeKill:.01},d:r=>'Heal '+r+'% of your HP whenever you defeat an enemy.'},
-    {id:'quick',n:'Quick Strikes',row:2,max:3,fx:{acdP:.04},d:r=>'Sword swings are '+4*r+'% faster.'},
-    {id:'edge',n:'Keen Edge',row:2,max:3,fx:{cr:.02},d:r=>'+'+2*r+'% Critical.'},
-    {id:'wind',n:'Second Wind',row:3,max:1,fx:{secondWind:1},d:()=>'Once per area, when your HP drops below 30%, heal 35% of your HP.'},
-    {id:'cry',n:'Battle Cry',row:3,max:2,fx:{skillCost:1,skillCd:.08},d:r=>'Whirlwind costs '+r+' less MP and recharges '+8*r+'% faster.'},
-    {id:'bulwark',n:'Bulwark',row:3,max:3,fx:{def:2},d:r=>'+'+2*r+' Defense.'},
-    {id:'stand',n:'Unbreakable',row:4,max:3,fx:{dmgTaken:.04},d:r=>'Take '+4*r+'% less damage from everything.'},
-    {id:'savage',n:'Savage Blows',row:4,max:3,fx:{critDmg:.1},d:r=>'Critical hits deal '+10*r+'% more damage.'},
-    {id:'charge',n:'Charge',row:4,max:2,fx:{spd:2},d:r=>'+'+2*r+' Speed.'},
-    {id:'grip',n:"Titan's Grip",row:5,max:3,fx:{atkP:.04},d:r=>'+'+4*r+'% Attack.'},
-    {id:'will',n:'Iron Will',row:5,max:2,fx:{dmgTaken:.03},d:r=>'Take '+3*r+'% less damage from everything.'},
-    {id:'lungs',n:'Deep Lungs',row:5,max:2,fx:{mp:3},d:r=>'+'+3*r+' MP.'},
-    {id:'warlord',n:'Warlord',row:6,max:3,fx:{skillMult:.12},d:r=>'Whirlwind deals '+12*r+'% more damage.'},
-    {id:'relent',n:'Relentless',row:6,max:2,fx:{skillCd:.06},d:r=>'Whirlwind recharges '+6*r+'% faster.'},
-    {id:'last',n:'Last Stand',row:6,max:3,fx:{hpP:.04},d:r=>'+'+4*r+'% HP.'},
-    {id:'champ',n:'Champion',row:7,max:3,fx:{atkP:.05},d:r=>'+'+5*r+'% Attack.'},
-    {id:'fort',n:'Fortress',row:7,max:3,fx:{def:3},d:r=>'+'+3*r+' Defense.'},
-    {id:'bath',n:'Bloodbath',row:7,max:2,fx:{lifeKill:.015},d:r=>'Heal another '+(1.5*r)+'% of your HP whenever you defeat an enemy.'},
-    {id:'storm',n:'Unstoppable Storm',row:8,max:1,cap:true,fx:{storm:1},d:()=>'Whirlwind spins twice, reaches 50% further, and nothing can hurt you while you spin.'}],
-  mage:[
-    {id:'mind',n:'Arcane Mind',row:0,max:5,fx:{mp:5},d:r=>'+'+5*r+' MP.'},
-    {id:'focus',n:'Sharp Focus',row:0,max:5,fx:{atkP:.03},d:r=>'+'+3*r+'% Attack.'},
-    {id:'ward',n:'Warding',row:0,max:3,fx:{def:1},d:r=>'+'+r+' Defense.'},
-    {id:'swift',n:'Swift Casting',row:1,max:3,fx:{acdP:.05},d:r=>'Magic bolts fire '+5*r+'% faster.'},
-    {id:'wild',n:'Wildfire',row:1,max:3,fx:{skillMult:.08,skillRange:.08},d:r=>'Firebolt deals '+8*r+'% more damage with an '+8*r+'% bigger blast.'},
-    {id:'vigor',n:'Vitality',row:1,max:3,fx:{hpF:5},d:r=>'+'+5*r+' HP.'},
-    {id:'pierce',n:'Piercing Bolts',row:2,max:1,fx:{pierce:1},d:()=>'Magic bolts pass through the first enemy they hit.'},
-    {id:'flow',n:'Mana Flow',row:2,max:3,fx:{mpRegen:.15},d:r=>'MP refills '+15*r+'% faster.'},
-    {id:'spark',n:'Spark',row:2,max:3,fx:{cr:.02},d:r=>'+'+2*r+'% Critical.'},
-    {id:'shield',n:'Mana Shield',row:3,max:1,fx:{manaShield:1},d:()=>'A quarter of the damage you take comes out of your MP instead of your HP.'},
-    {id:'kindle',n:'Kindling',row:3,max:2,fx:{skillCost:1},d:r=>'Firebolt costs '+r+' less MP.'},
-    {id:'blink',n:'Blur',row:3,max:3,fx:{ev:.02},d:r=>'+'+2*r+'% Dodge.'},
-    {id:'twin',n:'Triple Flame',row:4,max:1,fx:{twin:1},d:()=>'Firebolt throws three fireballs in a fan.'},
-    {id:'sear',n:'Searing Heat',row:4,max:3,fx:{skillMult:.1},d:r=>'Firebolt deals '+10*r+'% more damage.'},
-    {id:'well',n:'Deep Well',row:4,max:3,fx:{mp:8},d:r=>'+'+8*r+' MP.'},
-    {id:'qmind',n:'Quickened Mind',row:5,max:3,fx:{skillCd:.07},d:r=>'Firebolt recharges '+7*r+'% faster.'},
-    {id:'power',n:'Arcane Power',row:5,max:3,fx:{atkP:.05},d:r=>'+'+5*r+'% Attack.'},
-    {id:'glass',n:'Glass Ward',row:5,max:2,fx:{dmgTaken:.04},d:r=>'Take '+4*r+'% less damage from everything.'},
-    {id:'inferno',n:'Inferno',row:6,max:3,fx:{skillRange:.12,skillMult:.06},d:r=>'Firebolt blasts are '+12*r+'% bigger and deal '+6*r+'% more damage.'},
-    {id:'over',n:'Overflow',row:6,max:2,fx:{mpRegen:.2},d:r=>'MP refills another '+20*r+'% faster.'},
-    {id:'mass',n:'Critical Mass',row:6,max:3,fx:{critDmg:.12},d:r=>'Critical hits deal '+12*r+'% more damage.'},
-    {id:'arch',n:'Archmage',row:7,max:3,fx:{atkP:.05},d:r=>'+'+5*r+'% Attack.'},
-    {id:'soul',n:'Soul Barrier',row:7,max:3,fx:{hpP:.04},d:r=>'+'+4*r+'% HP.'},
-    {id:'fmast',n:'Fire Mastery',row:7,max:3,fx:{skillMult:.12},d:r=>'Firebolt deals '+12*r+'% more damage.'},
-    {id:'meteor',n:'Meteor',row:8,max:1,cap:true,fx:{meteor:1},d:()=>'Every fireball calls down a meteor where it lands. A moment later it crashes down for heavy damage in a huge blast.'}],
-  rogue:[
-    {id:'hands',n:'Quick Hands',row:0,max:5,fx:{acdP:.03},d:r=>'Dagger strikes are '+3*r+'% faster.'},
-    {id:'aim',n:'Deadly Aim',row:0,max:5,fx:{cr:.02},d:r=>'+'+2*r+'% Critical.'},
-    {id:'nimble',n:'Nimble',row:0,max:3,fx:{ev:.015},d:r=>'+'+(1.5*r)+'% Dodge.'},
-    {id:'step',n:'Light Step',row:1,max:3,fx:{spd:2,ev:.01},d:r=>'+'+2*r+' Speed and +'+r+'% Dodge.'},
-    {id:'purse',n:'Cutpurse',row:1,max:3,fx:{gold:.1},d:r=>'Enemies drop '+10*r+'% more gold.'},
-    {id:'wiry',n:'Wiry',row:1,max:3,fx:{hpF:5},d:r=>'+'+5*r+' HP.'},
-    {id:'shadow',n:'Shadow Master',row:2,max:3,fx:{skillMult:.12,skillCd:.06},d:r=>'Shadow Dash deals '+12*r+'% more damage and recharges '+6*r+'% faster.'},
-    {id:'ready',n:'Ready Blade',row:2,max:1,fx:{rollCrit:1},d:()=>'Your first strike after a dodge roll is always a critical hit.'},
-    {id:'sharp',n:'Sharpened',row:2,max:3,fx:{atkP:.03},d:r=>'+'+3*r+'% Attack.'},
-    {id:'venom',n:'Venom',row:3,max:1,fx:{venom:1},d:()=>'Dagger strikes poison enemies, hurting them over 3 seconds.'},
-    {id:'lethal',n:'Lethal',row:3,max:3,fx:{critDmg:.1},d:r=>'Critical hits deal '+10*r+'% more damage.'},
-    {id:'evade',n:'Evasion',row:3,max:2,fx:{ev:.02},d:r=>'+'+2*r+'% Dodge.'},
-    {id:'ambush',n:'Ambush',row:4,max:3,fx:{skillMult:.1},d:r=>'Shadow Dash deals '+10*r+'% more damage.'},
-    {id:'sstep',n:'Shadow Step',row:4,max:2,fx:{skillCost:1},d:r=>'Shadow Dash costs '+r+' less MP.'},
-    {id:'bleed',n:'Bloodletting',row:4,max:2,fx:{lifeKill:.01},d:r=>'Heal '+r+'% of your HP whenever you defeat an enemy.'},
-    {id:'assn',n:'Assassin',row:5,max:3,fx:{critDmg:.12},d:r=>'Critical hits deal another '+12*r+'% more damage.'},
-    {id:'flurry',n:'Flurry',row:5,max:3,fx:{acdP:.04},d:r=>'Dagger strikes are another '+4*r+'% faster.'},
-    {id:'cloak',n:'Cloak',row:5,max:2,fx:{dmgTaken:.04},d:r=>'Take '+4*r+'% less damage from everything.'},
-    {id:'prec',n:'Precision',row:6,max:3,fx:{cr:.03},d:r=>'+'+3*r+'% Critical.'},
-    {id:'fleet',n:'Fleet',row:6,max:2,fx:{spd:3},d:r=>'+'+3*r+' Speed.'},
-    {id:'tricks',n:'Dirty Tricks',row:6,max:2,fx:{gold:.1},d:r=>'Enemies drop another '+10*r+'% more gold.'},
-    {id:'instinct',n:'Killer Instinct',row:7,max:3,fx:{atkP:.05},d:r=>'+'+5*r+'% Attack.'},
-    {id:'shade',n:'Umbral Recovery',row:7,max:2,fx:{skillCd:.06},d:r=>'Shadow Dash recharges '+6*r+'% faster.'},
-    {id:'surv',n:'Survivor',row:7,max:3,fx:{hpP:.04},d:r=>'+'+4*r+'% HP.'},
-    {id:'death',n:"Death's Shadow",row:8,max:1,cap:true,fx:{deathShadow:1},d:()=>'After Shadow Dash, for 4 seconds every strike is a critical hit and you move 40% faster.'}]
-};
-Object.assign(TALENTS,{
-  ranger:[
-    {id:'eye',n:'Eagle Eye',row:0,max:5,fx:{cr:.02},d:r=>'+'+2*r+'% Critical.'},
-    {id:'draw',n:'Strong Draw',row:0,max:5,fx:{atkP:.03},d:r=>'+'+3*r+'% Attack.'},
-    {id:'leather',n:'Hardened Leather',row:0,max:3,fx:{def:1},d:r=>'+'+r+' Defense.'},
-    {id:'qdraw',n:'Quick Draw',row:1,max:3,fx:{acdP:.05},d:r=>'Arrows fire '+5*r+'% faster.'},
-    {id:'rain',n:'Rain of Arrows',row:1,max:3,fx:{skillMult:.1},d:r=>'Volley deals '+10*r+'% more damage.'},
-    {id:'stam',n:'Trail Stamina',row:1,max:3,fx:{hpF:5},d:r=>'+'+5*r+' HP.'},
-    {id:'pierce',n:'Piercing Shot',row:2,max:1,fx:{pierce:1},d:()=>'Arrows pass through the first enemy they hit.'},
-    {id:'wild',n:'Wild Step',row:2,max:3,fx:{spd:2,ev:.01},d:r=>'+'+2*r+' Speed and +'+r+'% Dodge.'},
-    {id:'mark',n:"Hunter's Mark",row:2,max:3,fx:{critDmg:.1},d:r=>'Critical hits deal '+10*r+'% more damage.'},
-    {id:'twin',n:'Twin Shot',row:3,max:1,fx:{multishot:1},d:()=>'Your normal attack fires two arrows at once.'},
-    {id:'focus',n:'Steady Focus',row:3,max:2,fx:{skillCost:1},d:r=>'Volley costs '+r+' less MP.'},
-    {id:'feet',n:'Light Feet',row:3,max:3,fx:{ev:.02},d:r=>'+'+2*r+'% Dodge.'},
-    {id:'barrage',n:'Barrage',row:4,max:2,fx:{volleyN:2},d:r=>'Volley fires '+2*r+' more arrows.'},
-    {id:'dead',n:'Deadeye',row:4,max:3,fx:{cr:.02},d:r=>'Another +'+2*r+'% Critical.'},
-    {id:'forage',n:'Forager',row:4,max:2,fx:{lifeKill:.01},d:r=>'Heal '+r+'% of your HP whenever you defeat an enemy.'},
-    {id:'marks',n:'Marksman',row:5,max:3,fx:{atkP:.04},d:r=>'+'+4*r+'% Attack.'},
-    {id:'swift',n:'Swift Volley',row:5,max:3,fx:{skillCd:.07},d:r=>'Volley recharges '+7*r+'% faster.'},
-    {id:'camo',n:'Camouflage',row:5,max:2,fx:{dmgTaken:.04},d:r=>'Take '+4*r+'% less damage from everything.'},
-    {id:'snipe',n:'Sniper',row:6,max:3,fx:{critDmg:.12},d:r=>'Critical hits deal another '+12*r+'% more damage.'},
-    {id:'trail',n:'Trailblazer',row:6,max:2,fx:{spd:3},d:r=>'+'+3*r+' Speed.'},
-    {id:'hide',n:'Tough Hide',row:6,max:3,fx:{hpP:.04},d:r=>'+'+4*r+'% HP.'},
-    {id:'master',n:'Master Archer',row:7,max:3,fx:{atkP:.05},d:r=>'+'+5*r+'% Attack.'},
-    {id:'gale',n:'Gale',row:7,max:3,fx:{skillMult:.12},d:r=>'Volley deals another '+12*r+'% more damage.'},
-    {id:'surv',n:'Survivalist',row:7,max:1,fx:{secondWind:1},d:()=>'Once per area, when your HP drops below 30%, heal 35% of your HP.'},
-    {id:'arrowStorm',n:'Storm of Arrows',row:8,max:1,cap:true,fx:{arrowStorm:1},d:()=>'Volley fires three waves of glowing arrows that fly through every enemy in their path.'}],
-  paladin:[
-    {id:'faith',n:'Faith',row:0,max:5,fx:{def:1},d:r=>'+'+r+' Defense.'},
-    {id:'might',n:'Holy Might',row:0,max:5,fx:{atkP:.03},d:r=>'+'+3*r+'% Attack.'},
-    {id:'devo',n:'Devotion',row:0,max:3,fx:{hpP:.03},d:r=>'+'+3*r+'% HP.'},
-    {id:'heavy',n:'Heavy Hammer',row:1,max:3,fx:{arc:.1},d:r=>'Your hammer reaches '+10*r+'% further.'},
-    {id:'right',n:'Righteous Smite',row:1,max:3,fx:{skillMult:.1,skillRange:.06},d:r=>'Holy Smite deals '+10*r+'% more damage and reaches '+6*r+'% further.'},
-    {id:'prayer',n:'Prayer',row:1,max:3,fx:{mp:3},d:r=>'+'+3*r+' MP.'},
-    {id:'mercy',n:'Mercy',row:2,max:3,fx:{smiteHeal:.03},d:r=>'Holy Smite heals another '+3*r+'% of your HP.'},
-    {id:'zeal',n:'Zeal',row:2,max:3,fx:{acdP:.04},d:r=>'Hammer swings are '+4*r+'% faster.'},
-    {id:'plate',n:'Blessed Plate',row:2,max:3,fx:{def:2},d:r=>'+'+2*r+' Defense.'},
-    {id:'hands',n:'Lay on Hands',row:3,max:1,fx:{secondWind:1},d:()=>'Once per area, when your HP drops below 30%, heal 35% of your HP.'},
-    {id:'grace',n:'Grace',row:3,max:2,fx:{skillCost:1,skillCd:.06},d:r=>'Holy Smite costs '+r+' less MP and recharges '+6*r+'% faster.'},
-    {id:'resolve',n:'Resolve',row:3,max:3,fx:{dmgTaken:.03},d:r=>'Take '+3*r+'% less damage from everything.'},
-    {id:'judge',n:'Judgement',row:4,max:3,fx:{critDmg:.1},d:r=>'Critical hits deal '+10*r+'% more damage.'},
-    {id:'crus',n:'Crusader',row:4,max:3,fx:{cr:.02},d:r=>'+'+2*r+'% Critical.'},
-    {id:'aura',n:'Healing Light',row:4,max:2,fx:{lifeKill:.01},d:r=>'Heal '+r+'% of your HP whenever you defeat an enemy.'},
-    {id:'templar',n:'Templar',row:5,max:3,fx:{atkP:.04},d:r=>'+'+4*r+'% Attack.'},
-    {id:'bastion',n:'Bastion',row:5,max:3,fx:{def:3},d:r=>'+'+3*r+' Defense.'},
-    {id:'steady',n:'Steadfast',row:5,max:2,fx:{hpF:10},d:r=>'+'+10*r+' HP.'},
-    {id:'wrath',n:'Wrath',row:6,max:3,fx:{skillMult:.12},d:r=>'Holy Smite deals '+12*r+'% more damage.'},
-    {id:'conse',n:'Consecration',row:6,max:2,fx:{skillRange:.12},d:r=>'Holy Smite reaches '+12*r+'% further.'},
-    {id:'sanct',n:'Sanctuary',row:6,max:3,fx:{dmgTaken:.03},d:r=>'Take another '+3*r+'% less damage.'},
-    {id:'champ',n:'Champion of Light',row:7,max:3,fx:{atkP:.05},d:r=>'+'+5*r+'% Attack.'},
-    {id:'favor',n:'Divine Favor',row:7,max:2,fx:{smiteHeal:.04},d:r=>'Holy Smite heals another '+4*r+'% of your HP.'},
-    {id:'oath',n:'Oathkeeper',row:7,max:3,fx:{hpP:.04},d:r=>'+'+4*r+'% HP.'},
-    {id:'aveng',n:'Avenging Light',row:8,max:1,cap:true,fx:{aveng:1},d:()=>'Holy Smite makes you blaze with light for 6 seconds. Nothing can hurt you for the first second, you heal a little every second, and every hammer swing sends out a wave of light.'}],
-  warlock:[
-    {id:'dmind',n:'Dark Mind',row:0,max:5,fx:{mp:5},d:r=>'+'+5*r+' MP.'},
-    {id:'malice',n:'Malice',row:0,max:5,fx:{atkP:.03},d:r=>'+'+3*r+'% Attack.'},
-    {id:'fward',n:'Fel Ward',row:0,max:3,fx:{def:1},d:r=>'+'+r+' Defense.'},
-    {id:'qhex',n:'Quick Hex',row:1,max:3,fx:{acdP:.05},d:r=>'Hex bolts fire '+5*r+'% faster.'},
-    {id:'affl',n:'Affliction',row:1,max:3,fx:{curseP:.1},d:r=>'Curses deal '+10*r+'% more damage.'},
-    {id:'bpact',n:'Blood Pact',row:1,max:3,fx:{hpF:5},d:r=>'+'+5*r+' HP.'},
-    {id:'linger',n:'Lingering Curse',row:2,max:2,fx:{curseLen:1},d:r=>'Curses last '+r+' more second'+(r>1?'s':'')+'.'},
-    {id:'siphon',n:'Siphon',row:2,max:3,fx:{drainHeal:.1},d:r=>'Soul Drain heals you '+10*r+'% more.'},
-    {id:'spite',n:'Spite',row:2,max:3,fx:{cr:.02},d:r=>'+'+2*r+'% Critical.'},
-    {id:'dpact',n:'Dark Pact',row:3,max:1,fx:{manaShield:1},d:()=>'A quarter of the damage you take comes out of your MP instead of your HP.'},
-    {id:'hunger',n:'Soul Hunger',row:3,max:2,fx:{skillCost:1},d:r=>'Soul Drain costs '+r+' less MP.'},
-    {id:'shroud',n:'Shroud',row:3,max:3,fx:{ev:.02},d:r=>'+'+2*r+'% Dodge.'},
-    {id:'reach',n:'Long Reach',row:4,max:3,fx:{skillRange:.1},d:r=>'Soul Drain reaches '+10*r+'% further.'},
-    {id:'torment',n:'Torment',row:4,max:3,fx:{skillMult:.1},d:r=>'Soul Drain deals '+10*r+'% more damage.'},
-    {id:'feast',n:'Soul Feast',row:4,max:2,fx:{lifeKill:.01},d:r=>'Heal '+r+'% of your HP whenever you defeat an enemy.'},
-    {id:'agony',n:'Agony',row:5,max:3,fx:{curseP:.12},d:r=>'Curses deal another '+12*r+'% more damage.'},
-    {id:'haste',n:'Dark Haste',row:5,max:3,fx:{skillCd:.07},d:r=>'Soul Drain recharges '+7*r+'% faster.'},
-    {id:'flesh',n:'Fel Flesh',row:5,max:2,fx:{hpP:.04},d:r=>'+'+4*r+'% HP.'},
-    {id:'ruin',n:'Ruin',row:6,max:3,fx:{critDmg:.12},d:r=>'Critical hits deal '+12*r+'% more damage.'},
-    {id:'dflow',n:'Dark Flow',row:6,max:2,fx:{mpRegen:.2},d:r=>'MP refills '+20*r+'% faster.'},
-    {id:'deep',n:'Deep Shadow',row:6,max:3,fx:{mp:8},d:r=>'+'+8*r+' MP.'},
-    {id:'master',n:'Master of Shadows',row:7,max:3,fx:{atkP:.05},d:r=>'+'+5*r+'% Attack.'},
-    {id:'plague',n:'Plague',row:7,max:3,fx:{curseP:.12},d:r=>'Curses deal another '+12*r+'% more damage.'},
-    {id:'husk',n:'Hollow Husk',row:7,max:3,fx:{dmgTaken:.03},d:r=>'Take '+3*r+'% less damage from everything.'},
-    {id:'doom',n:'Doom',row:8,max:1,cap:true,fx:{doom:1},d:()=>'Cursed enemies burst in a blast of shadow when they fall, hurting everything nearby and spreading the curse to them.'}]
-});
+ warrior:[
+  TT('thirst','Bloodthirst',0,'tr',{lifeKill:.03},'Heal 3% of your HP each time you defeat an enemy.'),
+  TT('edge','Keen Edge',0,'ch',{cr:.08,critDmg:.2},'+8% Critical, and critical hits deal 20% more.'),
+  TT('charge','Shield Charge',1,'ab',{rollBlast:1,rollStun:1},'Your dodge roll becomes a charge that slams into enemies where it ends, stunning them for 1 second.'+RB),
+  TT('guard','Iron Guard',1,'ab',{rollGuard:1.2},'After you roll, you block all damage for 1.2 seconds.'),
+  TT('mael','Maelstrom',2,'up',{spinPull:1,skillRange:.3},'Whirlwind pulls enemies in toward you and reaches 30% further.'),
+  TT('blade','Bladestorm',2,'up',{spinTwice:1},'Whirlwind spins twice, hitting everything around you a second time.'),
+  TT('rampage','Rampage',3,'tr',{killRage:.25},'Each kill makes you deal 25% more damage for 4 seconds.'),
+  TT('retal','Retaliation',3,'tr',{hurtRage:1,thorns:.6},'When you are hit, the attacker takes damage and your next swing is a critical hit.'),
+  TT('jugg','Juggernaut',4,'ch',{hpP:.2,dmgTaken:.12},'+20% HP and take 12% less damage.'),
+  TT('berserk','Berserker',4,'ch',{lowHpDmg:.4},'Deal 40% more damage while your HP is below half.'),
+  TT('cry','Battle Cry',5,'up',{skillCost:10,skillCd:.25},'Whirlwind costs only 1 MP and recharges 25% faster.'),
+  TT('wind','Second Wind',5,'tr',{secondWind:1},'Once per area, when your HP drops below 30%, heal 35% of your HP.'),
+  TT('exec','Executioner',6,'tr',{execute:.5},'Deal 50% more damage to enemies below 30% HP.'),
+  TT('slayer','Giant Slayer',6,'ch',{bossDmg:.3},'Deal 30% more damage to bosses and champions.'),
+  TT('storm','Unstoppable Storm',7,'cap',{storm:1},'Whirlwind spins twice, reaches 50% further, and nothing can hurt you while you spin.'),
+  TT('fury','Warlord\'s Fury',7,'cap',{killCdr:1,skillRage:.4},'Whirlwind fills you with fury: 40% more damage for 3 seconds. Every kill takes 1 second off its recharge.')],
+ mage:[
+  TT('flow','Mana Flow',0,'ch',{mpRegen:.4},'MP refills 40% faster.'),
+  TT('spark','Spark',0,'ch',{cr:.08,critDmg:.2},'+8% Critical, and critical hits deal 20% more.'),
+  TT('nova','Frost Nova',1,'ab',{rollBlast:.8,rollStun:1.2,rollKind:2},'Your roll leaves a burst of frost that hurts nearby enemies and freezes them for 1.2 seconds.'+RB),
+  TT('blink','Blink',1,'ab',{rollFar:1},'Your roll carries you twice as far, and you stay untouchable for longer.'),
+  TT('twin','Triple Flame',2,'up',{twin:1},'Firebolt throws three fireballs in a fan.'),
+  TT('kindle','Kindle',2,'up',{burn:1},'Firebolt sets enemies ablaze, burning them for 3 seconds.'),
+  TT('echo','Arcane Echo',3,'tr',{critMp:3},'Every critical hit restores 3 MP.'),
+  TT('shield','Mana Shield',3,'tr',{manaShield:1},'A quarter of the damage you take comes out of your MP instead of your HP.'),
+  TT('glass','Glass Cannon',4,'ch',{atkP:.3,dmgTaken:-.15},'+30% Attack, but you take 15% more damage.'),
+  TT('ward','Arcane Ward',4,'ch',{skillGuard:1,hpP:.15},'+15% HP, and casting Firebolt shields you from all damage for 1 second.'),
+  TT('pierce','Piercing Bolts',5,'up',{pierce:1,acdP:.15},'Magic bolts pass through the first enemy they hit and fire 15% faster.'),
+  TT('wild','Wildfire',5,'up',{skillRange:.4,skillCd:.2},'Firebolt blasts are 40% bigger and recharge 20% faster.'),
+  TT('harvest','Soul Spark',6,'tr',{killMp:.08},'Each kill restores 8% of your MP.'),
+  TT('presence','Presence of Mind',6,'tr',{skillReset:.25},'Firebolt has a 25% chance to recharge instantly.'),
+  TT('meteor','Meteor',7,'cap',{meteor:1},'Every fireball calls down a meteor where it lands. A moment later it crashes down for heavy damage in a huge blast.'),
+  TT('firestorm','Firestorm',7,'cap',{boltFire:4},'Every fourth magic bolt is a free Firebolt.')],
+ rogue:[
+  TT('nimble','Nimble',0,'ch',{ev:.06},'+6% Dodge.'),
+  TT('purse','Cutpurse',0,'ch',{gold:.4},'Enemies drop 40% more gold.'),
+  TT('smoke','Smoke Bomb',1,'ab',{rollBlast:.3,rollStun:1.5,rollKind:3},'Your roll drops a smoke bomb that stuns nearby enemies for 1.5 seconds.'+RB),
+  TT('ready','Ready Blade',1,'ab',{rollCrit:1},'Your first strike after a dodge roll is always a critical hit.'),
+  TT('dtwin','Twin Dash',2,'up',{dashTwice:1},'Shadow Dash can be used twice in a row before it recharges.'),
+  TT('venom','Venom',2,'up',{venom:1},'Dagger strikes poison enemies, hurting them over 3 seconds.'),
+  TT('opp','Opportunist',3,'tr',{fullHpDmg:.4},'Deal 40% more damage to enemies that are at full HP.'),
+  TT('bleed','Bloodletting',3,'tr',{critHeal:.02},'Every critical hit heals 2% of your HP.'),
+  TT('assn','Assassin',4,'ch',{critDmg:.5},'Critical hits deal 50% more damage.'),
+  TT('flurry','Flurry',4,'ch',{acdP:.25},'Dagger strikes are 25% faster.'),
+  TT('sstep','Shadow Step',5,'up',{dashStun:1},'Shadow Dash stuns every enemy it passes through for 1 second.'),
+  TT('ambush','Ambush',5,'up',{skillMult:.6},'Shadow Dash deals 60% more damage.'),
+  TT('spree','Killing Spree',6,'tr',{killCdr:1.5},'Each kill takes 1.5 seconds off Shadow Dash\'s recharge.'),
+  TT('exec','Executioner',6,'tr',{execute:.5},'Deal 50% more damage to enemies below 30% HP.'),
+  TT('death','Death\'s Shadow',7,'cap',{deathShadow:1},'After Shadow Dash, for 4 seconds every strike is a critical hit and you move 40% faster.'),
+  TT('dance','Blade Dance',7,'cap',{bladeDance:1},'After Shadow Dash, for 4 seconds every dagger strike hits all enemies around you.')],
+ ranger:[
+  TT('eye','Eagle Eye',0,'ch',{cr:.08,critDmg:.2},'+8% Critical, and critical hits deal 20% more.'),
+  TT('qdraw','Quick Draw',0,'ch',{acdP:.2},'Arrows fire 20% faster.'),
+  TT('diseng','Disengage',1,'ab',{rollFan:1},'As you roll, you loose a fan of three arrows the way you were facing.'+RB),
+  TT('snare','Tanglefoot Snare',1,'ab',{rollBlast:.4,rollStun:1.5,rollKind:1},'Your roll leaves a snare that hurts nearby enemies and roots them for 1.5 seconds.'+RB),
+  TT('barrage','Barrage',2,'up',{volleyN:4},'Volley fires 4 more arrows.'),
+  TT('pierce','Piercing Shot',2,'up',{pierce:1},'Arrows and Volley pass through the first enemy they hit.'),
+  TT('mark','Hunter\'s Mark',3,'tr',{fullHpDmg:.4},'Deal 40% more damage to enemies that are at full HP.'),
+  TT('forage','Forager',3,'tr',{lifeKill:.03},'Heal 3% of your HP each time you defeat an enemy.'),
+  TT('twinshot','Twin Shot',4,'ch',{multishot:1},'Your normal attack fires two arrows at once.'),
+  TT('dead','Deadeye',4,'ch',{farDmg:.4},'Arrows deal 40% more damage to enemies that are far away.'),
+  TT('swift','Swift Volley',5,'up',{skillCd:.35,skillCost:2},'Volley recharges 35% faster and costs 2 less MP.'),
+  TT('pin','Pinning Volley',5,'up',{volleyStun:.8},'Volley arrows pin enemies in place for 0.8 seconds.'),
+  TT('moment','Momentum',6,'tr',{killRage:.25},'Each kill makes you deal 25% more damage for 4 seconds.'),
+  TT('surv','Survivalist',6,'tr',{secondWind:1},'Once per area, when your HP drops below 30%, heal 35% of your HP.'),
+  TT('arrowStorm','Storm of Arrows',7,'cap',{arrowStorm:1},'Volley fires three waves of glowing arrows that fly through every enemy in their path.'),
+  TT('ruin','Rain of Ruin',7,'cap',{critArrows:2},'Every critical hit fires two more arrows at other nearby enemies.')],
+ paladin:[
+  TT('devo','Devotion',0,'ch',{hpP:.15},'+15% HP.'),
+  TT('zeal','Zeal',0,'ch',{acdP:.15},'Hammer swings are 15% faster.'),
+  TT('dshield','Divine Shield',1,'ab',{rollGuard:1.2},'After you roll, you block all damage for 1.2 seconds.'),
+  TT('hcharge','Holy Charge',1,'ab',{rollBlast:.8,rollHeal:.04,rollKind:4},'Your roll ends in a burst of light that hurts nearby enemies and heals you for 4% of your HP.'+RB),
+  TT('mercy','Mercy',2,'up',{smiteHeal:.1},'Holy Smite heals 10% more of your HP.'),
+  TT('judge','Judgement',2,'up',{smiteStun:1.2},'Holy Smite stuns every enemy it hits for 1.2 seconds.'),
+  TT('retri','Retribution',3,'tr',{thorns:.8},'When you are hit, the attacker takes holy damage.'),
+  TT('fervor','Righteous Fervor',3,'tr',{critHeal:.02},'Every critical hit heals 2% of your HP.'),
+  TT('bastion','Bastion',4,'ch',{dmgTaken:.15},'Take 15% less damage from everything.'),
+  TT('crus','Crusader',4,'ch',{atkP:.25},'+25% Attack.'),
+  TT('conse','Consecration',5,'up',{skillRange:.4,skillCost:2},'Holy Smite reaches 40% further and costs 2 less MP.'),
+  TT('bhammer','Blessed Hammer',5,'tr',{mpOnHit:1},'Every hammer swing that lands restores 1 MP.'),
+  TT('hands','Lay on Hands',6,'tr',{secondWind:1},'Once per area, when your HP drops below 30%, heal 35% of your HP.'),
+  TT('slayer','Giant Slayer',6,'ch',{bossDmg:.3},'Deal 30% more damage to bosses and champions.'),
+  TT('aveng','Avenging Light',7,'cap',{aveng:1},'Holy Smite makes you blaze with light for 6 seconds. Nothing can hurt you for the first second, you heal a little every second, and every hammer swing sends out a wave of light.'),
+  TT('wrath','Light\'s Wrath',7,'cap',{smiteEcho:1},'Holy Smite strikes again a moment later for double damage.')],
+ warlock:[
+  TT('affl','Affliction',0,'ch',{curseP:.4},'Curses deal 40% more damage.'),
+  TT('dmind','Dark Mind',0,'ch',{mp:15,mpRegen:.25},'+15 MP, and MP refills 25% faster.'),
+  TT('sstep','Shadowstep',1,'ab',{rollBlast:.6,rollCurse:1,rollKind:5},'Your roll releases a dark nova that hurts and curses nearby enemies.'+RB),
+  TT('dpact','Dark Pact',1,'ab',{manaShield:1},'A quarter of the damage you take comes out of your MP instead of your HP.'),
+  TT('siphon','Siphon',2,'up',{drainHeal:.6},'Soul Drain heals you 60% more.'),
+  TT('reach','Long Reach',2,'up',{skillRange:.4,skillMult:.2},'Soul Drain reaches 40% further and deals 20% more damage.'),
+  TT('dark','Dark Harvest',3,'tr',{critMp:3},'Every critical hit restores 3 MP.'),
+  TT('feast','Soul Feast',3,'tr',{killMp:.08},'Each kill restores 8% of your MP.'),
+  TT('linger','Lingering Curse',4,'ch',{curseLen:3},'Curses last 3 seconds longer.'),
+  TT('malice','Malice',4,'ch',{atkP:.25},'+25% Attack.'),
+  TT('hunger','Soul Hunger',5,'up',{skillCost:3,skillCd:.25},'Soul Drain costs 3 less MP and recharges 25% faster.'),
+  TT('husk','Hollow Husk',5,'up',{skillGuard:1},'Casting Soul Drain shields you from all damage for 1 second.'),
+  TT('agony','Agony',6,'tr',{curseVuln:.25},'Cursed enemies take 25% more damage from everything.'),
+  TT('exec','Executioner',6,'tr',{execute:.5},'Deal 50% more damage to enemies below 30% HP.'),
+  TT('doom','Doom',7,'cap',{doom:1},'Cursed enemies burst in a blast of shadow when they fall, hurting everything nearby and spreading the curse to them.'),
+  TT('reap','Soul Reaper',7,'cap',{soulHarvest:1},'Defeating a cursed enemy heals 10% of your HP and recharges Soul Drain at once.')]};
 
 let TFX=null,TFXkey='';
 function talentFx(){if(!S)return{};const key=S.cls+JSON.stringify(S.tal||{})+'|'+setSig();if(TFX&&TFXkey===key)return TFX;const o={};
@@ -889,23 +845,27 @@ function talentFx(){if(!S)return{};const key=S.cls+JSON.stringify(S.tal||{})+'|'
   {const sf=setFx();for(const k in sf)o[k]=(o[k]||0)+sf[k]}
   TFX=o;TFXkey=key;return o}
 const tf=k=>talentFx()[k]||0;
-const spentPts=()=>Object.values(S.tal||{}).reduce((a,b)=>a+b,0);
-const rowOpen=row=>spentPts()>=rowNeed(row);
+const spentPts=()=>TALENTS[S.cls].filter(t=>(S.tal||{})[t.id]).length;
+const rowOpen=row=>S.lv>=ROWLV[row];
+const rowPick=row=>TALENTS[S.cls].find(t=>t.row===row&&(S.tal||{})[t.id]);
+const openRows=()=>ROWLV.filter(l=>S.lv>=l).length;
+function syncTp(){S.tal=S.tal||{};S.tp=Math.max(0,ROWLV.filter((l,r)=>S.lv>=l&&!rowPick(r)).length)}
 const talTotal=()=>spentPts()+(S.tp||0);
 let talSel=null;
-function talentMenu(){heroTab='tal';const L=TALENTS[S.cls],sp=spentPts(),T0=L.find(t=>t.id===talSel)||L.find(t=>rowOpen(t.row)&&(S.tal[t.id]||0)<t.max)||L[0],inV=W&&W.kind==='village',hall=S.built&&S.built.hall;
+function talentMenu(){heroTab='tal';syncTp();const L=TALENTS[S.cls],sp=spentPts(),T0=L.find(t=>t.id===talSel)||L.find(t=>rowOpen(t.row)&&!rowPick(t.row))||L[0],inV=W&&W.kind==='village',hall=S.built&&S.built.hall;
+  const nxt=ROWLV.find(l=>l>S.lv);
   const nodes=[tabBar('tal'),el('h3',{text:CLASSES[S.cls].n+' talents'}),
-    el('p',{className:'sub',text:(S.tp?S.tp+' point'+(S.tp===1?'':'s')+' to spend':'No points to spend')+', '+sp+' spent. You get a point each level and for each new zone boss.'})];
-  if(S.talNote)nodes.push(el('p',{className:'hint',text:'The talent trees grew, so every point you had spent was given back. Spend them again however you like.'}));
-  const TR=[];for(let row=0;row<TROWS;row++){const open=rowOpen(row),cap=row===CAPROW,need=rowNeed(row);
-    TR.push(el('div',{className:'trow'+(cap?' cap':'')},[el('div',{className:'tl'+(cap?' caplbl':'')},[el('b',{text:cap?'Capstone':'Row '+(row+1)}),open?null:el('small',{text:'Opens at '+need+' spent'})]),el('div',{className:'tal'+(cap?' capr':' c3')},L.filter(t=>t.row===row).map(t=>{const r=(S.tal[t.id])||0,maxed=r>=t.max;
-      const b=el('button',{className:'opt talb'+(r?' has':'')+(open?'':' locked')+(t.cap?' cap':'')+(T0===t?' sel':''),on:()=>{talSel=t.id;talentMenu()}},
-        [el('span',{text:t.n}),el('b',{className:'rk',text:r+'/'+t.max})]);return b}))]))}
-  {const t=T0,r=S.tal[t.id]||0,maxed=r>=t.max,open=rowOpen(t.row),can=open&&!maxed&&S.tp>0;
-   nodes.push(el('div',{className:'tdet'+(t.cap?' cap':'')},[el('div',{className:'tdt'},[el('b',{text:t.n+'  '+r+'/'+t.max}),el('small',{text:(r?'Now: '+t.d(r)+(maxed?'':' Next: '+t.d(r+1)):t.d(1))+(open?'':' Opens after '+rowNeed(t.row)+' points spent.')})]),
-     el('button',{className:'opt tlearn',disabled:!can,on:()=>{S.tal[t.id]=r+1;S.tp--;delete S.talNote;TFX=null;SFX.level();if(t.cap)shake(4);hud();save();talentMenu()}},[el('span',{text:maxed?'Maxed':!open?'Locked':!S.tp?'No points':'Learn'})])]))}
+    el('p',{className:'sub',text:(S.tp?S.tp+' choice'+(S.tp===1?'':'s')+' to make. ':'')+'Pick one talent in each row. A new row opens at level '+ROWLV.join(', ')+'.'+(nxt?' Next at level '+nxt+'.':'')})];
+  if(S.talNote)nodes.push(el('p',{className:'hint',text:'The talent trees were rebuilt, so your old talents were cleared. Pick again from the new rows.'}));
+  const TR=[];for(let row=0;row<TROWS;row++){const open=rowOpen(row),cap=row===CAPROW,pk=rowPick(row);
+    TR.push(el('div',{className:'trow'+(cap?' cap':'')},[el('div',{className:'tl'+(cap?' caplbl':'')},[el('b',{text:cap?'Capstone':'Level '+ROWLV[row]}),open?null:el('small',{text:'Locked'})]),el('div',{className:'tal'},L.filter(t=>t.row===row).map(t=>{const has=!!S.tal[t.id];
+      return el('button',{className:'opt talb'+(has?' has':'')+(open?'':' locked')+(pk&&!has?' other':'')+(t.cap?' cap':'')+(T0===t?' sel':''),on:()=>{talSel=t.id;talentMenu()}},
+        [el('span',{text:t.n}),el('small',{text:TKIND[t.k]}),el('b',{className:'rk',text:has?'✓':''})])}))]))}
+  {const t=T0,has=!!S.tal[t.id],open=rowOpen(t.row),pk=rowPick(t.row),can=open&&!pk;
+   nodes.push(el('div',{className:'tdet'+(t.cap?' cap':'')},[el('div',{className:'tdt'},[el('b',{text:t.n+' · '+TKIND[t.k]}),el('small',{text:t.d()+(open?'':' Opens at level '+ROWLV[t.row]+'.')})]),
+     el('button',{className:'opt tlearn',disabled:!can,on:()=>{S.tal[t.id]=1;delete S.talNote;TFX=null;syncTp();SFX.level();if(t.cap)shake(4);hud();save();talentMenu()}},[el('span',{text:has?'Chosen':pk?'Row taken':!open?'Locked':'Choose'})])]))}
   nodes.push(el('div',{className:'tgrid'},TR));
-  if(sp)nodes.push(hall&&inV?opt('Reset talents for '+resetCost()+' gold','Get all '+sp+' points back to spend again.',()=>{S.gold-=resetCost();S.tp+=sp;S.tal={};TFX=null;SFX.build();hud();save();talentMenu()},S.gold<resetCost())
+  if(sp)nodes.push(hall&&inV?opt('Reset talents for '+resetCost()+' gold','Clear all '+sp+' picks and choose again.',()=>{S.gold-=resetCost();S.tal={};TFX=null;syncTp();SFX.build();hud();save();talentMenu()},S.gold<resetCost())
     :opt('Reset talents',hall?'Visit the Training Hall in Oakhollow to reset.':'Rebuild the Training Hall in Oakhollow to reset your talents.',null,true));
   const keep=!$('panel').hidden&&$('card').dataset.v==='tal';showPanel(nodes,true,keep);$('card').dataset.v='tal'}
 const resetCost=()=>10+S.lv*8;
@@ -921,7 +881,7 @@ const shopDesc=it=>it.id==='pots'?'Restores '+potHeal()+' HP.':'Restores '+tonHe
 const BREW=[{gold:40},{gold:90,herb:2},{gold:160,herb:4,crystal:1}];
 function hallMenu(){matCtx=true;const lvl=S.lv,cost={gold:15+lvl*10},xp=Math.round(XPNEED(lvl)*.3);
   showPanel([el('h3',{text:'Training Hall'}),el('p',{text:'The instructor can reset your talents, or spar with you once each time you come home.'}),
-    opt('Talents',(S.tp?S.tp+' point'+(S.tp>1?'s':'')+' to spend. ':'')+'You can reset them here for '+resetCost()+' gold.',()=>talentMenu()),
+    opt('Talents',(S.tp?S.tp+' choice'+(S.tp>1?'s':'')+' to make. ':'')+'You can reset them here for '+resetCost()+' gold.',()=>talentMenu()),
     opt(S.sparred?'You already sparred today':'Spar for '+cost.gold+' gold',S.sparred?'Come back after your next trip.':'Gain '+xp+' experience.',()=>{pay(cost);S.sparred=true;closePanel();gainXP(xp);SFX.swing();toast('+'+xp+' XP')},S.sparred||!canPay(cost)),
     opt('Close',null,closePanel)])}
 function apothMenu(){matCtx=true;const u=S.up,nodes=[el('h3',{text:'Apothecary'}),el('p',{text:'Brew stronger Potions and Tonics. Every one you carry gets the new recipe. You have '+S.gold+' gold'+(S.mats.herb?', '+S.mats.herb+' Marsh Herb':'')+(S.mats.crystal?', '+S.mats.crystal+' Frost Crystal':'')+'.'})];
@@ -1723,7 +1683,7 @@ function st(){const r=RACES[S.race],c=CLASSES[S.cls],G=gearTotals(),T=talentFx()
 function newGame(name,race,cls){const r=RACES[race],c=CLASSES[cls];
   S={v:1,rt:9,bstage:{},dq:0,raids:0,up:{pot:0,ton:0},name,race,cls,lv:1,xp:0,tp:0,b:{hp:BASE.hp+r.hp+c.hp,mp:Math.max(4,BASE.mp+r.mp+c.mp),atk:BASE.atk+r.atk+c.atk,def:BASE.def+r.def+c.def},
      gold:20,pots:2,tonics:1,mats:emptyMats(),bag:emptyMats(),built:{},deepest:{forest:1},cleared:{},metWren:false,inv:[],nid:0,tal:{},gear:{weapon:null,head:null,body:null,feet:null,ring1:null,ring2:null}};
-  S.gear.weapon=makeItem('weapon',1,0);S.gear.body=makeItem('body',1,0);featInit(S);S.hp=st().mhp;S.mp=st().mmp}
+  S.gear.weapon=makeItem('weapon',1,0);S.gear.body=makeItem('body',1,0);featInit(S);S.hp=st().mhp;S.mp=st().mmp;S.rt=10}
 const SKEY='hollowhearth-v1';
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');return s&&s.v===1?fixSave(s):null}catch(e){return null}}
@@ -1744,6 +1704,7 @@ function fixSave(s){if(!s.rt){const r=RACES[s.race],c=CLASSES[s.cls],gr=c.grow,l
   if(s.rt<9){const r=RACES[s.race],c=CLASSES[s.cls],gr=c.grow,l=Math.min(LVCAP,s.lv)-1;
     s.b={hp:BASE.hp+r.hp+c.hp+gr.hp*GROWB*l,mp:Math.max(4,BASE.mp+r.mp+c.mp)+gr.mp*GROWB*l,atk:BASE.atk+r.atk+c.atk+gr.atk*GROWB*l,def:BASE.def+r.def+c.def+gr.def*GROWB*l};
     for(const k in s.gear)restat(s.gear[k]);for(const it of s.inv||[])restat(it);s.gear13=1;s.rt=9}
+  if(s.rt<10){if(Object.keys(s.tal||{}).length)s.talNote=1;s.tal={};s.tp=ROWLV.filter(l=>s.lv>=l).length;s.rt=10}
   featInit(s);return s}
 
 /* ===================== HUD ===================== */
@@ -2562,10 +2523,15 @@ function nearestEnemy(rad){let best=null,bd=rad;for(const e of W.ents){if(e.type
 function aimAt(rad){if(!CTL.aim)return;const e=nearestEnemy(rad);if(!e)return;const dx=e.x-H.x,dy=(e.y-(e.boss?14:4))-(H.y-4),d=Math.hypot(dx,dy)||1;H.fx=dx/d;H.fy=dy/d;H.dir=Math.abs(H.fx)>Math.abs(H.fy)?(H.fx>0?'r':'l'):(H.fy>0?'d':'u')}
 function facing(){if(!H.fx&&!H.fy)return[0,1];return[H.fx,H.fy]}
 function hitEnemy(e,mult,kind,kbx,kby,forceCrit){
-  if(e.dead)return;const t=st();let n,crit=false;
+  if(e.dead)return;const t=st();let n,crit=false;{let b=1;if(H.rage>0)b+=H.rageV||0;if(tf('lowHpDmg')&&S.hp<t.mhp*.5)b+=tf('lowHpDmg');if(tf('execute')&&e.hp<e.mhp*.3)b+=tf('execute');if(tf('fullHpDmg')&&e.hp>=e.mhp)b+=tf('fullHpDmg');
+    if(tf('bossDmg')&&(e.boss||e.champ))b+=tf('bossDmg');if(tf('curseVuln')&&e.curse&&e.poison>0)b+=tf('curseVuln');mult*=b}
   if(kind==='fire'||kind==='dark')n=Math.round((6+t.atk*1.05)*mult*(.9+R()*.2));
   else{crit=forceCrit||H.nextCrit>0||H.shadow>0||R()<t.cr;H.nextCrit=0;n=dmg(t.atk,e.def,mult*(crit?1.6+tf('critDmg'):1));if(crit)shake(2.5);if(tf('venom')&&S.cls==='rogue'&&!e.dead){e.poison=3;e.pdmg=Math.max(1,Math.round(t.atk*.3))}}
   if(hasAff(e,'armored'))n=Math.max(1,Math.round(n*.7));
+  if(kind==='fire'&&tf('burn')&&!e.dead){e.poison=Math.max(e.poison||0,3);e.pdmg=Math.max(e.pdmg||0,Math.max(1,Math.round(t.atk*.3)))}
+  if(crit){if(tf('critHeal')&&S.hp>0){const hh=Math.min(t.mhp-Math.ceil(S.hp),Math.max(1,Math.round(t.mhp*tf('critHeal'))));if(hh>0){S.hp+=hh;pop('+'+hh,H.x,H.y-30,'#7be07b')}}
+    if(tf('critMp'))S.mp=Math.min(t.mmp,S.mp+tf('critMp'));if(tf('critArrows')&&!(H.caCd>0)&&W.kind==='zone'){H.caCd=.3;const near=W.ents.filter(o=>o!==e&&!o.dead&&o.type!=='elder'&&dist(o.x,o.y,e.x,e.y)<130).sort((a,b)=>dist(a.x,a.y,e.x,e.y)-dist(b.x,b.y,e.x,e.y)).slice(0,tf('critArrows'));
+      for(const o of near){const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;PROJ.push({x:e.x,y:e.y-8,vx:dx/d*240,vy:dy/d*240,life:.7,from:'hero',kind:'arrow',glow:1,mult:.7,r:4,pierce:0})}}}
   e.hp-=n;e.flash=.12;const kb=e.boss?12:(hasAff(e,'armored')?50:110);e.kx=(kbx||0)*kb;e.ky=(kby||0)*kb;
   if(e.st==='wind'&&!e.boss&&crit){e.st='chase';e.cd=.6}
   pop(n,e.x,e.y-(e.boss?34:18),crit?'#ffd27a':'#ffffff');if(crit)pop('CRIT',e.x,e.y-(e.boss?42:26),'#ffd27a');
@@ -2580,6 +2546,7 @@ function hurtHero(e,mult){
   let n=Math.max(1,Math.round(dmgIn(e.atk*(e.rage?1.25:1),t.def,mult,e)*(1-tf('dmgTaken'))*(1-(mealFx().dmgTaken||0))));
   if(tf('manaShield')){const m=Math.min(Math.floor(S.mp),Math.round(n*.25));S.mp-=m;n-=m;if(m)pop('-'+m,H.x+10,H.y-14,'#9fd4e6')}
   if(W.boss)W.bossHit=1;S.hp-=n;H.inv=.7;H.flash=.25;shake(3);
+  if(tf('hurtRage'))H.nextCrit=1;if(tf('thorns')&&e&&!e.dead&&W.ents.includes(e)&&S.hp>0){hitEnemy(e,tf('thorns'),'phys',0,0);burst(e.x,e.y-8,5,['#ffd27a','#ffffff'],30,.3)}
   if(tf('secondWind')&&!W.sw&&S.hp>0&&S.hp<t.mhp*.3){W.sw=1;const hh=Math.round(t.mhp*.35);S.hp+=hh;pop('+'+hh,H.x,H.y-32,'#7be07b');toast('Second Wind!');SFX.heal()}
   const dx=H.x-e.x,dy=H.y-e.y,d=Math.hypot(dx,dy)||1;H.kx=dx/d*130;H.ky=dy/d*130;
   pop('-'+n,H.x,H.y-22,'#ff6b5a');burst(H.x,H.y-6,6,['#ff6b5a','#ffffff'],50,.3);SFX.hurt();buzz(40);
@@ -2590,19 +2557,21 @@ function killEnemy(e){e.dead=true;const D=ENEMIES[e.type];if(e.curse&&e.poison>0
   W.ents=W.ents.filter(x=>x!==e);
   if(hasAff(e,'explosive')&&W.blasts){W.blasts.push({x:e.x,y:e.y,t:.9,t0:.9,r:30,atk:e.atk,type:e.type});SFX.tele();pop('!',e.x,e.y-24,'#ff6a2a')}
   const gold=Math.round(ri(D.gold[0],D.gold[1])*(1+.4*(W.fi||0))*RACES[S.race].gold*(1+tf('gold')));
+  if(S.hp>0){const tt=st();if(tf('killMp'))S.mp=Math.min(tt.mmp,S.mp+Math.max(1,Math.round(tt.mmp*tf('killMp'))));if(tf('killCdr'))H.scd=Math.max(0,(H.scd||0)-tf('killCdr'));
+    if(tf('killRage')){H.rage=4;H.rageV=tf('killRage')}if(tf('soulHarvest')&&e.curse){H.scd=0;const hh=Math.min(tt.mhp-Math.ceil(S.hp),Math.round(tt.mhp*.1));if(hh>0){S.hp+=hh;pop('+'+hh,H.x,H.y-34,'#7be07b')}}}
   if(tf('lifeKill')&&S.hp>0){const mh=st().mhp,hh=Math.max(1,Math.round(mh*tf('lifeKill')));S.hp=Math.min(mh,S.hp+hh);pop('+'+hh,H.x,H.y-30,'#7be07b')}
   if(D.split&&!e.minion)spawnNear(D.split,e.x,e.y,2);
   const coins=Math.min(5,1+(gold/4|0));for(let i=0;i<coins;i++)drop(e.x,e.y,'gold',Math.max(1,Math.round(gold/coins)));
   if(e.boss){shake(8);(W.zone.bossLoot||[]).forEach(k=>drop(e.x,e.y,k,1));W.ents.filter(m=>m.minion).forEach(m=>{m.dead=true;burst(m.x,m.y-6,8,['#ffffff'],40,.4)});W.ents=W.ents.filter(m=>!m.minion);drop(e.x,e.y,'pots',1);
     drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel()+1,Math.max(3,rollRarity(2))));if(zoneSetId()&&R()<.35)drop(e.x,e.y,'item',1,setDrop(zoneSetId()));drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel()+1,Math.max(2,rollRarity(1))));
-    if(!S.cleared[W.zone.id]){S.tp++;setTimeout(()=>{logLine('+1 talent point for your first win over this boss!');pop('+1 TALENT',H.x,H.y-40,'#b89aff')},400)}
+    if(!S.cleared[W.zone.id]&&SETS[W.zone.id]){drop(e.x,e.y,'item',1,setDrop(W.zone.id));setTimeout(()=>{logLine('Your first win over this boss dropped a piece of the '+SETS[W.zone.id].n+' set!');pop('SET PIECE',H.x,H.y-40,'#b89aff')},400)}
     S.cleared[W.zone.id]=true;save();const tx=e.x/16|0,ty=(e.y-4)/16|0;W.grid[ty][tx]='<';renderMapImage();$('bossui').hidden=true;W.boss=null;music(W.zone.music);
     {const zz=W.zone;S.clues=S.clues||{};S.clues[zz.id]=true;save();setTimeout(()=>storyWin(zz),900)}}
   else{if(W.raid&&R()<.6)drop(e.x,e.y,pick(['timber','stone','ore']),1);if(R()<.06)drop(e.x,e.y,'pots',1);if(e.champ){drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel()+1,Math.max(1,rollRarity(1+W.fi*.3))));if(zoneSetId()&&R()<.04+.01*W.fi)drop(e.x,e.y,'item',1,setDrop(zoneSetId()));if(R()<.4+.1*(e.aff?e.aff.length:0))drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel()+1,Math.max(2,rollRarity(1.5+W.fi*.3))));for(let i=0;i<2+(e.aff?e.aff.length:0);i++)drop(e.x,e.y,rollMat(),1);for(let i=0;i<3;i++)drop(e.x,e.y,'gold',Math.max(1,Math.round(gold/2)))}
     else if(R()<(D.drop!=null?D.drop:.03))drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel(),rollRarity(W.fi*.3)))}
   featKill(e);gainXP(e.xp)}
-function gainXP(n){if(S.lv>=LVCAP){S.xp=0;return}S.xp+=n;while(S.lv<LVCAP&&S.xp>=XPNEED(S.lv)){S.xp-=XPNEED(S.lv);S.lv++;S.tp++;const gr=CLASSES[S.cls].grow;for(const k in gr)S.b[k]+=gr[k]*GROWB;if(S.lv>=LVCAP)S.xp=0;const t=st();S.hp=t.mhp;S.mp=t.mmp;
-  pop('LEVEL UP',H.x,H.y-30,'#ffd27a');burst(H.x,H.y-8,24,['#ffd27a','#f3ead2'],60,.8);SFX.level();logLine('Level '+S.lv+'! HP and MP restored, +1 talent point.')}hud()}
+function gainXP(n){if(S.lv>=LVCAP){S.xp=0;return}S.xp+=n;while(S.lv<LVCAP&&S.xp>=XPNEED(S.lv)){S.xp-=XPNEED(S.lv);S.lv++;const rowNew=ROWLV.includes(S.lv);syncTp();const gr=CLASSES[S.cls].grow;for(const k in gr)S.b[k]+=gr[k]*GROWB;if(S.lv>=LVCAP)S.xp=0;const t=st();S.hp=t.mhp;S.mp=t.mmp;
+  pop('LEVEL UP',H.x,H.y-30,'#ffd27a');burst(H.x,H.y-8,24,['#ffd27a','#f3ead2'],60,.8);SFX.level();logLine('Level '+S.lv+'! HP and MP restored.'+(rowNew?' A new talent row is open.':''))}hud()}
 
 /* ----- v8 polish: time of day, weather, footsteps ----- */
 const DAYLEN=20*60;// one full day in the village every 20 minutes
@@ -2643,34 +2612,47 @@ function bossBar(){const e=W.boss;if(!e)return;bossQuip(e);$('bossn').textConten
 
 /* ----- hero actions ----- */
 function attack(){if(H.acd>0||H.roll>0||H.dash>0||!W||W.kind!=='zone'||busy||mode!=='world')return;const C=CLASSES[S.cls].attack;H.acd=C.cd*(1-tf('acdP'));
-  if(C.kind==='melee'){aimAt(44);H.swing=.18;SFX.swing();const arc=1+tf('arc'),[fx,fy]=facing(),cx=H.x+fx*C.range*arc,cy=H.y-5+fy*C.range*arc;
-    for(const e of W.ents.slice()){if(e.type==='elder')continue;if(dist(e.x,e.y-(e.boss?14:6),cx,cy)<C.r*arc+e.r)hitEnemy(e,C.mult,'phys',fx,fy)}
+  if(C.kind==='melee'){aimAt(44);H.swing=.18;SFX.swing();const arc=1+tf('arc'),[fx,fy]=facing(),cx=H.x+fx*C.range*arc,cy=H.y-5+fy*C.range*arc;let nh=0;
+    if(H.dance>0){spinHit(C.mult,28);nh=1}else for(const e of W.ents.slice()){if(e.type==='elder')continue;if(dist(e.x,e.y-(e.boss?14:6),cx,cy)<C.r*arc+e.r){nh++;hitEnemy(e,C.mult,'phys',fx,fy)}}
+    if(nh&&tf('mpOnHit')){S.mp=Math.min(st().mmp,S.mp+tf('mpOnHit'));hud()}
     const tx=Math.floor(cx/16),ty=Math.floor(cy/16);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(tileAt(tx+i,ty+j)==='C'&&dist((tx+i)*16+8,(ty+j)*16+10,cx,cy)<16)openChest(tx+i,ty+j)}
-  else{aimAt(C.kind==='arrow'?160:130);const[fx,fy]=facing(),a0=Math.atan2(fy,fx),K=C.kind||'bolt';for(const da of K==='arrow'&&tf('multishot')?[-.1,.1]:[0]){const a=a0+da;PROJ.push({x:H.x+Math.cos(a)*6,y:H.y-7+Math.sin(a)*6,vx:Math.cos(a)*C.spd,vy:Math.sin(a)*C.spd,life:C.life||.9,from:'hero',kind:K,mult:C.mult,r:4,pierce:tf('pierce')})}K==='arrow'?SFX.bow():K==='hex'?SFX.hex():SFX.zap()}
+  else{aimAt(C.kind==='arrow'?160:130);const[fx,fy]=facing(),a0=Math.atan2(fy,fx),K=C.kind||'bolt';for(const da of K==='arrow'&&tf('multishot')?[-.1,.1]:[0]){const a=a0+da;PROJ.push({x:H.x+Math.cos(a)*6,y:H.y-7+Math.sin(a)*6,vx:Math.cos(a)*C.spd,vy:Math.sin(a)*C.spd,life:C.life||.9,from:'hero',kind:K,mult:C.mult,r:4,pierce:tf('pierce')})}if(K==='bolt'&&tf('boltFire')){H.bc=(H.bc||0)+1;if(H.bc%tf('boltFire')===0){const sm=1+tf('skillMult');PROJ.push({x:H.x+Math.cos(a0)*6,y:H.y-7+Math.sin(a0)*6,vx:Math.cos(a0)*130,vy:Math.sin(a0)*130,life:1.3,from:'hero',kind:'fire',mult:sm,br:26*(1+tf('skillRange')),r:5});SFX.fire()}}
+    K==='arrow'?SFX.bow():K==='hex'?SFX.hex():SFX.zap()}
   if(C.kind==='melee'&&H.aveng>0){const[fx,fy]=facing();PROJ.push({x:H.x+fx*10,y:H.y-7+fy*10,vx:fx*170,vy:fy*170,life:.45,from:'hero',kind:'light',mult:.8,r:7,pierce:99,ghost:true})}}
 function fireVolley(sm,storm){const[fx,fy]=facing(),a0=Math.atan2(fy,fx),n=5+tf('volleyN');for(let i=0;i<n;i++){const a=a0+(i-(n-1)/2)*(.62/(n-1)*(n>5?1.25:1));
-  PROJ.push({x:H.x+Math.cos(a)*6,y:H.y-7+Math.sin(a)*6,vx:Math.cos(a)*220,vy:Math.sin(a)*220,life:.7,from:'hero',kind:'arrow',glow:storm,mult:CLASSES[S.cls].skill.mult*sm,r:4,pierce:storm?99:1+tf('pierce'),ghost:storm})}SFX.bow()}
+  PROJ.push({x:H.x+Math.cos(a)*6,y:H.y-7+Math.sin(a)*6,vx:Math.cos(a)*220,vy:Math.sin(a)*220,life:.7,from:'hero',kind:'arrow',glow:storm,stun:tf('volleyStun'),mult:CLASSES[S.cls].skill.mult*sm,r:4,pierce:storm?99:1+tf('pierce'),ghost:storm})}SFX.bow()}
 function curse(e){if(!e||e.dead)return;const t=st();e.poison=3+tf('curseLen');e.pdmg=Math.max(1,Math.round(t.atk*.22*(1+tf('curseP'))));e.curse=1}
 function doomBlast(e){SFX.boom();shake(3);burst(e.x,e.y-6,26,['#7a4ab8','#b06aff','#9aff8a','#2a1840'],100,.55);
   for(const o of W.ents.slice()){if(o===e||o.dead||o.type==='elder')continue;const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;if(d<36+o.r){hitEnemy(o,1.1,'dark',dx/d,dy/d);curse(o)}}}
-function spinHit(m,r){if(!W||W.kind!=='zone')return;H.spin=.35;H.spinR=r;SFX.spin();for(const e of W.ents.slice()){if(e.type==='elder'||e.dead)continue;const dx=e.x-H.x,dy=e.y-H.y,d=Math.hypot(dx,dy)||1;if(d<r+e.r)hitEnemy(e,m,'phys',dx/d*1.4,dy/d*1.4)}
+function smiteWave(m,rr,echo){H.spin=.35;H.spinR=rr;H.holy=.5;SFX.holy();shake(echo?5:3);if(echo){burst(H.x,H.y-6,30,['#ffffff','#ffd27a'],130*rr/32,.5);pop('WRATH',H.x,H.y-40,'#ffd27a')}
+  for(const e of W.ents.slice()){if(e.type==='elder'||e.dead)continue;const dx=e.x-H.x,dy=e.y-H.y,d=Math.hypot(dx,dy)||1;if(d<rr+e.r){hitEnemy(e,m,'phys',dx/d*1.2,dy/d*1.2);if(tf('smiteStun')&&!e.dead&&!e.boss)e.stun=Math.max(e.stun||0,tf('smiteStun'))}}}
+function rollBlast(){const k=tf('rollKind'),r=30,col=[['#ffffff','#c9d4e0'],['#6a9a3a','#c8e88a','#ffffff'],['#9fe8ff','#ffffff','#5aa8d8'],['#6a6a7a','#b8b8c8','#2a2a3a'],['#ffffff','#ffd27a','#fff0b0'],['#7a4ab8','#b06aff','#9aff8a']][k]||['#ffffff'];
+  SFX.boom();shake(3);burst(H.x,H.y-6,24,col,110,.45);for(let i=0;i<12;i++){const a=i/12*6.283;FX.push({x:H.x+Math.cos(a)*6,y:H.y-6+Math.sin(a)*4,vx:Math.cos(a)*90,vy:Math.sin(a)*60,life:.35,age:0,c:col[i%col.length],g:0})}
+  for(const e of W.ents.slice()){if(e.type==='elder'||e.dead)continue;const dx=e.x-H.x,dy=e.y-H.y,d=Math.hypot(dx,dy)||1;if(d<r+e.r){hitEnemy(e,tf('rollBlast'),k===2||k===5?(k===5?'dark':'fire'):'phys',dx/d,dy/d);if(e.dead)continue;
+    if(tf('rollStun')&&!e.boss)e.stun=Math.max(e.stun||0,tf('rollStun'));if(tf('rollCurse'))curse(e)}}
+  if(tf('rollHeal')&&S.hp>0){const mh=st().mhp,hh=Math.min(mh-Math.ceil(S.hp),Math.round(mh*tf('rollHeal')));if(hh>0){S.hp+=hh;pop('+'+hh,H.x,H.y-30,'#7be07b');hud()}}}
+function spinHit(m,r){if(!W||W.kind!=='zone')return;H.spin=.35;H.spinR=r;SFX.spin();for(const e of W.ents.slice()){if(e.type==='elder'||e.dead)continue;const dx=e.x-H.x,dy=e.y-H.y,d=Math.hypot(dx,dy)||1;if(d<r+e.r){const pl=tf('spinPull')&&S.cls==='warrior'?-1:1;hitEnemy(e,m,'phys',dx/d*1.4*pl,dy/d*1.4*pl)}}
   burst(H.x,H.y-6,H.guard>0?28:18,H.guard>0?['#ffffff','#ffd27a','#f0c040']:['#ffffff','#c9d4e0'],90*r/30,.3);if(H.guard>0)shake(2)}
 function skill(){if(mode!=='world'||busy||!W||W.kind!=='zone'||H.scd>0||H.roll>0)return;const k=CLASSES[S.cls].skill;
-  if(S.mp<skillCost()){pop('NO MP',H.x,H.y-24,'#9fd4e6');SFX.err();return}S.mp-=skillCost();H.scd=k.cd*(1-tf('skillCd'));hud();const sm=1+tf('skillMult'),sr=1+tf('skillRange');
-  if(k.kind==='spin'){const cap=tf('storm'),rr=30*sr*(cap?1.5:1);if(cap){H.guard=.8;H.spin2=.36;H.spin2m=k.mult*sm;H.spin2r=rr}spinHit(k.mult*sm,rr)}
+  if(S.mp<skillCost()){pop('NO MP',H.x,H.y-24,'#9fd4e6');SFX.err();return}S.mp-=skillCost();H.scd=k.cd*(1-tf('skillCd'));if(tf('skillReset')&&R()<tf('skillReset')){H.scd=0;pop('READY',H.x,H.y-40,'#9fd4ff')}
+  if(k.kind==='dash'&&tf('dashTwice')){if(!H.d2){H.d2=1;H.scd=.35}else H.d2=0}
+  if(tf('skillGuard'))H.guard=Math.max(H.guard||0,tf('skillGuard'));if(tf('skillRage')){H.rage=3;H.rageV=tf('skillRage')}hud();const sm=1+tf('skillMult'),sr=1+tf('skillRange');
+  if(k.kind==='spin'){const cap=tf('storm'),rr=30*sr*(cap?1.5:1);if(cap||tf('spinTwice')){if(cap)H.guard=.8;H.spin2=.36;H.spin2m=k.mult*sm;H.spin2r=rr}spinHit(k.mult*sm,rr)}
   if(k.kind==='fireball'){aimAt(150);const[fx,fy]=facing(),a0=Math.atan2(fy,fx);for(const da of tf('twin')?[-.28,0,.28]:[0]){const a=a0+da;PROJ.push({x:H.x+Math.cos(a)*6,y:H.y-7+Math.sin(a)*6,vx:Math.cos(a)*130,vy:Math.sin(a)*130,life:1.3,from:'hero',kind:'fire',mult:sm,br:26*sr,r:5})}SFX.fire()}
   if(k.kind==='volley'){aimAt(160);const storm=tf('arrowStorm');fireVolley(sm,storm);if(storm)H.vq=[.16,.32]}
-  if(k.kind==='smite'){const rr=32*sr;H.spin=.35;H.spinR=rr;H.holy=.5;SFX.holy();shake(3);
-    for(const e of W.ents.slice()){if(e.type==='elder'||e.dead)continue;const dx=e.x-H.x,dy=e.y-H.y,d=Math.hypot(dx,dy)||1;if(d<rr+e.r)hitEnemy(e,k.mult*sm,'phys',dx/d*1.2,dy/d*1.2)}
+  if(k.kind==='smite'){const rr=32*sr;smiteWave(k.mult*sm,rr);if(tf('smiteEcho')){H.smE=.8;H.smEm=k.mult*sm*2;H.smEr=rr}
     const mh=st().mhp,hh=Math.min(mh-Math.ceil(S.hp),Math.round(mh*(.08+tf('smiteHeal'))));if(hh>0){S.hp+=hh;pop('+'+hh,H.x,H.y-30,'#7be07b')}
     burst(H.x,H.y-6,26,['#ffffff','#ffd27a','#fff0b0'],110*rr/32,.45);for(let i=0;i<10;i++)FX.push({x:H.x+ri(-6,6),y:H.y-ri(0,8),vx:0,vy:-60-R()*40,life:.5,age:0,c:pick(['#fff0b0','#ffd27a','#ffffff']),g:0});
     if(tf('aveng')){H.aveng=6;H.guard=Math.max(H.guard,1);pop('AVENGING LIGHT',H.x,H.y-40,'#ffd27a')}hud()}
   if(k.kind==='drain'){const rr=44*sr;let n=0;SFX.drain();
     for(const e of W.ents.slice()){if(e.type==='elder'||e.dead)continue;const dx=e.x-H.x,dy=e.y-H.y,d=Math.hypot(dx,dy)||1;if(d<rr+e.r){n++;for(let i=0;i<6;i++)FX.push({x:e.x+ri(-3,3),y:e.y-6-ri(0,6),vx:-dx/d*(60+i*12),vy:-dy/d*(60+i*12)-6,life:d/(60+i*12),age:0,c:pick(['#b06aff','#9aff8a','#7a4ab8']),g:0});curse(e);hitEnemy(e,k.mult*sm,'dark',0,0)}}
     H.drainR=.4;H.drainRR=rr;if(n){const mh=st().mhp,hh=Math.min(mh-Math.ceil(S.hp),Math.round(mh*Math.min(.3,.05+.025*n)*(1+tf('drainHeal'))));if(hh>0){S.hp+=hh;pop('+'+hh,H.x,H.y-30,'#7be07b')}}hud()}
-  if(k.kind==='dash'){aimAt(60);H.dash=.2;H.inv=Math.max(H.inv,.35);H.dhit=new Set();SFX.dash();if(tf('deathShadow')){H.shadow=4;pop('SHADOW',H.x,H.y-34,'#b89aff')}}}
+  if(k.kind==='dash'){aimAt(60);H.dash=.2;H.inv=Math.max(H.inv,.35);H.dhit=new Set();SFX.dash();if(tf('deathShadow')){H.shadow=4;pop('SHADOW',H.x,H.y-34,'#b89aff')}if(tf('bladeDance')){H.dance=4;pop('BLADE DANCE',H.x,H.y-34,'#b89aff')}}}
 function dodge(){if(mode!=='world'||busy||!W||H.dcd>0||H.roll>0||H.dash>0||W.kind!=='zone')return;let[mx,my]=moveVec();if(!mx&&!my)[mx,my]=facing();const d=Math.hypot(mx,my)||1;
-  H.rx=mx/d;H.ry=my/d;H.roll=.24;H.dcd=.7;H.inv=Math.max(H.inv,.3);if(tf('rollCrit'))H.nextCrit=1;SFX.roll()}
+  H.rx=mx/d;H.ry=my/d;H.roll=.24;H.rf=tf('rollFar')?1.9:1;H.dcd=.7;H.inv=Math.max(H.inv,tf('rollFar')?.6:.3);if(tf('rollCrit'))H.nextCrit=1;SFX.roll();
+  if(tf('rollGuard'))H.guard=Math.max(H.guard||0,.24+tf('rollGuard'));
+  if(tf('rollBlast')){H.rbT=.24;H.dcd=2.5}
+  if(tf('rollFan')){H.dcd=2.5;const[fx,fy]=facing(),a0=Math.atan2(fy,fx);for(const da of[-.25,0,.25]){const a=a0+da;PROJ.push({x:H.x+Math.cos(a)*6,y:H.y-7+Math.sin(a)*6,vx:Math.cos(a)*230,vy:Math.sin(a)*230,life:.7,from:'hero',kind:'arrow',mult:1.1,r:4,pierce:tf('pierce')})}SFX.bow()}}
 function usePotion(){if(!S||busy||mode!=='world')return;const t=st();if(S.pots<1){toast('No Potions');SFX.err();return}if(S.hp>=t.mhp){toast('HP is already full');return}
   S.pots--;const h=Math.min(potHeal(),t.mhp-Math.ceil(S.hp));S.hp+=h;pop('+'+h,H.x,H.y-22,'#7be07b');burst(H.x,H.y-8,10,['#7be07b','#ffffff'],40,.6);SFX.drink();hud()}
 function useTonic(){if(!S||busy||mode!=='world')return;const t=st();if(S.tonics<1){toast('No Tonics');SFX.err();return}if(S.mp>=t.mmp){toast('MP is already full');return}
@@ -2714,18 +2696,21 @@ function update(dt){
   if(W.kind==='village'){updCritters(dt);if(R()<dt*5)FX.push({x:CAMP[0]*16+8+ri(-2,2),y:CAMP[1]*16+6,vx:ri(-6,6),vy:-18-R()*14,life:.7+R()*.4,age:0,c:pick(['#ffd27a','#ff8a2c']),g:-4})}
   if(busy)return;
   updPet(dt);
-  ['inv','acd','scd','dcd','swing','spin','flash','guard','shadow','holy','drainR'].forEach(k=>H[k]=Math.max(0,(H[k]||0)-dt));
+  ['inv','acd','scd','dcd','swing','spin','flash','guard','shadow','holy','drainR','rage','caCd','dance'].forEach(k=>H[k]=Math.max(0,(H[k]||0)-dt));
   if(H.vq&&H.vq.length){H.vq=H.vq.map(v=>v-dt);if(H.vq[0]<=0){H.vq.shift();if(W.kind==='zone')fireVolley(1+tf('skillMult'),true)}}
   if(H.aveng>0){const a0=H.aveng;H.aveng=Math.max(0,H.aveng-dt);if(Math.floor(a0)!==Math.floor(H.aveng)&&W.kind==='zone'&&S.hp>0){const mh=st().mhp,hh=Math.min(mh-Math.ceil(S.hp),Math.round(mh*.03));if(hh>0){S.hp+=hh;pop('+'+hh,H.x,H.y-26,'#7be07b');hud()}}
     if(R()<dt*24)FX.push({x:H.x+ri(-6,6),y:H.y-ri(0,14),vx:0,vy:-20,life:.5,age:0,c:pick(['#fff0b0','#ffd27a','#ffffff']),g:0})}
   if(H.spin2>0){H.spin2-=dt;if(H.spin2<=0)spinHit(H.spin2m,H.spin2r)}
+  if(H.smE>0){H.smE-=dt;if(H.smE<=0&&W.kind==='zone')smiteWave(H.smEm,H.smEr,true)}
+  if(H.rbT>0){H.rbT-=dt;if(H.rbT<=0&&W.kind==='zone')rollBlast()}
+  if(H.rage>0&&R()<dt*12)FX.push({x:H.x+ri(-5,5),y:H.y-ri(2,14),vx:0,vy:-16,life:.4,age:0,c:pick(['#ff6a3a','#ffd27a']),g:0});
   if(H.shadow>0&&R()<dt*30)FX.push({x:H.x+ri(-4,4),y:H.y-ri(2,14),vx:0,vy:-12,life:.45,age:0,c:pick(['#7a5ac9','#3a2a4a','#b89aff']),g:0});
   const t=st();let[mx,my]=moveVec();const mag=Math.min(1,Math.hypot(mx,my));
   const ox=H.x,oy=H.y;
   if(H.kx||H.ky){moveBody(H,H.kx*dt,H.ky*dt);H.kx*=Math.pow(.002,dt);H.ky*=Math.pow(.002,dt);if(Math.abs(H.kx)+Math.abs(H.ky)<5)H.kx=H.ky=0}
-  if(H.roll>0){H.roll-=dt;moveBody(H,H.rx*175*dt,H.ry*175*dt);if(R()<.6)FX.push({x:H.x,y:H.y-2,vx:0,vy:0,life:.25,age:0,c:'#e8dcc0',g:0})}
+  if(H.roll>0){H.roll-=dt;moveBody(H,H.rx*175*(H.rf||1)*dt,H.ry*175*(H.rf||1)*dt);if(R()<.6)FX.push({x:H.x,y:H.y-2,vx:0,vy:0,life:.25,age:0,c:'#e8dcc0',g:0})}
   else if(H.dash>0){H.dash-=dt;const[fx,fy]=facing();moveBody(H,fx*260*dt,fy*260*dt);FX.push({x:H.x+ri(-3,3),y:H.y-ri(2,12),vx:0,vy:0,life:.3,age:0,c:'#3a2a4a',g:0});
-    const k=CLASSES[S.cls].skill;for(const e of W.ents.slice()){if(e.type==='elder'||H.dhit.has(e))continue;if(dist(e.x,e.y-6,H.x,H.y-6)<12+e.r){H.dhit.add(e);const gl=ri(1,4);S.gold+=gl;pop('+'+gl,e.x,e.y-30,'#ffd27a');hitEnemy(e,k.mult*(1+tf('skillMult')),'phys',fx*.5,fy*.5,true);hud()}}}
+    const k=CLASSES[S.cls].skill;for(const e of W.ents.slice()){if(e.type==='elder'||H.dhit.has(e))continue;if(dist(e.x,e.y-6,H.x,H.y-6)<12+e.r){H.dhit.add(e);const gl=ri(1,4);S.gold+=gl;pop('+'+gl,e.x,e.y-30,'#ffd27a');hitEnemy(e,k.mult*(1+tf('skillMult')),'phys',fx*.5,fy*.5,true);if(tf('dashStun')&&!e.dead&&!e.boss)e.stun=Math.max(e.stun||0,tf('dashStun'));hud()}}}
   else if(mag>.15){const sp=t.spd*mag*(H.swing>0?.8:1)*(H.shadow>0?1.4:1);moveBody(H,mx*sp*dt,my*sp*dt);H.fx=mx/mag;H.fy=my/mag;H.dir=Math.abs(mx)>Math.abs(my)?(mx>0?'r':'l'):(my>0?'d':'u')}
   const moved=Math.hypot(H.x-ox,H.y-oy);H.moving=moved>.05&&H.roll<=0&&H.dash<=0;{const w0=H.walk;H.walk+=moved;if(H.moving&&Math.floor(H.walk/12)!==Math.floor(w0/12))footstep()}
   if(atkHeld&&W.kind==='zone'&&!findUse())attack();
@@ -2806,7 +2791,7 @@ function updBoss(e,dt){
 }
 function updProj(dt){for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];if(!p)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;let gone=p.life<=0||(!p.ghost&&solidPx(p.x,p.y+4));
   if(p.kind==='fire'&&R()<.8)FX.push({x:p.x,y:p.y,vx:ri(-8,8),vy:ri(-8,8),life:.3,age:0,c:pick(['#ff8a2c','#ffd27a','#e0472a']),g:0});
-  if(p.from==='hero'){if(!gone&&!p.meteor)for(const e of W.ents){if(e.type==='elder'||e.dead)continue;if(dist(e.x,e.y-(e.boss?14:6),p.x,p.y)<p.r+e.r){if(p.hits&&p.hits.has(e))continue;if(HITK[p.kind]){hitEnemy(e,p.mult,'phys',p.vx/150,p.vy/150);if(p.kind==='hex')curse(e);if(p.pierce>0){p.pierce--;(p.hits=p.hits||new Set()).add(e);break}}gone=true;break}}}
+  if(p.from==='hero'){if(!gone&&!p.meteor)for(const e of W.ents){if(e.type==='elder'||e.dead)continue;if(dist(e.x,e.y-(e.boss?14:6),p.x,p.y)<p.r+e.r){if(p.hits&&p.hits.has(e))continue;if(HITK[p.kind]){hitEnemy(e,p.mult*(tf('farDmg')&&p.kind==='arrow'&&dist(e.x,e.y,H.x,H.y)>90?1+tf('farDmg'):1),'phys',p.vx/150,p.vy/150);if(p.stun&&!e.dead&&!e.boss)e.stun=Math.max(e.stun||0,p.stun);if(p.kind==='hex')curse(e);if(p.pierce>0){p.pierce--;(p.hits=p.hits||new Set()).add(e);break}}gone=true;break}}}
   else if(!gone&&dist(H.x,H.y-6,p.x,p.y)<p.r+5){PROJ.splice(i,1);hurtHero(p.src,p.mult);if(mode!=='world'||busy||W.kind!=='zone')return;continue}
   if(gone){PROJ.splice(i,1);if(p.kind==='fire'){SFX.boom();if(p.meteor)shake(6);else if(tf('meteor'))PROJ.push({x:p.x,y:p.y-110,ty:p.y,vx:0,vy:110/.55,life:.55,from:'hero',kind:'fire',meteor:true,ghost:true,mult:(p.mult||1)*2.5,br:(p.br||26)*1.8,r:9});burst(p.x,p.y,Math.round(22*(p.br||26)/26),['#ff8a2c','#ffd27a','#e0472a','#7a2a10'],90*(p.br||26)/26,.5);
       for(const e of W.ents.slice()){if(e.type==='elder')continue;const dx=e.x-p.x,dy=e.y-6-p.y,d=Math.hypot(dx,dy)||1;if(d<(p.br||26)+e.r)hitEnemy(e,p.mult||1,'fire',dx/d,dy/d)}}
@@ -3542,7 +3527,7 @@ function bossQuip(e){if(!e||e.quip||e.hp<=0||e.hp>e.mhp*.5)return;e.quip=1;const
     if(inApp()||document.fullscreenElement||!fn||window.top!==window.self)return;try{Promise.resolve(fn.call(d)).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}};
   document.addEventListener('pointerdown',once,true)})();
 
-window.__hh={lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
+window.__hh={syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
