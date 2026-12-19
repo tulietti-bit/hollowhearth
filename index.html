@@ -81,6 +81,13 @@
 <meta name="theme-color" content="#0b1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="A small pixel-art action role-playing game for phones, played sideways. Create a hero by picking a race and a class, rebuild a ruined village with materials, and fight beasts in real time in a forest zone with a touch joystick and attack, skill and dodge buttons. Chiptune music and sound effects; a retro top-down adventure in the style of classic handheld action RPGs.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1a10;--panel:#1f3d2a;--edge:#08130c;--ink:#f3ead2;--mute:#d6dfc8;--gold:#f2c14e;--red:#e0574f;--blue:#5aa9e6;--btn:#2c4d39;--btn2:#37604a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -420,6 +427,12 @@ textarea.code{width:100%;height:4.6em;resize:none;font:12px/1.35 ui-monospace,mo
 .glnote{margin:4px 0 0;font-size:13px}
 .cell i.il{position:absolute;left:2px;top:1px;font-style:normal;font-size:11px;font-weight:800;color:#e8e0c8;text-shadow:0 0 2px #000,0 0 2px #000;line-height:1}
 .chip.you.ok{border-color:#3a8a4a;color:#2a6a32}.chip.you.close{border-color:#c08a20;color:#8a5a10}.chip.you.low{border-color:#b03a2a;color:#a0281a}
+
+#qstb{position:relative}
+#qstb.dot::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#ffd27a;box-shadow:0 0 0 2px #08130c}
+#card[data-v="quests"] .opt.qrow{text-align:left;opacity:1}
+#card[data-v="quests"] .opt.qrow.ready{border:2px solid var(--gold)}
+#card[data-v="quests"] .opt.qrow.ready span{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -433,6 +446,7 @@ textarea.code{width:100%;height:4.6em;resize:none;font:12px/1.35 ui-monospace,mo
     <div class="row glrow" id="glrow"><span>Gear lv</span><b id="glv">1</b><em id="gln"></em></div>
   </div>
   <div id="topr" class="ui" hidden>
+    <button id="qstb">Quests</button>
     <button id="bagb">Hero</button>
     <button id="sndb">Sound on</button>
     <button id="fsb">Full screen</button>
@@ -1890,7 +1904,7 @@ function hud(){if(!S)return;glHud();const t=st();S.hp=clamp(S.hp,0,t.mhp);S.mp=c
   $('who').textContent=S.name;$('lv').textContent=S.lv;$('gold').textContent=S.gold;$('hp').textContent=Math.ceil(S.hp)+'/'+t.mhp;$('mp').textContent=Math.floor(S.mp)+'/'+t.mmp;
   $('hpb').style.width=(100*S.hp/t.mhp)+'%';$('mpb').style.width=(100*S.mp/t.mmp)+'%';$('xpb').style.width=(S.lv>=LVCAP?100:100*S.xp/XPNEED(S.lv))+'%';
   $('potn').textContent=S.pots;$('tonn').textContent=S.tonics;{const hp=S.hp/t.mhp,mp=S.mp/t.mmp,pb=$('potb'),tb=$('tonb');pb.style.setProperty('--p',Math.round(hp*100));tb.style.setProperty('--p',Math.round(mp*100));pb.classList.toggle('low',hp<.35&&S.pots>0);tb.classList.toggle('low',mp<.2&&S.tonics>0);pb.classList.toggle('empty',!S.pots);tb.classList.toggle('empty',!S.tonics)}
-  const k=CLASSES[S.cls].skill;$('skn').textContent=k.n;$('skc').textContent=skillCost()+' MP';$('bagb').classList.toggle('dot',hasUpgrade());checkFeats()}
+  const k=CLASSES[S.cls].skill;$('skn').textContent=k.n;$('skc').textContent=skillCost()+' MP';$('bagb').classList.toggle('dot',hasUpgrade());try{$('qstb').classList.toggle('dot',questReady())}catch(er){}checkFeats()}
 function showGameUI(on){$('hud').hidden=!on;$('topr').hidden=!on}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,1800)}
 function logLine(t,col){const e=document.createElement('div');e.textContent=t;if(col)e.style.color=col;const L=$('log');L.append(e);while(L.children.length>5)L.firstChild.remove();setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),600)},2200)}
@@ -2205,6 +2219,7 @@ function renderMapImage(){
   if(fill==='T')for(let y=0;y<W.h;y++){const mx=W.grid[y].indexOf('M');if(mx<0)continue;for(let yy=y-1+PAD;yy>=0;yy--)pg[yy][mx+PAD]='=';break}
   const[c,x]=mk(pw*16,ph*16);
   for(let y=0;y<ph;y++)for(let i=0;i<pw;i++)drawTile(x,pg,i,y,W.theme);
+  if(W.kind==='zone'&&W.arena&&W.zone)try{drawArena(x,W.arena,W.zone.id,PAD)}catch(er){}
   if(W.kind==='village'||W.raid){
     for(let y=0;y<W.h;y++)for(let i=0;i<W.w;i++){const ch=W.grid[y][i];if(!GROUPS[ch])continue;if(W.grid[y][i-1]===ch||(W.grid[y-1]||[])[i]===ch)continue;
       const ox=(i+PAD)*16,oy=(y+PAD)*16;
@@ -2429,6 +2444,7 @@ function journalMenu(){heroTab='story';const s=storyStage(),cur=STORYORDER[Math.
   const nodes=[el('h3',{text:'Journal'}),
     el('div',{className:'lbl',text:done?'The story is complete':'Chapter '+(s+1)+': '+ST.ch}),
     el('p',{text:done?'You settled the Harvest Feud. Oakhollow is safe, and the Fair is coming back.':ST.goal}),
+    opt('Quest log','Everything you are working on, with progress.',()=>questLog()),
     el('div',{className:'row3 collrow'},[opt('Bestiary',null,()=>collMenu('beast')),opt('Wardrobe',null,()=>collMenu('ward')),opt('Fishing log',null,()=>collMenu('fish'))]),
     el('div',{className:'lbl',text:'Rebuild Oakhollow: '+nbuilt+' of '+nb+' done'})];
   for(const id in BUILDINGS)if(!S.built[id]){const st=nextStep(id);{const o=opt(BUILDINGS[id].n+', step '+(bst(id)+1)+' of 3',NPCDEF[PLAN[id].who].n+' needs '+costText(st[1])+' for: '+st[0]+'.',null,true);o.className+=' mini';nodes.push(o)}}
@@ -2443,14 +2459,14 @@ function journalMenu(){heroTab='story';const s=storyStage(),cur=STORYORDER[Math.
   {const o=opt('Watch the opening again',null,()=>{closePanel();playIntro()});o.className+=' mini';nodes.push(o)}
   nodes.push(tabBar('story'));showPanel(nodes,true);$('card').dataset.v='herostory'}
 
-function elderTalk(){const s=storyStage(),cur=STORYORDER[s],b=S.built;
+function elderTalk(){const s=storyStage(),cur=STORYORDER[s],b=S.built;if(S.metWren&&S.story1)S.wrenHeard=s;
   if(!S.metWren){S.metWren=true;S.story1=true;save();return talk([
     'Wren: You came! Welcome to Oakhollow, '+S.name+'. Or what is left of it.',
     'Wren: Bandits of the Ashen Hand rode in with torches last night. They burned half the village and ran off laughing.',
     'Wren: Will you help us? Rebuild our homes, make us strong enough to stop the next raid, and find out who sent them.',
     'Wren: Gather timber, stone and ore out there and bring it home. Bram needs help with the Smithy first.',
     'Wren: Your Journal on the Hero screen keeps track of what we learn.',...STORY.forest.wren])}
-  if(!S.story1){S.story1=true;save();return talk(['Wren: '+S.name+', I keep thinking about the raid that burned us. That was the Ashen Hand, and bandits do not pick a quiet village for no reason.',
+  if(!S.story1){S.story1=true;S.wrenHeard=s;save();return talk(['Wren: '+S.name+', I keep thinking about the raid that burned us. That was the Ashen Hand, and bandits do not pick a quiet village for no reason.',
     'Wren: Let us find out who sent them. I started a Journal for you on the Hero screen.',...(cur?STORY[cur].wren:[])])}
   if(!b.smithy)return talk(['Wren: Bram needs help rebuilding the Smithy. Talk to him by the plot on the left.']);
   if(!b.store)return talk(['Wren: Next, Tobin\'s General Store on the right. He has a list for you.']);
@@ -2775,18 +2791,19 @@ function enterZone(z,fi){
   for(let i=1;i<ord.length;i++){const a=ord[i-1],b=ord[i];let x=a.cx,y=a.cy;
     if(R()<.5){while(x!==b.cx){dig(x,y);x+=Math.sign(b.cx-x)}while(y!==b.cy){dig(x,y);y+=Math.sign(b.cy-y)}}
     else{while(y!==b.cy){dig(x,y);y+=Math.sign(b.cy-y)}while(x!==b.cx){dig(x,y);x+=Math.sign(b.cx-x)}}dig(x,y)}
-  const s=ord[0],e=ord[ord.length-1];m[s.cy][s.cx]='<';
+  const s=ord[0];let e=ord[ord.length-1];if(f.boss){e=growArena(m,farRoom(m,ord,s,w,h),w,h)}m[s.cy][s.cx]='<';
   const ents=[],used=new Set([s.cx+','+s.cy,(s.cx+1)+','+s.cy]);
-  const free=r=>{for(let t=0;t<40;t++){const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1),k=x+','+y;if(m[y][x]==='.'&&!used.has(k)){used.add(k);return[x,y]}}return null};
+  const free=r=>{for(let t=0;t<40;t++){const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1),k=x+','+y;if(m[y][x]==='.'&&!used.has(k)&&!(f.boss&&x>=e.x-1&&x<=e.x+e.w&&y>=e.y-1&&y<=e.y+e.h)){used.add(k);return[x,y]}}return null};
   const mkE=(type,tx,ty)=>mkEnemy(type,tx*16+8,ty*16+12,fi);
   const lastF=fi===z.floors.length-1;
   if(f.boss&&(!S.cleared[z.id]||HEROIC)){ents.push(mkE(f.boss,e.cx,e.cy));used.add(e.cx+','+e.cy)}else if(!lastF)m[e.cy][e.cx]='>';
-  for(let i=1;i<ord.length;i++){const n=ri(2,3)+(fi>0&&R()<.5?1:0);for(let k=0;k<n;k++){const p=free(ord[i]);if(p)ents.push(mkE(pick(f.foes),p[0],p[1]))}}
+  const nbR=ord.filter((r,i)=>i>0&&!(f.boss&&r===e)),nonBoss=()=>nbR.length?pick(nbR):ord[ord.length-1];
+  for(let i=1;i<ord.length;i++){if(f.boss&&ord[i]===e)continue;const n=ri(2,3)+(fi>0&&R()<.5?1:0);for(let k=0;k<n;k++){const p=free(ord[i]);if(p)ents.push(mkE(pick(f.foes),p[0],p[1]))}}
   {const cand=ents.filter(q=>!q.boss);if(cand.length&&R()<(fi?.8:.55)){const q=pick(cand);makeElite(q,fi);if(fi>=1&&R()<.4){const c2=cand.filter(o=>!o.champ);if(c2.length)makeElite(pick(c2),fi)}}}
-  {const hz=HUNTS[z.id];if(hz&&R()<(HEROIC?.2:.14)){const p=free(ord[ri(1,ord.length-1)]);if(p)ents.push(makeRare(mkE(hz[0],p[0],p[1]),hz[1]))}}
-  const nodes=[];{const nn=4+fi+ri(0,2);for(let k=0;k<nn;k++){const p=free(ord[ri(1,ord.length-1)]);if(p)nodes.push({x:p[0]*16+8,y:p[1]*16+12,m:rollZMat(z),left:1})}}
-  const chests=2+(fi>0?1:0);for(let k=0;k<chests;k++){const p=free(ord[ri(1,ord.length-1)]);if(p)m[p[1]][p[0]]='C'}
-  const W0wx=W&&W.kind==='zone'&&W.wx?W.wx.k:null;W={kind:'zone',heroic:HEROIC,nodes,blasts:[],theme:z.theme,zone:z,fi,floor:f,grid:m,w,h,ents,seen:[...Array(h)].map(()=>Array(w).fill(false)),boss:null};
+  {const hz=HUNTS[z.id];if(hz&&R()<(HEROIC?.2:.14)){const p=free(nonBoss());if(p)ents.push(makeRare(mkE(hz[0],p[0],p[1]),hz[1]))}}
+  const nodes=[];{const nn=4+fi+ri(0,2);for(let k=0;k<nn;k++){const p=free(nonBoss());if(p)nodes.push({x:p[0]*16+8,y:p[1]*16+12,m:rollZMat(z),left:1})}}
+  const chests=2+(fi>0?1:0);for(let k=0;k<chests;k++){const p=free(nonBoss());if(p)m[p[1]][p[0]]='C'}
+  const W0wx=W&&W.kind==='zone'&&W.wx?W.wx.k:null;W={kind:'zone',arena:f.boss?{x:e.x,y:e.y,w:e.w,h:e.h}:null,heroic:HEROIC,nodes,blasts:[],theme:z.theme,zone:z,fi,floor:f,grid:m,w,h,ents,seen:[...Array(h)].map(()=>Array(w).fill(false)),boss:null};
   wxInit(z.theme==='forest'?(fi===0||!W0wx?rollWeather('forest'):W0wx):null);clearWorld();renderMapImage();placeHero(s.cx+1,s.cy,'d');mode='world';setCtl();reveal();
   S.deepest[z.id]=Math.max(S.deepest[z.id]||1,fi+1);save();music(z.music);SFX.stairs();glHud();toast(HEROIC?f.n+' · Heroic '+HEROIC:f.n);
   S.intro=S.intro||{};S.sparred=false;if(S.meal&&fi===0)logLine(MEALS[S.meal].n+': '+MEALS[S.meal].d,'#ffd27a');
@@ -3387,6 +3404,7 @@ function drawWorld(now){g.setTransform(RS,0,0,RS,0,0);
     else if(W.theme==='mines'){g.fillStyle='rgba(120,200,255,.05)';g.fillRect(-1,-1,VW+2,VH+2)}else zoneOverlay2(g,now,cx);
   }
   if(vil)drawMood(cx,cy,now);
+  try{drawQuestMarks(cx,cy,now)}catch(er){}
   drawWeather(now);
   for(const a of AMB){const x=Math.round(a.x-cx),y=Math.round(a.y-cy);g.fillStyle=a.c;
     if(a.ff){const k=Math.max(0,Math.sin(a.t*2.6+a.ph))*Math.min(1,a.t,a.life-a.t);if(k<=0)continue;const G=glowSpr();g.save();g.globalCompositeOperation='lighter';g.globalAlpha=k*.55;if(G)g.drawImage(G,x-6,y-6,12,12);g.globalAlpha=k;g.fillRect(x,y,1,1);g.restore();continue}
@@ -3508,6 +3526,7 @@ hold('b-atk',()=>{atkHeld=true;mainButton()},()=>{atkHeld=false});
 hold('b-sk',skill);hold('b-dg',dodge);
 try{const fl=(c1,c2)=>{const[c,x]=mk(14,14),P=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};P('#8a6a40',5,0,4,2);P('#d8e4ec',5,2,4,2);P('#d8e4ec',3,4,8,8);P('#d8e4ec',2,6,10,5);P(c1,3,7,8,5);P(c1,4,6,6,1);P(c2,8,7,2,5);P('#ffffff',4,5,1,2);P('rgba(255,255,255,.6)',4,8,1,2);outline(c,'#1e1512');return c.toDataURL()};$('potb').querySelector('i').style.backgroundImage='url('+fl('#e05050','#a02c2c')+')';$('tonb').querySelector('i').style.backgroundImage='url('+fl('#4a8ae0','#2a5aa8')+')'}catch(e){}hold('potb',usePotion);hold('tonb',useTonic);
 $('bagb').addEventListener('click',()=>{if(mode==='world'&&!busy){heroTab='gear';heroMenu()}});
+$('qstb').addEventListener('click',()=>{if(mode==='world'&&!busy)questLog()});
 $('qwear').addEventListener('click',()=>{if(mode==='world'&&!busy)quickWear()});
 $('sndb').addEventListener('click',()=>{setSound(!A.on);unlock();if(A.on&&A.want&&!A.cur)music(A.want)});
 $('fsb').addEventListener('click',()=>{const d=document.documentElement;try{const fn=d.requestFullscreen||d.webkitRequestFullscreen;if(!fn)throw 0;
@@ -3695,7 +3714,7 @@ const featTitle=()=>S&&S.ach&&S.ach.title||'';
 /* ===================== v11: COMPANIONS ===================== */
 const PETS={
   fox:{n:'Bramble',kind:'Fox',d:'Quick and fierce. Darts in and bites often.',cost:60,atk:.3,cd:.6,range:14,spd:105},
-  owl:{n:'Hoot',kind:'Owl',d:'Flies over walls and pecks from a distance.',cost:90,atk:.32,cd:1,range:70,spd:110,fly:true},
+  owl:{n:'Hoot',kind:'Owl',d:'Flies beside you and pecks from a distance.',cost:90,atk:.32,cd:1,range:70,spd:110,fly:true},
   sword:{n:'Tamsin',kind:'Hired sword',d:'A villager with a heavy hammer. Slow, strong hits that can stun.',cost:140,atk:.62,cd:1.45,range:16,spd:92,stun:.25}};
 const PETCAP=30,petNeed=lv=>4+lv*2;
 let PET=null;
@@ -3714,17 +3733,18 @@ function petStrike(e){const P=PETS[S.pet],lv=petData().lv,t=st();let n=dmg(t.atk
   if(e.hp<=0&&!e.dead)killEnemy(e)}
 function updPet(dt){trailFX(dt);if(!petOn()||!W||!H){PET=null;return}if(!PET)petReset();const P=PETS[S.pet];PET.t+=dt;PET.cd-=dt;PET.lunge=Math.max(0,PET.lunge-dt);
   const fight=W.kind==='zone'||!!W.raid;let tg=null;
-  if(fight&&S.hp>0){let bd=1e9;for(const e of W.ents){if(e.type==='elder'||e.dead)continue;if(dist(e.x,e.y,H.x,H.y)>140)continue;const d=dist(e.x,e.y,PET.x,PET.y);if(d<bd){bd=d;tg=e}}}
+  trailNote();const seeH=losClear(PET.x,PET.y,H.x,H.y);if(fight&&S.hp>0&&seeH){let bd=1e9;for(const e of W.ents){if(e.type==='elder'||e.dead)continue;if(dist(e.x,e.y,H.x,H.y)>130)continue;if(!losClear(H.x,H.y,e.x,e.y)||!losClear(PET.x,PET.y,e.x,e.y))continue;const d=dist(e.x,e.y,PET.x,PET.y);if(d<bd){bd=d;tg=e}}}
   let gx,gy,sp=P.spd;
   if(tg){const d=dist(tg.x,tg.y,PET.x,PET.y),reach=P.range+(tg.r||6);
     if(d<=reach){gx=PET.x;gy=PET.y;PET.f=tg.x>PET.x?1:-1;if(PET.cd<=0){PET.cd=P.cd*(.9+R()*.2);PET.lunge=.15;petStrike(tg)}}
     else{const k=(d-reach*.8)/d;gx=PET.x+(tg.x-PET.x)*k;gy=PET.y+(tg.y-PET.y)*k}}
-  else{const side=(H.fx||0)<-.3?1:-1;gx=H.x+side*18;gy=H.y+3}
+  else{const side=(H.fx||0)<-.3?1:-1;gx=H.x+side*18;gy=H.y+3;if(!seeH){const p=petGoalToHero();if(p){gx=p.x;gy=p.y}else if(p===undefined){PET.lost=(PET.lost||0)+dt}}else PET.lost=0;
+    if(PET.lost>1.2){PET.x=H.x-10;PET.y=H.y+2;PET.lost=0;burst(PET.x,PET.y-6,8,['#f3ead2','#c8f0a0'],30,.4);return}}
   const dx=gx-PET.x,dy=gy-PET.y,d=Math.hypot(dx,dy),hd=dist(PET.x,PET.y,H.x,H.y);
   if(hd>200){PET.x=H.x-10;PET.y=H.y+2;burst(PET.x,PET.y-6,8,['#f3ead2','#c8f0a0'],30,.4);return}
   if(d>(tg?1:PET.moving?3:12)){if(!tg&&hd>48)sp*=1.5;const m=Math.min(d,sp*dt),mx=dx/d*m,my=dy/d*m;
-    const hit=moveBody(PET,mx,my,!!P.fly);PET.f=dx>.5?1:dx<-.5?-1:PET.f;PET.moving=true;
-    if(hit){PET.stuck+=dt;if(tg&&PET.stuck>.5&&dist(tg.x,tg.y,PET.x,PET.y)<90){const q=dist(tg.x,tg.y,PET.x,PET.y)||1,k=(P.range*.6)/q;PET.x=tg.x+(PET.x-tg.x)*k;PET.y=tg.y+(PET.y-tg.y)*k;PET.lunge=.15;PET.stuck=0}else if(PET.stuck>1.2){PET.x=H.x-10;PET.y=H.y+2;PET.stuck=0}}else PET.stuck=0}
+    const hit=moveBody(PET,mx,my,false);PET.f=dx>.5?1:dx<-.5?-1:PET.f;PET.moving=true;
+    if(hit){PET.stuck+=dt;if(PET.stuck>1.4){PET.x=H.x-10;PET.y=H.y+2;PET.stuck=0}}else PET.stuck=0}
   else PET.moving=false}
 const FOXR=[['................','................','................','................','...........o..o.','...........oooo.','..........ooeoo.','..ww......oowwwb','.wwo...ooooowww.','.woooooooooow...','..oooOOOOOOoo...','...ooooooooo....','....o.o...o.o...','....b.b...b.b...','................','................'],
             ['................','................','................','...........o..o.','...........oooo.','..........ooeoo.','..ww......oowwwb','.wwo...ooooowww.','.woooooooooow...','..oooOOOOOOoo...','...ooooooooo....','...o....o...o...','..o.....o....o..','..b.....b....b..','................','................']];
@@ -4034,7 +4054,66 @@ function fishDraw(){const F=FISH;if(!F)return;const x=F.cv.getContext('2d'),W2=3
     const pos=.5+.46*Math.sin(F.ph);x.fillStyle='#ffd27a';x.fillRect(L0+pos*LW-2,yy-4,4,18);for(let i=0;i<3;i++){x.fillStyle=i<F.hits?'#ffd27a':'rgba(255,255,255,.25)';x.fillRect(118+i*24,4,16,6)}}
   if(F.st==='caught'){x.fillStyle='#ffd27a';x.font='700 15px system-ui';x.textAlign='center';x.fillText(F.f.junk?'An Old Boot':F.f.n,150,44)}}
 
-window.__hh={gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,tdSetup,tdPrep,updTD,tdSpots,tdLayout,tdOn,raidWon,enterRaid,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
+
+/* ===================== v15: companion sight, boss arenas, quest markers, quest log ===================== */
+function losClear(ax,ay,bx,by){if(!W)return true;const d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/5)),zone=W.kind==='zone'&&!W.raid;
+  for(let i=1;i<n;i++){const k=i/n,x=ax+(bx-ax)*k,y=ay+(by-ay)*k-4;if(zone){if(tileAt(Math.floor(x/16),Math.floor(y/16))==='#')return false}else if(solidPx(x,y))return false}return true}
+const HTRAIL=[];
+function trailNote(){if(!H||!W)return;const l=HTRAIL[HTRAIL.length-1];if(!l||l.w!==W||Math.hypot(l.x-H.x,l.y-H.y)>10){if(l&&l.w!==W)HTRAIL.length=0;HTRAIL.push({x:H.x,y:H.y,w:W});if(HTRAIL.length>80)HTRAIL.shift()}}
+function petGoalToHero(){if(losClear(PET.x,PET.y,H.x,H.y))return null;for(let i=HTRAIL.length-1;i>=0;i--){const p=HTRAIL[i];if(p.w===W&&losClear(PET.x,PET.y,p.x,p.y))return p}return undefined}
+function farRoom(m,ord,s,w,h){const D=[...Array(h)].map(()=>Array(w).fill(-1)),q=[[s.cx,s.cy]];D[s.cy][s.cx]=0;
+  while(q.length){const[x,y]=q.shift();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=w||ny>=h||m[ny][nx]==='#'||D[ny][nx]>=0)continue;D[ny][nx]=D[y][x]+1;q.push([nx,ny])}}
+  let best=ord[ord.length-1],bd=-1;for(const r of ord){if(r===s)continue;const d=D[r.cy][r.cx];if(d>bd){bd=d;best=r}}return best}
+function growArena(m,r,w,h){const AW=12,AH=9,nx=clamp(r.cx-6,1,w-1-AW),ny=clamp(r.cy-4,1,h-1-AH);for(let j=ny;j<ny+AH;j++)for(let i=nx;i<nx+AW;i++)m[j][i]='.';
+  r.x=nx;r.y=ny;r.w=AW;r.h=AH;r.cx=nx+6;r.cy=ny+4;return r}
+const ARENAP={forest:['#5c5a44','#46443a','#76735a','#5fbf5a','#2f6b28'],mines:['#5a6478','#454d60','#7a86a0','#8ae0ff','#2a3a5a'],marsh:['#4e5c4a','#3c473a','#6a7a62','#9be04a','#2e4a30'],
+  spire:['#5a3e36','#43302a','#7a5446','#ff7a2a','#6e1f18'],grotto:['#3e5e66','#2e474e','#5a8088','#7ae0e8','#1a4e5a'],crypt:['#55505e','#403c48','#726c7e','#b89aff','#2e2438'],
+  dunes:['#a08050','#806640','#c0a070','#ffd27a','#8a5a2a'],peaks:['#5e6678','#474e5e','#7e889c','#c8d8ff','#26305e'],rift:['#4a3a5e','#382c48','#6a5684','#e07aff','#3a1a52'],farm:['#7a6038','#5e4a2c','#9a7a4a','#f29040','#6a3a18']};
+function drawArena(x,A,zid,PADN){const P=ARENAP[zid]||ARENAP.forest,X0=(A.x+PADN)*16,Y0=(A.y+PADN)*16,Wd=A.w*16,Hd=A.h*16;
+  // flagstone floor
+  for(let j=0;j<A.h;j++)for(let i=0;i<A.w;i++){if((W.grid[A.y+j]||[])[A.x+i]==='#')continue;const ox=X0+i*16,oy=Y0+j*16,hh=hash(A.x+i,A.y+j);
+    px(x,hh<.5?P[0]:shadeCol(P[0],.94),ox,oy,16,16);px(x,P[1],ox,oy+15,16,1);px(x,P[1],ox+((j%2)?8:0),oy,1,16);px(x,P[2],ox+1,oy+1,6,1);px(x,P[2],ox+9,oy+1,5,1);
+    if(hh<.18){px(x,P[1],ox+4,oy+6,4,1);px(x,P[1],ox+7,oy+7,3,1)}}
+  // trim along the edge
+  px(x,P[4],X0+8,Y0+8,Wd-16,2);px(x,P[4],X0+8,Y0+Hd-10,Wd-16,2);px(x,P[4],X0+8,Y0+8,2,Hd-16);px(x,P[4],X0+Wd-10,Y0+8,2,Hd-16);
+  px(x,P[3],X0+11,Y0+11,Wd-22,1);px(x,P[3],X0+11,Y0+Hd-12,Wd-22,1);px(x,P[3],X0+11,Y0+11,1,Hd-22);px(x,P[3],X0+Wd-12,Y0+11,1,Hd-22);
+  // the boss sigil in the middle
+  const cx=X0+Wd/2,cy=Y0+Hd/2+4;x.save();x.globalAlpha=.85;x.strokeStyle=P[3];x.lineWidth=2;x.beginPath();x.arc(cx,cy,34,0,7);x.stroke();x.lineWidth=1;x.beginPath();x.arc(cx,cy,26,0,7);x.stroke();
+  x.strokeStyle=P[4];x.lineWidth=3;x.beginPath();x.arc(cx,cy,30,0,7);x.stroke();x.fillStyle=P[3];for(let k=0;k<8;k++){const a=k*Math.PI/4;x.fillRect(Math.round(cx+Math.cos(a)*30)-2,Math.round(cy+Math.sin(a)*30)-2,4,4)}
+  x.globalAlpha=.55;x.strokeStyle=P[3];x.lineWidth=1;for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;x.beginPath();x.moveTo(cx+Math.cos(a)*8,cy+Math.sin(a)*8);x.lineTo(cx+Math.cos(a)*24,cy+Math.sin(a)*24);x.stroke()}x.restore();
+  // braziers in the corners and banners on the back wall
+  for(const[bx,by]of[[X0+20,Y0+22],[X0+Wd-28,Y0+22],[X0+20,Y0+Hd-26],[X0+Wd-28,Y0+Hd-26]]){px(x,'rgba(0,0,0,.3)',bx-1,by+12,10,2);px(x,'#2a2622',bx,by+4,8,9);px(x,'#4a4440',bx+1,by+4,6,1);px(x,'#1a1612',bx-1,by+2,10,3);
+    px(x,P[3],bx+1,by-3,6,5);px(x,'#ffe8a0',bx+3,by-2,2,3);px(x,shadeCol(P[3],.7),bx+2,by-6,4,3);px(x,'#fff6d0',bx+3,by-7,1,2)}
+  for(const bx of[X0+48,X0+Wd-56]){const by=Y0-14;if((W.grid[A.y-1]||[])[A.x+Math.floor((bx-X0)/16)]!=='#')continue;px(x,'#2a1a10',bx-1,by-1,10,2);px(x,P[4],bx,by,8,18);px(x,shadeCol(P[4],1.3),bx,by,2,18);px(x,P[3],bx+2,by+5,4,4);px(x,P[4],bx,by+18,3,3);px(x,P[4],bx+5,by+18,3,3)}}
+/* ----- quest markers ----- */
+function npcQuest(k){if(!S)return null;if(k==='pip'&&allBuilt()&&!S.dq)return'!';const own=Object.keys(PLAN).find(id=>PLAN[id].who===k&&projOpen(id));if(!own)return null;return canStep(own)?'?':'!'}
+function wrenQuest(){if(!S.metWren||!S.story1)return'!';const s=storyStage();if(s<STORYORDER.length&&(S.wrenHeard==null||S.wrenHeard<s))return'!';return null}
+function boardQuest(){if(!S||!S.life)return null;if(S.life.bq.act.some(q=>q.p>=q.n)||dailyReady())return'?';if(S.life.bq.act.length<3)return'!';return null}
+function drawMark(x,y,ch,now){const b=Math.round(Math.sin(now/220)*1.5),q=ch==='?',col=q?'#ffe27a':'#ffc02a',
+    px2=q?[[-2,-12,4,2],[2,-11,2,4],[0,-8,2,2],[-1,-7,2,3],[-1,-3,2,2]]:[[-1,-12,3,7],[-1,-3,3,2]];
+  g.fillStyle='#120c08';for(const[a,c,w,h]of px2)g.fillRect(x+a-1,y+c+b-1,w+2,h+2);g.fillStyle=col;for(const[a,c,w,h]of px2)g.fillRect(x+a,y+c+b,w,h);g.fillStyle='#fff8d8';g.fillRect(x+(q?-1:-1),y-12+b,1,q?1:3)}
+function drawQuestMarks(cx,cy,now){if(!W||W.kind!=='village'||W.raid||!S)return;
+  for(const e of W.ents){if(e.type!=='elder')continue;const m=e.npc?npcQuest(e.npc):wrenQuest();if(m)drawMark(Math.round(e.x-cx),Math.round(e.y-cy)-30,m,now)}
+  const bm=boardQuest();if(bm){for(let y=0;y<W.h;y++){const i=W.grid[y].indexOf('B');if(i>=0){drawMark(i*16+8-Math.round(cx),y*16-14-Math.round(cy),bm,now);break}}}}
+const questReady=()=>!!S&&(!!readyProj()||(S.life&&(S.life.bq.act.some(q=>q.p>=q.n)||dailyReady())));
+/* ----- quest log ----- */
+function questLog(){matCtx=false;lifeInit(S);const L=S.life,s=storyStage(),done=s>=STORYORDER.length,nodes=[el('h3',{text:'Quests'})];
+  const row=(t,sub,ready)=>{const o=opt((ready?'\u2713 ':'')+t,sub,null,true);o.classList.add('mini','qrow');if(ready)o.classList.add('ready');return o};
+  nodes.push(el('div',{className:'lbl',text:'Story'}));
+  nodes.push(row(done?'The story is complete':'Chapter '+(s+1)+': '+STORY[STORYORDER[s]].ch,done?'Heroic runs are open on the world map.':STORY[STORYORDER[s]].goal+' Gear level '+ZONES.find(z=>z.id===STORYORDER[s]).ilv+' is advised.'));
+  const pj=Object.keys(PLAN).filter(projOpen);if(pj.length||(allBuilt()&&!S.dq)){nodes.push(el('div',{className:'lbl',text:'Village requests'}));
+    if(allBuilt()&&!S.dq)nodes.push(row('Talk to Pip','Pip has seen something on the ridge.',false));
+    pj.forEach(id=>{const st=nextStep(id),ok=canPay(st[1]);nodes.push(row(projName(id)+', step '+(bst(id)+1)+' of 3',(ok?'Ready: take it to ':'For ')+NPCDEF[PLAN[id].who].n+'. Needs '+needText(st[1])+'.',ok))})}
+  nodes.push(el('div',{className:'lbl',text:'Bounties ('+L.bq.act.length+' of 3)'}));
+  if(!L.bq.act.length)nodes.push(el('p',{className:'hint',text:'No jobs yet. Take some from the notice board by the village gate.'}));
+  L.bq.act.forEach(q=>{const r=q.p>=q.n;nodes.push(row(bqTitle(q)+' ('+q.p+'/'+q.n+')',r?'Done. Turn it in at the notice board.':q.who+': '+q.txt,r))});
+  const d=daily();nodes.push(el('div',{className:'lbl',text:'Daily goals'+(d.claimed?' (chest opened)':'')}));
+  d.g.forEach(q=>{const G=DGOALS.find(x=>x.k===q.k);nodes.push(row(G.t+' ('+q.p+'/'+q.n+')',null,q.p>=q.n))});
+  if(dailyReady())nodes.push(el('p',{className:'hint',text:'All three are done. Open your chest at the notice board.'}));
+  const x=el('button',{className:'tab x',text:'\u2715',on:closePanel});x.setAttribute('aria-label','Close');
+  showPanel([el('div',{className:'hd'},[nodes.shift(),x]),...nodes],true);$('card').dataset.v='quests'}
+
+window.__hh={losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,tdSetup,tdPrep,updTD,tdSpots,tdLayout,tdOn,raidWon,enterRaid,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
