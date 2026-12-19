@@ -53,6 +53,13 @@
 <meta name="theme-color" content="#0b1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="A small pixel-art action role-playing game for phones, played sideways. Create a hero by picking a race and a class, rebuild a ruined village with materials, and fight beasts in real time in a forest zone with a touch joystick and attack, skill and dodge buttons. Chiptune music and sound effects; a retro top-down adventure in the style of classic handheld action RPGs.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1a10;--panel:#1f3d2a;--edge:#08130c;--ink:#f3ead2;--mute:#d6dfc8;--gold:#f2c14e;--red:#e0574f;--blue:#5aa9e6;--btn:#2c4d39;--btn2:#37604a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -2396,6 +2403,7 @@ function buildingMenu(id){const B=BUILDINGS[id];if(!S.built[id])return projectMe
   return({smithy:smithyMenu,store:storeMenu,hall:hallMenu,apoth:apothMenu,jewel:jewelMenu,tavern:tavernMenu})[id]()}
 const costLine=c=>Object.entries(c).map(([k,v])=>v+' '+(k==='gold'?'gold':MATS[k])).join(', ');
 function upCost(it){const u=it.up,t=tierOf(it),zm=t>=4?ZMAT[t-4]:null,c={ore:1+u,gold:10+u*15};if(it.slot==='ring'){const r={gold:15+u*20,crystal:1+(u>>1)};if(zm)r[zm]=1+(u>>1);return r}if(it.slot==='body'||it.slot==='head')c.stone=1+u;if(it.slot==='feet')c.timber=1+u;if(zm)c[zm]=1+(u>>1);return c}
+let salvArmAll=false;
 function smithyMenu(){matCtx=true;
   const nodes=[el('h3',{text:'Smithy'}),el('p',{text:'Upgrade the weapon and armor you are wearing, up to +5 each. Rings are upgraded at the Jeweler. You have '+S.mats.ore+' Iron Ore, '+S.mats.stone+' Stone, '+S.mats.timber+' Timber and '+S.gold+' gold.'})];
   for(const slot in SLOTS){if(slot.startsWith('ring'))continue;const it=S.gear[slot];
@@ -2404,8 +2412,13 @@ function smithyMenu(){matCtx=true;
     const cost=upCost(it);nodes.push(itemOpt(it,'Upgrade '+itemName(it)+' to +'+(it.up+1),costLine(cost)+'. Adds '+upGain(it)+'.',()=>{pay(cost);it.up++;SFX.build();hud();smithyMenu()},!canPay(cost)))}
   const junk=S.inv.filter(i=>i.r===0);
   nodes.push(opt('Craft set gear',SETORDER.some(id=>S.cleared[id])?'Make matching gear from zone materials.':'Beat a zone boss to learn a set.',()=>craftMenu('smithy')));
-  nodes.push(opt('Salvage all Common gear in your bag',junk.length?junk.length+' item'+(junk.length>1?'s':'')+' turned into materials.':'No Common gear in your bag.',()=>{junk.forEach(salvage);SFX.build();smithyMenu()},!junk.length));
-  nodes.push(opt('Close',null,closePanel));showPanel(nodes)}
+  nodes.push(opt('Salvage all Common gear in your bag',junk.length?junk.length+' item'+(junk.length>1?'s':'')+' turned into materials.':'No Common gear in your bag.',()=>{salvArmAll=false;junk.forEach(i=>salvage(i));SFX.build();hud();save();smithyMenu()},!junk.length));
+  {const keepSet=S.inv.filter(i=>i.set).length,keepUp=S.inv.filter(i=>!i.set&&isBetter(i)).length,pile=S.inv.filter(i=>!i.set&&!isBetter(i)),tot={};pile.forEach(i=>{const m=salvageMats(i);for(const k in m)tot[k]=(tot[k]||0)+m[k]});
+    const kept=[keepSet?keepSet+' set piece'+(keepSet>1?'s':''):'',keepUp?keepUp+' ▲ upgrade'+(keepUp>1?'s':''):''].filter(Boolean).join(' and '),n=pile.length;
+    const b=opt(salvArmAll?'Tap again to salvage all '+n:'Salvage all',n?n+' item'+(n>1?'s':'')+' for '+costLine(tot)+'.'+(kept?' Keeps '+kept+'.':'')+' Worn gear is never touched.':(S.inv.length?'Only set pieces and ▲ upgrades are left in your bag.':'Your bag has no gear.'),
+      ()=>{if(!salvArmAll){salvArmAll=true;return smithyMenu()}salvArmAll=false;pile.forEach(i=>salvage(i));SFX.build();hud();save();toast('Salvaged '+n+' item'+(n>1?'s':'')+' for '+costLine(tot));smithyMenu()},!n);
+    if(salvArmAll)b.classList.add('warn');nodes.push(b)}
+  nodes.push(opt('Close',null,()=>{salvArmAll=false;closePanel()}));showPanel(nodes)}
 function storeMenu(){matCtx=true;
   const nodes=[el('h3',{text:'General Store'}),el('p',{text:'You have '+S.gold+' gold, '+S.pots+' Potions and '+S.tonics+' Tonics.'})];
   SHOP.forEach(it=>nodes.push(opt('Buy '+it.n+' for '+it.price+' gold',shopDesc(it),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();storeMenu()},S.gold<it.price)));
@@ -3104,7 +3117,16 @@ npcLines=function(k){const L={tobin:['Tobin: Potions and tonics, at fair prices 
   fennel:['Sister Fennel: A potion a day keeps the bandits away. That is not how it works, but it rhymes.'],gilda:['Gilda: Bring me crystal and I will make you sparkle.']}[k];return L||npcLines0(k)};
 /* ----- gathering ----- */
 const NODEI={};
-function nodeSpr(m,used){const key=m+(used?'u':'');if(NODEI[key])return NODEI[key];const[c,x]=m==='timber'&&!used?mk(16,26):mk(16,16),P=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w||1,h||1)};
+const CAVEW={mines:'beam',grotto:'drift'};
+function caveWood(kind,used){const key=kind+(used?'u':'');if(NODEI[key])return NODEI[key];const[c,x]=mk(16,16),P=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w||1,h||1)};
+  if(kind==='beam'){if(used){P('#6a4a2a',3,12,4,2);P('#8a6238',9,13,5,1);P('#4a321c',7,11,2,1);P('#b8946a',4,12,1,1)}
+    else{P('#4a321c',2,13,12,2);P('#7a5430',2,10,12,3);P('#9a6e40',2,10,12,1);P('#5a3c22',2,12,12,1);P('#7a5430',3,7,11,3);P('#9a6e40',3,7,11,1);P('#5a3c22',3,9,11,1);
+      P('#6a4828',5,3,3,11);P('#8a6238',5,3,1,11);P('#3a2614',7,4,1,10);P('#c8c0b0',6,8,1,1);P('#c8c0b0',6,11,1,1);P('#d8b07a',13,7,1,3);P('#d8b07a',13,10,1,3);P('#b8946a',2,10,1,3)}}
+  else{if(used){P('#9a8e78',3,12,5,2);P('#b8ac94',9,13,4,1);P('#3a6a4a',8,12,1,1)}
+    else{P('#8a7e68',1,11,13,3);P('#c8bca4',1,11,13,1);P('#6e644f',1,13,13,1);P('#a89c84',3,8,11,3);P('#d8ccb4',3,8,10,1);P('#7e7460',4,10,10,1);P('#9a8e78',6,5,7,3);P('#d0c4ac',6,5,6,1);
+      P('#b8ac94',12,4,1,2);P('#b8ac94',13,3,1,1);P('#e8dcc4',5,12,1,1);P('#e8dcc4',9,9,1,1);P('#3a7a5a',2,14,3,1);P('#3a7a5a',11,14,2,1);P('#4a9a6a',3,13,1,1)}}
+  outline(c,'#1e1512');return NODEI[key]=c}
+function nodeSpr(m,used,theme){if(m==='timber'&&theme&&CAVEW[theme])return caveWood(CAVEW[theme],used);const key=m+(used?'u':'');if(NODEI[key])return NODEI[key];const[c,x]=m==='timber'&&!used?mk(16,26):mk(16,16),P=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w||1,h||1)};
   const RK={stone:['#8f8b82','#b4b0a6','#5e5b55',null],ore:['#7d7a72','#a29f96','#4e4b46','#e0a050'],ember:['#4a3a3a','#6a5050','#2e2222','#ff6a2a'],glass:['#c8a870','#e8cc98','#8a7048','#fff6a0'],storm:['#5a6070','#7a8294','#3e4450','#c8a8ff']}[m];
   if(used){if(m==='timber'){P('#5b3a1e',5,10,6,4);P('#d8b07a',5,10,6,1);P('#a8763c',7,10,2,1)}else if(m==='herb'){P('#3a6a2a',5,12,1,2);P('#3a6a2a',8,11,1,3);P('#3a6a2a',10,12,1,2)}else{P('#5e5b55',4,12,3,2);P('#7d7a72',8,13,4,1);P('#6e6a62',10,11,2,2)}}
   else if(m==='timber'){P('#5b3a1e',6,13,4,11);P('#7a4a26',6,13,2,11);P('#3b2412',9,13,1,11);P('#5b3a1e',5,22,6,3);P('#3b2412',10,23,1,2);P('#d8b07a',8,19,2,1);P('#a8763c',8,20,2,1);for(let j=0;j<16;j++)for(let i=0;i<16;i++){const dx=(i+.5-8)/7.4,dy=(j+.5-8)/7.2;if(dx*dx+dy*dy>1)continue;const s=dx+dy;P(s<-.55?'#5f9a4c':s>.55?'#24502c':(i*3+j*5)%7===0?'#4a8a3a':'#367040',i,j)}P('#7ab85a',5,3,2,1);P('#7ab85a',4,5,1,1);P('#1e4024',11,12,2,1)}
@@ -3118,10 +3140,10 @@ function nodeSpr(m,used){const key=m+(used?'u':'');if(NODEI[key])return NODEI[ke
   outline(c,'#1e1512');return NODEI[key]=c}
 function rollZMat(z){const L=z.loot,tot=Object.values(L).reduce((a,b)=>a+b,0);let r=R()*tot;for(const k in L){r-=L[k];if(r<0)return k}return'timber'}
 function threatNear(r){return W.boss||W.ents.some(e=>!e.dead&&e.type!=='elder'&&(e.st==='chase'||e.st==='wind')&&dist(e.x,e.y,H.x,H.y)<r)}
-function gather(n){n.left=0;const amt=ri(2,3)+(W.fi>=2?1:0);for(let i=0;i<amt;i++)drop(n.x,n.y-6,n.m,1);H.swing=.22;SFX.gather();burst(n.x,n.y-6,10,n.m==='herb'?['#5fbf5a','#c88ae8']:n.m==='timber'?['#d8b07a','#7a4a26']:['#b4b0a6','#ffffff'],40,.4);
+function gather(n){n.left=0;const amt=ri(2,3)+(W.fi>=2?1:0);for(let i=0;i<amt;i++)drop(n.x,n.y-6,n.m,1);H.swing=.22;SFX.gather();burst(n.x,n.y-6,10,n.m==='herb'?['#5fbf5a','#c88ae8']:n.m==='timber'?(W.theme==='grotto'?['#d8ccb4','#8a7e68']:['#d8b07a','#7a4a26']):['#b4b0a6','#ffffff'],40,.4);
   if(!S.seenGather){S.seenGather=true;save();logLine('Gathered! Bring materials home to keep them.','#ffd27a')}}
 function drawNode(n,cx,cy,now){if(!(W.raid)&&Math.hypot(n.x/16-H.x/16,n.y/16-H.y/16)>LIGHT+.5)return;const x=Math.round(n.x-cx),y=Math.round(n.y-cy);
-  shadow(x,y,10);{const sp=nodeSpr(n.m,!n.left);g.drawImage(sp,x-8,y+2-sp.height)}
+  shadow(x,y,10);{const sp=nodeSpr(n.m,!n.left,W.theme);g.drawImage(sp,x-8,y+2-sp.height)}
   if(n.left&&Math.floor(now/900+n.x)%5===0){g.fillStyle='#fff6c8';const k=Math.floor(now/120)%3;g.fillRect(x+3-k,y-15+k,1,1)}}
 SFX.gather=()=>{noise(.12,.35,0,1400,'bandpass');tone(330,.08,'triangle',.1)};
 SFX.bell=()=>arp(['C6','G5','C6','G5','C6'],.16,'triangle',.16);
@@ -3790,7 +3812,7 @@ function bossQuip(e){if(!e||e.quip||e.hp<=0||e.hp>e.mhp*.5)return;e.quip=1;const
     if(inApp()||document.fullscreenElement||!fn||window.top!==window.self)return;try{Promise.resolve(fn.call(d)).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}};
   document.addEventListener('pointerdown',once,true)})();
 
-window.__hh={itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,tdSetup,tdPrep,updTD,tdSpots,tdLayout,tdOn,raidWon,enterRaid,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
+window.__hh={smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,tdSetup,tdPrep,updTD,tdSpots,tdLayout,tdOn,raidWon,enterRaid,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
