@@ -74,6 +74,13 @@
 <meta name="theme-color" content="#0b1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="A small pixel-art action role-playing game for phones, played sideways. Create a hero by picking a race and a class, rebuild a ruined village with materials, and fight beasts in real time in a forest zone with a touch joystick and attack, skill and dodge buttons. Chiptune music and sound effects; a retro top-down adventure in the style of classic handheld action RPGs.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1a10;--panel:#1f3d2a;--edge:#08130c;--ink:#f3ead2;--mute:#d6dfc8;--gold:#f2c14e;--red:#e0574f;--blue:#5aa9e6;--btn:#2c4d39;--btn2:#37604a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -402,6 +409,17 @@ textarea.code{width:100%;height:4.6em;resize:none;font:12px/1.35 ui-monospace,mo
 #card[data-v="fish"] .opt{max-width:420px;width:100%;margin-left:auto;margin-right:auto;text-align:center}
 #card[data-v="fish"] h3{text-align:center}
 .fmsg{min-height:2.6em;text-align:center}
+
+#hud .glrow span{width:auto;font-size:13px}
+#hud .glrow b{font-size:15px;min-width:0}
+#log{top:122px}
+#hud .glrow em{font-style:normal;font-size:12px;color:var(--mute);margin-left:auto;padding-left:8px}
+#hud .glrow.ok b{color:#8ee07a}#hud .glrow.close b{color:#ffc24a}#hud .glrow.low b{color:#ff7a6a}
+#hud .glrow.low em{color:#ffb0a4}
+.stats .glstat b{font-size:19px}.stats .glstat.ok b{color:#8ee07a}.stats .glstat.close b{color:#ffc24a}.stats .glstat.low b{color:#ff7a6a}
+.glnote{margin:4px 0 0;font-size:13px}
+.cell i.il{position:absolute;left:2px;top:1px;font-style:normal;font-size:11px;font-weight:800;color:#e8e0c8;text-shadow:0 0 2px #000,0 0 2px #000;line-height:1}
+.chip.you.ok{border-color:#3a8a4a;color:#2a6a32}.chip.you.close{border-color:#c08a20;color:#8a5a10}.chip.you.low{border-color:#b03a2a;color:#a0281a}
 </style>
 </head>
 <body>
@@ -412,6 +430,7 @@ textarea.code{width:100%;height:4.6em;resize:none;font:12px/1.35 ui-monospace,mo
     <div class="row"><span>HP</span><div class="bar"><i id="hpb"></i></div><b class="v" id="hp"></b></div>
     <div class="row"><span>MP</span><div class="bar mp"><i id="mpb"></i></div><b class="v" id="mp"></b></div>
     <div class="row"><span>XP</span><div class="bar xp"><i id="xpb"></i></div></div>
+    <div class="row glrow" id="glrow"><span>Gear lv</span><b id="glv">1</b><em id="gln"></em></div>
   </div>
   <div id="topr" class="ui" hidden>
     <button id="bagb">Hero</button>
@@ -809,18 +828,19 @@ function heroMenu(sel){matCtx=false;if(heroTab==='tal')return talentMenu();if(he
   if(selItem&&!findItem(selItem))selItem=null;
   const t=st(),c=CLASSES[S.cls],selIt=selItem&&findItem(selItem);
   const cell=(it,lbl,fn)=>{const b=el('button',{className:'cell'+(it&&selItem===it.id?' sel':''),on:fn},[it?iconEl(it,30):el('span',{className:'empty',text:lbl})]);
-    if(it){b.style.borderColor=RARITY[it.r].c;if(it.up)b.append(el('i',{className:'lv',text:'+'+it.up}))}b.setAttribute('aria-label',(lbl?lbl+': ':'')+(it?itemName(it):'empty'));return b};
+    if(it){b.style.borderColor=RARITY[it.r].c;b.append(el('i',{className:'il',text:String(it.lvl||1)}));if(it.up)b.append(el('i',{className:'lv',text:'+'+it.up}))}b.setAttribute('aria-label',(lbl?lbl+': ':'')+(it?itemName(it):'empty'));return b};
   let body;
   if(heroTab!=='bag'){
     const pc=drawPortrait({race:S.race,cls:S.cls,gear:tmogGear()});pc.className='port';
     const slot=k=>el('div',{className:'slot'},[cell(S.gear[k],'',()=>heroMenu(S.gear[k]?S.gear[k].id:null)),el('small',{text:SLOTS[k]})]);
-    const stats=el('div',{className:'stats'},[['HP',Math.ceil(S.hp)+'/'+t.mhp],['MP',Math.floor(S.mp)+'/'+t.mmp],['Attack',t.atk],['Defense',t.def],['Speed',Math.round(t.spd)],['Critical',Math.round(t.cr*100)+'%'],['Dodge',Math.round(t.ev*100)+'%'],['Gold',S.gold]]
-      .map(([a,b])=>el('div',null,[el('small',{text:a}),el('b',{text:b})])));
+    const gl=gearLv(),gnd=gearNeed();const stats=el('div',{className:'stats'},[['Gear level',gl],['HP',Math.ceil(S.hp)+'/'+t.mhp],['MP',Math.floor(S.mp)+'/'+t.mmp],['Attack',t.atk],['Defense',t.def],['Speed',Math.round(t.spd)],['Critical',Math.round(t.cr*100)+'%'],['Dodge',Math.round(t.ev*100)+'%'],['Gold',S.gold]]
+      .map(([a,b])=>{const d=el('div',null,[el('small',{text:a}),el('b',{text:b})]);if(a==='Gear level'){d.className='glstat '+(gnd?glCls(gl,gnd.n):'ok')}return d}));
+    const glnote=el('p',{className:'hint glnote',text:'Gear level is the average level of your 6 worn items. Each upgrade adds 1, and an empty slot counts as 0.'+(gnd?' '+gnd.z.n+' asks for gear level '+gnd.n+'.':'')});
     const need=XPNEED(S.lv),xb=el('i');xb.style.width=Math.min(100,Math.round(S.xp/need*100))+'%';
     const worn=selIt&&wornKey(selIt);
     body=el('div',{className:'doll'},[el('div',{className:'dcol'},['head','body','feet'].map(slot)),pc,el('div',{className:'dcol'},['weapon','ring1','ring2'].map(slot)),
       el('div',{className:'dside'},[el('h3',{text:S.name}),el('p',{className:'sub',text:(featTitle()?featTitle()+'. ':'')+'Level '+S.lv+' '+RACES[S.race].n+' '+c.n}),
-        el('div',{className:'xpl'},[el('div',{className:'xpbar'},[xb]),el('small',{text:'XP '+S.xp+' of '+need})]),stats,
+        el('div',{className:'xpl'},[el('div',{className:'xpbar'},[xb]),el('small',{text:'XP '+S.xp+' of '+need})]),stats,glnote,
         worn?detailBox(selIt):el('p',{className:'hint',text:'Tap a slot to see what you wear. Skill: '+c.skill.n+' ('+skillCost()+' MP). Potions: '+S.pots+'. Tonics: '+S.tonics+'.'})])])}
   else{
     const bag=el('div',{className:'bag'});
@@ -1860,7 +1880,13 @@ function fixSave0(s){if(!s.rt){const r=RACES[s.race],c=CLASSES[s.cls],gr=c.grow,
   featInit(s);return s}
 
 /* ===================== HUD ===================== */
-function hud(){if(!S)return;const t=st();S.hp=clamp(S.hp,0,t.mhp);S.mp=clamp(S.mp,0,t.mmp);
+const GSLOTS=['weapon','head','body','feet','ring1','ring2'];
+function gearLv(s){s=s||S;let t=0;for(const k of GSLOTS){const it=s.gear[k];if(it)t+=(it.lvl||1)+(it.up||0)}return Math.max(1,Math.round(t/6))}
+function gearNeed(){if(W&&W.kind==='zone'&&W.zone&&!W.raid)return{n:HEROIC?50+2*HEROIC:W.zone.ilv,z:W.zone};const z=openZones().find(q=>!S.cleared[q.id]);return z?{n:z.ilv,z,next:1}:null}
+const glCls=(g,n)=>g>=n?'ok':g>=n-3?'close':'low';
+function glHud(){if(!S)return;const g=gearLv(),nd=gearNeed(),e=$('gln'),r=$('glrow');$('glv').textContent=g;
+  if(!nd){e.textContent='';r.className='row glrow';return}r.className='row glrow '+glCls(g,nd.n);e.textContent=(nd.next?'next area ':'area needs ')+nd.n}
+function hud(){if(!S)return;glHud();const t=st();S.hp=clamp(S.hp,0,t.mhp);S.mp=clamp(S.mp,0,t.mmp);
   $('who').textContent=S.name;$('lv').textContent=S.lv;$('gold').textContent=S.gold;$('hp').textContent=Math.ceil(S.hp)+'/'+t.mhp;$('mp').textContent=Math.floor(S.mp)+'/'+t.mmp;
   $('hpb').style.width=(100*S.hp/t.mhp)+'%';$('mpb').style.width=(100*S.mp/t.mmp)+'%';$('xpb').style.width=(S.lv>=LVCAP?100:100*S.xp/XPNEED(S.lv))+'%';
   $('potn').textContent=S.pots;$('tonn').textContent=S.tonics;{const hp=S.hp/t.mhp,mp=S.mp/t.mmp,pb=$('potb'),tb=$('tonb');pb.style.setProperty('--p',Math.round(hp*100));tb.style.setProperty('--p',Math.round(mp*100));pb.classList.toggle('low',hp<.35&&S.pots>0);tb.classList.toggle('low',mp<.2&&S.tonics>0);pb.classList.toggle('empty',!S.pots);tb.classList.toggle('empty',!S.tonics)}
@@ -2683,7 +2709,7 @@ function zoneMenu(){matCtx=false;
       info.push(el('div',{className:'lbl',text:'Areas you can replay'}));cz.forEach(z=>info.push(opt((z===hz?'\u2605 ':'')+z.n,null,()=>{mapSel=z.id;zoneMenu()})))}}
   else if(mapSel==='village'){const nb=Object.keys(BUILDINGS).filter(k=>S.built[k]).length;info.push(el('h3',{text:'Oakhollow'}),el('div',{className:'chips'},[el('span',{className:'chip ok',text:'You are here'}),el('span',{className:'chip',text:nb+' of '+Object.keys(BUILDINGS).length+' rebuilt'}),S.raids?el('span',{className:'chip',text:S.raids+' raids repelled'}):null]),el('p',{className:'blurb',text:'Your village. Rest by the campfire, visit the shops and rebuild with what you bring home.'}),nextZ?opt('Next: '+nextZ.n,'Gear level '+nextZ.ilv+' and up. Tap to see the way.',()=>{mapSel=nextZ.id;zoneMenu()}):null,opt('Stay in the village',null,closePanel))}
   else{const z=ZONES.find(q=>q.id===mapSel),open=zOpen(z),prev=z.needs&&ZONES.find(q=>q.id===z.needs);
-    info.push(el('h3',{text:z.n}),el('div',{className:'chips'},[el('span',{className:'chip',text:'Gear lv '+z.ilv+'+'}),el('span',{className:'chip '+(!open||z.locked?'lk':S.cleared[z.id]?'ok':'go'),text:z.locked&&open?'Later version':!open?'Locked':S.cleared[z.id]?'Boss defeated':'Boss ahead'}),open&&!z.locked&&S.deepest[z.id]?el('span',{className:'chip',text:'Explored '+Math.min(S.deepest[z.id],z.floors.length)+' of '+z.floors.length}):null]),el('p',{className:'blurb',text:ZBLURB[z.id]||''}),z.loot?el('p',{className:'wmmats',text:'Found here: '+Object.keys(z.loot).map(k=>MATS[k]).join(', ')+'.'}):null);
+    info.push(el('h3',{text:z.n}),el('div',{className:'chips'},[el('span',{className:'chip',text:'Gear lv '+z.ilv+'+'}),el('span',{className:'chip you '+glCls(gearLv(),z.ilv),text:'Yours: '+gearLv()}),el('span',{className:'chip '+(!open||z.locked?'lk':S.cleared[z.id]?'ok':'go'),text:z.locked&&open?'Later version':!open?'Locked':S.cleared[z.id]?'Boss defeated':'Boss ahead'}),open&&!z.locked&&S.deepest[z.id]?el('span',{className:'chip',text:'Explored '+Math.min(S.deepest[z.id],z.floors.length)+' of '+z.floors.length}):null]),el('p',{className:'blurb',text:ZBLURB[z.id]||''}),z.loot?el('p',{className:'wmmats',text:'Found here: '+Object.keys(z.loot).map(k=>MATS[k]).join(', ')+'.'}):null);
     if(z.locked)info.push(el('p',{className:'hint',text:open?'This place will open in a later version.':'Defeat the boss of '+prev.n+' to unlock the road.'}));
     else if(!open)info.push(el('p',{className:'hint',text:'Defeat the boss of '+prev.n+' to unlock the road.'}));
     else{const deep=S.deepest[z.id]||1;z.floors.forEach((f,i)=>{if(i<deep)info.push(opt('Travel to '+f.n,'Area '+(i+1)+' of '+z.floors.length+'.'+(f.boss?(S.cleared[z.id]?' Boss defeated.':' The zone boss waits here.'):''),()=>{closePanel();enterZone(z,i)}))});
@@ -2762,7 +2788,7 @@ function enterZone(z,fi){
   const chests=2+(fi>0?1:0);for(let k=0;k<chests;k++){const p=free(ord[ri(1,ord.length-1)]);if(p)m[p[1]][p[0]]='C'}
   const W0wx=W&&W.kind==='zone'&&W.wx?W.wx.k:null;W={kind:'zone',heroic:HEROIC,nodes,blasts:[],theme:z.theme,zone:z,fi,floor:f,grid:m,w,h,ents,seen:[...Array(h)].map(()=>Array(w).fill(false)),boss:null};
   wxInit(z.theme==='forest'?(fi===0||!W0wx?rollWeather('forest'):W0wx):null);clearWorld();renderMapImage();placeHero(s.cx+1,s.cy,'d');mode='world';setCtl();reveal();
-  S.deepest[z.id]=Math.max(S.deepest[z.id]||1,fi+1);save();music(z.music);SFX.stairs();toast(HEROIC?f.n+' · Heroic '+HEROIC:f.n);
+  S.deepest[z.id]=Math.max(S.deepest[z.id]||1,fi+1);save();music(z.music);SFX.stairs();glHud();toast(HEROIC?f.n+' · Heroic '+HEROIC:f.n);
   S.intro=S.intro||{};S.sparred=false;if(S.meal&&fi===0)logLine(MEALS[S.meal].n+': '+MEALS[S.meal].d,'#ffd27a');
   if(fi===0&&!S.seenTip){S.seenTip=true;talk(['Beasts roam these woods. Use Attack, your class skill and Dodge to fight them. A red flash means an enemy is about to strike.','Tap Gather next to logs, rocks and herbs to collect materials. Monsters drop gold and gear.','If you fall, you lose the materials you carry. Walk onto the trail sign to bring them home safely.'])}
   else if(fi===0&&z.intro&&!S.intro[z.id]){S.intro[z.id]=true;save();talk(z.intro)}
@@ -4008,7 +4034,7 @@ function fishDraw(){const F=FISH;if(!F)return;const x=F.cv.getContext('2d'),W2=3
     const pos=.5+.46*Math.sin(F.ph);x.fillStyle='#ffd27a';x.fillRect(L0+pos*LW-2,yy-4,4,18);for(let i=0;i<3;i++){x.fillStyle=i<F.hits?'#ffd27a':'rgba(255,255,255,.25)';x.fillRect(118+i*24,4,16,6)}}
   if(F.st==='caught'){x.fillStyle='#ffd27a';x.font='700 15px system-ui';x.textAlign='center';x.fillText(F.f.junk?'An Old Boot':F.f.n,150,44)}}
 
-window.__hh={boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,tdSetup,tdPrep,updTD,tdSpots,tdLayout,tdOn,raidWon,enterRaid,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
+window.__hh={gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,tdSetup,tdPrep,updTD,tdSpots,tdLayout,tdOn,raidWon,enterRaid,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,startRaid,raidDue,raidLost,goHome,trapList,enterRaid,raidWon,updRaid,bst,nodeSpr,gather,towerSpr,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
