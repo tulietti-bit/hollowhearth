@@ -3259,11 +3259,11 @@ function drawMood(cx,cy,now){const M=todMix(),wx=W.wx&&W.wx.k;let c=M.c;if(wx===
 function heroFrame(){const f=H.moving?[1,0,2,0][Math.floor(H.walk/6)%4]:0;const v=H.dir==='u'?'back':H.dir==='d'?'front':'side';return v==='side'&&H.dir==='l'?HS.sideL[f]:HS[v][f]}
 function shadow(x,y,w){g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x-w/2+1,y-1,w-2,3);g.fillRect(x-w/2,y,w,1)}
 function drawWorld(now){g.setTransform(RS,0,0,RS,0,0);
-  const[cx,cy]=camera(),vil=W.kind==='village';g.fillStyle='#000';g.fillRect(-1,-1,VW+2,VH+2);g.save();g.translate(-SUBX,-SUBY);g.drawImage(W.img,-cx-PAD*16,-cy-PAD*16);
+  const[cx,cy]=camera(),vil=W.kind==='village';g.fillStyle='#000';g.fillRect(-1,-1,VW+2,VH+2);EMBER.ox=(cx+SUBX)*RS;EMBER.oy=(cy+SUBY)*RS;g.save();g.translate(-SUBX,-SUBY);g.drawImage(W.img,-cx-PAD*16,-cy-PAD*16);
   if(vil){drawVillageUnder(cx,cy,now)}
   if(W.kind==='zone'){drawPathGround(cx,cy,now);drawTele(cx,cy,now)}
   const list=[];
-  for(const e of W.ents)list.push({y:e.y,f:()=>subDraw(e.x,e.y,()=>{drawEnt(e,cx,cy,now);if(W.kind==='zone')drawFoeFx(e,cx,cy,now)})});
+  for(const e of W.ents)list.push({y:e.y,f:()=>subDraw(e.x,e.y,()=>edgeDraw(e,()=>{drawEnt(e,cx,cy,now);if(W.kind==='zone')drawFoeFx(e,cx,cy,now)}))});
   if(W.kind==='zone'){if(W.min)for(const m of W.min)list.push({y:m.y,f:()=>drawMin(m,cx,cy,now)});if(W.keg)list.push({y:W.keg.y,f:()=>drawKeg(cx,cy,now)});if(W.pz)for(const z of W.pz)if(z.k==='wall')list.push({y:z.y,f:()=>drawWallPz(z,cx,cy,now)})}
   if(vil)for(const c of W.critters)list.push({y:c.y,f:()=>drawCritter(c,cx,cy,now)});
   if(W.nodes)for(const n of W.nodes)list.push({y:n.y,f:()=>drawNode(n,cx,cy,now)});
@@ -4452,26 +4452,26 @@ function emberInit(){if(EMBER.gl||EMBER.bad)return;try{const c=document.createEl
   const F='precision mediump float;precision mediump sampler2D;varying highp vec2 u;uniform sampler2D t;uniform highp vec2 res;uniform highp vec2 off;uniform float cell;uniform float gain;uniform float amt;uniform float cth;'
    +'vec3 P['+EMB.length+'];vec3 Q['+EMB2.length+'];'
    +'float b2(vec2 a){a=mod(floor(a),2.);return a.x*2.+a.y*3.-a.x*a.y*4.;}'
-   +'void main(){vec3 c=texture2D(t,u).rgb*255.;'
-   +'float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));highp vec2 g=floor(u*res/cell)+off;float d=(b2(g)*4.+b2(floor(g*.5)))/16.-.47;float st=(mx-mn)/(mx+1.)+d*.06;float teal=step(c.r,c.g);float cold=step(c.r,c.b)*step(c.g,c.b*1.12);float cool=cold*step(c.r>c.g?.5:cth,st)*step(31.,mx);if(cold>.5&&cool<.5){float k=dot(c,vec3(.299,.587,.114));c=k*vec3(1.1,.97,.92);}'
+   +'void main(){vec4 T=texture2D(t,u);vec3 c=T.rgb/max(T.a,.004)*255.;'
+   +'float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));highp vec2 g=floor((u*res+off)/cell);float d=(b2(g)*4.+b2(floor(g*.5)))/16.-.47;float st=(mx-mn)/(mx+1.)+d*.06;float teal=step(c.r,c.g);float cold=step(c.r,c.b)*step(c.g,c.b*1.12);float cool=cold*step(c.r>c.g?.5:cth,st)*step(31.,mx);if(cold>.5&&cool<.5){float k=dot(c,vec3(.299,.587,.114));c=k*vec3(1.1,.97,.92);}'
    +'float l=dot(c,vec3(.299,.587,.114));c=(l+(c-l)*1.2-98.)*1.28+98.;c*=gain;'
    +'c+=d*13.*amt;'
    +arr('P',EMB)+arr('Q',EMB2)
    +'vec3 best=P[0];float bd=60000.;vec3 W=vec3(.55,.8,.4);'
    +'for(int i=0;i<'+EMB.length+';i++){vec3 e=(c-P[i])*W*.1;float k=dot(e,e);if(k<bd){bd=k;best=P[i];}}'
    +'if(cool>.5){bd=60000.;for(int i=0;i<'+EMB2.length+';i++){vec3 e=(c-Q[i])*W*.1;float k=dot(e,e);if(i>7&&teal>.5)k+=900.;if(k<bd){bd=k;best=Q[i];}}}'
-   +'gl_FragColor=vec4(best/255.,1.);}';
+   +'gl_FragColor=vec4(mix(P[0],best,T.a)/255.,1.);}';
   const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,V));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,F));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link');gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   const U={};for(const k of['res','off','cell','gain','amt','cth'])U[k]=gl.getUniformLocation(pr,k);EMBER.U=U;
   c.addEventListener('webglcontextlost',e=>{e.preventDefault();c.remove();EMBER.gl=EMBER.cv=null;setTimeout(()=>{EMBER.lost=(EMBER.lost||0)+1;if(EMBER.lost>3)EMBER.bad=true},1500)});
   cv.after(c);EMBER.cv=c;EMBER.gl=gl}catch(e){console.warn('Ash and ember look is off: '+(e&&e.message||e));EMBER.bad=true}}
 function emberFrame(){if(!EMBER.on()){if(EMBER.cv)EMBER.cv.hidden=true;return}emberInit();const gl=EMBER.gl,c=EMBER.cv;if(!gl)return;c.hidden=false;
   if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height;gl.viewport(0,0,c.width,c.height)}
-  const U=EMBER.U,cl=RS/2;let ox=0,oy=0;if(mode==='world'&&W&&CAM.init){ox=Math.round((CAM.x)*2);oy=Math.round((CAM.y)*2)}
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,cv);gl.uniform2f(U.res,c.width,c.height);gl.uniform2f(U.off,((ox%4)+4)%4,((oy%4)+4)%4);gl.uniform1f(U.cell,cl);
+  const U=EMBER.U,cl=RS/2;let ox=0,oy=0;if(mode==='world'&&W&&CAM.init){ox=EMBER.ox||0;oy=EMBER.oy||0}
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);gl.uniform2f(U.res,c.width,c.height);{const m=4*cl;gl.uniform2f(U.off,((ox%m)+m)%m,((oy%m)+m)%m)}gl.uniform1f(U.cell,cl);
   gl.uniform1f(U.gain,mode==='world'&&W&&W.kind==='zone'?EGAIN[W.theme]||1:1.06);gl.uniform1f(U.amt,1);gl.uniform1f(U.cth,mode==='world'&&W&&W.kind==='zone'?({mines:.17,grotto:.15}[W.theme]||.31):.31);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 // the same palette for still pictures in menus: portraits, item icons and enemies
 const EP1=embRGB(EMB),EP2=embRGB(EMB2),EMEM=new Map();
@@ -4480,13 +4480,19 @@ function emberPix(r,g2,b){const key=(r>>2)<<12|(g2>>2)<<6|b>>2;let v=EMEM.get(ke
 function emberCanvas(c){if(!c||c._emb||!c.width||c.width*c.height>60000)return;try{const x=c.getContext('2d'),im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){if(d[i+3]<40)continue;const v=emberPix(d[i],d[i+1],d[i+2]);d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2]}x.putImageData(im,0,0);c._emb=1}catch(e){}}
 function emberMenus(){if(!EMBER.on())return;for(const c of document.querySelectorAll('#card canvas:not(.fishcv):not(.wmimg), #qwear canvas, #matbar canvas'))emberCanvas(c)}
 try{new MutationObserver(()=>{if(EMBER.on())emberMenus()}).observe(document.getElementById('panel'),{childList:true,subtree:true})}catch(e){}
-/* ----- smooth edge of vision: one small picture of the darkness, stretched soft ----- */
-let FGC=null;
-function drawFog(cx,cy,now){const tx0=Math.floor(cx/16)-1,ty0=Math.floor(cy/16)-1,nw=Math.ceil(VW/16)+4,nh=Math.ceil(VH/16)+4,fl=Math.sin(now/400)*.2,hx=H.x/16,hy=(H.y-6)/16;
-  if(!FGC||FGC[0].width!==nw||FGC[0].height!==nh)FGC=mk(nw,nh);const[c,x]=FGC,im=x.createImageData(nw,nh),d=im.data,col=(FOG[W.theme]||'8,8,8').split(',').map(Number);
-  for(let j=0;j<nh;j++)for(let i=0;i<nw;i++){const X=tx0+i,Y=ty0+j,out=Y<0||X<0||Y>=W.h||X>=W.w,q=Math.hypot(X+.5-hx,Y+.5-hy);let a;
-    if(out||!W.seen[Y][X])a=1;else if(q>LIGHT)a=.55;else a=Math.max(0,(q-(LIGHT-3+fl))/3)*.45;const p=(j*nw+i)*4;d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=Math.round(a*255)}
-  x.putImageData(im,0,0);g.save();g.imageSmoothingEnabled=true;g.drawImage(c,tx0*16-cx,ty0*16-cy,nw*16,nh*16);g.restore();g.imageSmoothingEnabled=false}
+/* ----- the edge of vision. Light and explored ground follow the hero's exact position, never whole tiles.
+   In the Ash and ember look the darkness is laid over the finished colors, so it glides instead of flickering ----- */
+let FGC=null;const sm01=v=>{v=v<0?0:v>1?1:v;return v*v*(3-2*v)};
+function drawFog(cx,cy,now){const tx0=Math.floor(cx/16)-1,ty0=Math.floor(cy/16)-1,nw=Math.ceil(VW/16)+4,nh=Math.ceil(VH/16)+4,hx=H.x/16,hy=(H.y-6)/16,E=EMBER.on()&&!!EMBER.gl;
+  if(!FGC||FGC[0].width!==nw||FGC[0].height!==nh){FGC=mk(nw,nh);FGC[2]=FGC[1].createImageData(nw,nh);FGC[0]._hd=null}if(!W.fg)W.fg=new Float32Array(W.w*W.h);
+  const[c,x,im]=FGC,d=im.data,col=(FOG[W.theme]||'8,8,8').split(',').map(Number),F=W.fg;
+  for(let j=0;j<nh;j++)for(let i=0;i<nw;i++){const X=tx0+i,Y=ty0+j,p=(j*nw+i)*4;let a=1;
+    if(Y>=0&&X>=0&&Y<W.h&&X<W.w){const q=Math.hypot(X+.5-hx,Y+.5-hy),k=Y*W.w+X,v=sm01((LIGHT+.9-q)/2.4);if(v>F[k])F[k]=v;a=1-F[k]*(1-.55*sm01((q-LIGHT+3.6)/4.2))}
+    d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=Math.round(a*255)}
+  x.putImageData(im,0,0);g.save();if(E)g.globalCompositeOperation='destination-out';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,tx0*16-cx,ty0*16-cy,nw*16,nh*16);g.restore();g.imageSmoothingEnabled=false}
+// enemies and gathering spots fade in at the edge of the light
+const edgeA=e=>W.kind==='zone'?sm01((LIGHT+.5-Math.hypot(e.x-H.x,e.y-H.y)/16)/1.3):1;
+function edgeDraw(e,fn){const a=edgeA(e);if(a>=1)return fn();if(a<=0)return;g.save();g.globalAlpha=a;try{fn()}finally{g.restore()}}
 /* ----- opening: torches through the forest ----- */
 function introWoods(t,now){const P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},pan=t*9,gy=Math.round(VH*.53),heat=Math.min(1,t/4);
   const sky=g.createLinearGradient(0,0,0,gy);sky.addColorStop(0,'#1a1828');sky.addColorStop(.45,'#3a2830');sky.addColorStop(1,'#8a3c24');g.fillStyle=sky;g.fillRect(-1,-1,VW+2,VH+2);
@@ -4507,7 +4513,7 @@ function introWoods(t,now){const P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.r
   for(let i=0;i<4;i++){const st=VW*.55,o=pan*2.2,k=Math.floor(o/st)+i-1,x=k*st-o+hash(k,31)*50;P(x,-1,8+hash(k,8)*5,VH+2,'#120c12');P(x,-1,1,VH+2,'#5a2a1c');P(x-4,VH-14,24,16,'#0e090d')}
   const V=vigSpr();if(V)g.drawImage(V,0,0)}
 
-window.__hh={PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
+window.__hh={emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
