@@ -2285,7 +2285,7 @@ function placeHero(tx,ty,dir){H.x=tx*16+8;H.y=ty*16+12;H.dir=dir;H.fx=0;H.fy=dir
 function enterVillage(first){HEROIC=0;
   W=makeVillage();placeNPCs();wxInit(rollWeather('village'));villageLights();clearWorld();renderMapImage();heroLook();
   placeHero(15,first?16:2,first?'u':'d');mode='world';$('title').hidden=true;showGameUI(true);setCtl();hud();save();music('village');
-  if(first)talk(['You reach Oakhollow the morning after a bandit raid. Smoke still rises from the roofs. An old woman waves you over from her cottage.','Drag on the '+(CTL.lefty?'right':'left')+' side of the screen to walk. Use the gold button to talk and interact.']);
+  if(first)talk(['You reach Oakhollow days after the raid. Smoke still rises from the ruins. An old woman waves you over from her cottage.','Drag on the '+(CTL.lefty?'right':'left')+' side of the screen to walk. Use the gold button to talk and interact.']);
   else toast('Oakhollow');
   if(S.refund){delete S.refund;save();setTimeout(()=>logLine('The village defenses were taken down. Their materials are back in your stores.','#ffd27a'),900)}
   lifeHome();
@@ -2474,7 +2474,7 @@ function journalMenu(){heroTab='story';const s=storyStage(),cur=STORYORDER[Math.
 function elderTalk(){const s=storyStage(),cur=STORYORDER[s],b=S.built;if(S.metWren&&S.story1)S.wrenHeard=s;
   if(!S.metWren){S.metWren=true;S.story1=true;save();return talk([
     'Wren: You came! Welcome to Oakhollow, '+S.name+'. Or what is left of it.',
-    'Wren: Bandits of the Ashen Hand rode in with torches last night. They burned half the village and ran off laughing.',
+    'Wren: Bandits of the Ashen Hand rode in with torches, three nights ago. They burned half the village and ran off laughing.',
     'Wren: Will you help us? Rebuild our homes, and find out who sent them.',
     'Wren: Gather timber, stone and ore out there and bring it home. Bram needs help with the Smithy first.',
     'Wren: Your Journal on the Hero screen keeps track of what we learn.',...STORY.forest.wren])}
@@ -3672,7 +3672,7 @@ const PUMPK=(()=>{const rows=["...g...","..gg...",".ooooo.","ooOoOoo","ooOoOoo",
   const[c,x]=mk(7,7);rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i,j,1,1)}}));return c})();
 function introLines(){const rc=RACES[S.race].n,cl=CLASSES[S.cls].n;return[
   ['calm','Oakhollow. A quiet village of farmers and craftsfolk, at the edge of the wild lands.'],
-  ['raid','Then one night, a bandit gang called the Ashen Hand came over the hill with three hundred torches.'],
+  ['raid','Then one night, a bandit gang known as the Ashen Hand tore through the nearby forest, torches in hand.'],
   ['goose','They burned homes, smashed the forge, and carried off everything of value.'],
   ['ash','By morning, half the village was ash.'],
   ['field','Strangely, the pumpkin farm just outside the village was left untouched.'],
