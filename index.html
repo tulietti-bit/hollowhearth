@@ -1006,7 +1006,7 @@ function tabIcon(k){if(TABI[k])return TABI[k];const[c,x]=mk(16,16),P=(col,a,b)=>
     else if(k==='set'){const R=5.3+(Math.cos(8*a)>.15?1.7:0);if(r<=R&&r>=2.1)P(dx+dy<-3?'#d6dee8':dx+dy>3?'#6b7686':'#a9b4c2',i,j)}}
   outline(c,'#1e1512');return TABI[k]=c}
 function tabBar(on){
-  const t=(k,label,fn,badge)=>{const cv=el('canvas');cv.width=cv.height=32;const cx2=cv.getContext('2d');cx2.imageSmoothingEnabled=false;const ic=tabIcon(k);cx2.drawImage(hdOf(ic)||ic,0,0,32,32);
+  const t=(k,label,fn,badge)=>{const cv=el('canvas');cv.width=cv.height=32;const cx2=cv.getContext('2d');cx2.imageSmoothingEnabled=false;const ic=tabIcon(k);cx2.drawImage(hdOf(ic)||ic,0,0,32,32);if(ic._emb)cv._emb=1;
     const b=el('button',{className:'tab'+(on===k?' on':''),on:fn},[cv,el('span',{text:label})]);if(badge)b.append(el('i',{className:'bdg',text:badge}));b.setAttribute('aria-label',label);return b};
   const x=el('button',{className:'tab x',text:'✕',on:closePanel});x.setAttribute('aria-label','Close');
   return el('div',{className:'tabs'},[t('gear','Hero',()=>{heroTab='gear';heroMenu()}),t('bag','Bag',()=>{heroTab='bag';heroMenu()},hasUpgrade()?'▲':''),
@@ -5373,6 +5373,48 @@ itemName=(o=>it=>palName(it,o(it)))(itemName);
 const NAMES={human:'Rowan,Aldric,Maren,Tamsin,Corwin,Elspeth,Garrick,Isolde,Wystan,Linnet,Hale,Briar,Osric,Merrin,Tobias,Sable'.split(','),dwarf:'Brunna,Thorgil,Dagna,Borin,Hilda,Orsik,Magda,Grimbol,Ragni,Durgan,Eldrid,Kettil,Svala,Hargrim'.split(','),elf:'Aelwyn,Lirael,Sylas,Faelan,Nimue,Ithil,Saevel,Caelia,Thalien,Elowen,Rhys,Miriel,Vaelis,Ariath'.split(','),
  ogre:'Gorb,Mugga,Thud,Brakka,Olgra,Humph,Grob,Yurga,Dolm,Bogga,Krunch,Lumma,Stomp,Urda'.split(','),orc:'Ragna,Drog,Shaga,Urzok,Karga,Morg,Yazga,Grishna,Throk,Zugra,Volka,Gash,Orsha,Brug'.split(','),tidekin:'Naia,Marrow,Coral,Thalas,Pelagia,Brine,Undine,Kai,Sirena,Drift,Moray,Nerys,Finn,Tethys'.split(',')};
 let LASTN='';function randName(r){const L=NAMES[r]||NAMES.human;let n;do n=pick(L);while(n===LASTN&&L.length>1);return LASTN=n}
+/* ----- the Hero tab: a steel great helm with brass rivets ----- */
+let HELMI=null;function helmIcon(){if(HELMI)return HELMI;const[c,x]=mk(32,32),K='#14100f',P=(col,...r)=>{x.fillStyle=col;for(const q of r)x.fillRect(q[0],q[1],q[2]||1,q[3]||1)};
+  const poly=(col,p)=>{x.fillStyle=col;for(let y=0;y<32;y++){const xs=[];for(let i=0;i<p.length;i++){const[a,b]=p[i],[d,e]=p[(i+1)%p.length];if((b<=y+.5&&e>y+.5)||(e<=y+.5&&b>y+.5))xs.push(a+(y+.5-b)*(d-a)/(e-b))}xs.sort((q,w)=>q-w);for(let i=0;i+1<xs.length;i+=2){const l=Math.round(xs[i]),r=Math.round(xs[i+1]);x.fillRect(l,y,r-l,1)}}};
+  const S1='#5d6470',S2='#8a929e',S3='#b4bcc6',S4='#dfe5ea',S5='#ffffff',D1='#3c424c',B1='#8a5a18',B2='#d9a234',B3='#ffe08a';
+  // collar
+  poly(D1,[[6,24],[26,24],[25,28],[7,28]]);poly(S2,[[5,26],[10,28],[19,30],[27,27],[27,29.5],[19,32],[9,30.6],[5,28.6]]);poly(S4,[[5,26],[10,28],[19,30],[19,31],[10,29],[5,27]]);
+  // dome, rising to a point
+  poly(S2,[[4,13],[5,8.5],[8.5,4.8],[14,2.6],[17.5,0],[20.5,3],[25,6],[27.6,10],[28,14],[19,14.6],[4,15]]);poly(S3,[[5.4,13],[6.6,9],[10,5.6],[15,3.6],[17,2.4],[17.8,8],[18.6,13.4]]);poly(S4,[[8,11],[9,8],[12,6],[14.6,5.4],[13.4,8],[11,11.6]]);P(S5,[10,8,3],[9,9,2]);poly(S1,[[22,5],[25,6],[27.6,10],[28,14],[24.6,14]]);poly(S4,[[17.4,0],[18.4,0],[19.6,5],[20,13.6],[18.6,13.6],[18.4,6]]);poly(D1,[[19.6,4],[20.6,6],[21,13.6],[20,13.6]]);
+  // visor: two plates that meet at a ridge
+  poly(S2,[[4,14],[20,14.4],[19.4,27.6],[8,24],[4.6,20]]);poly(S3,[[8,15],[20,15.4],[19.6,26],[9.6,22.6]]);poly(S1,[[20,14.4],[28,13.6],[27.4,20],[24.4,24.6],[19.4,27.6]]);poly(S2,[[20.4,15],[26.6,14.6],[25.6,20],[20.2,25.4]]);P(S5,[19,15,1,12]);P(S4,[8,14,12],[21,14,6]);
+  // eye slits, rimmed with light
+  poly(S5,[[7,15.4],[19,17.6],[19,21],[7,19]]);poly(K,[[8,16.4],[18.4,18.4],[18.4,20.2],[8,18.2]]);poly(S4,[[20.6,17.6],[27.4,15.8],[27,19],[20.6,21]]);poly(K,[[21,18.6],[26.8,16.8],[26.6,18.2],[21,20.2]]);
+  // breathing holes
+  P(K,[10,21],[13,22],[16,23],[12,24],[15,25],[22,22],[24,21],[22,24]);
+  // brass
+  P(B1,[2,11,4,5],[28,11,2,4]);P(B2,[2,11,3,4],[28,11,1,3]);P(B3,[3,12]);P(B2,[17,13,2,2],[20,13,2,2],[7,28,2,1],[14,30,2,1],[23,29,2,1],[5,18],[6,22]);P(B3,[17,13],[20,13],[7,28],[14,30]);
+  outline(c,K);c._hd=null;c._emb=1;return HELMI=c}
+tabIcon=(o=>function(k){return k==='gear'?helmIcon():o(k)})(tabIcon);
+try{topBar()}catch(e){}
+/* ----- the Bag tab: a leather backpack with buckled straps ----- */
+let BAGI=null;function bagIcon(){if(BAGI)return BAGI;const[c,x]=mk(32,32),K='#160c08',P=(col,...r)=>{x.fillStyle=col;for(const q of r)x.fillRect(q[0],q[1],q[2]||1,q[3]||1)};
+  const poly=(col,p)=>{x.fillStyle=col;for(let y=0;y<32;y++){const xs=[];for(let i=0;i<p.length;i++){const[a,b]=p[i],[d,e]=p[(i+1)%p.length];if((b<=y+.5&&e>y+.5)||(e<=y+.5&&b>y+.5))xs.push(a+(y+.5-b)*(d-a)/(e-b))}xs.sort((q,w)=>q-w);for(let i=0;i+1<xs.length;i+=2){const l=Math.round(xs[i]),r=Math.round(xs[i+1]);x.fillRect(l,y,r-l,1)}}};
+  const L0='#3e2014',L1='#5e3220',L2='#94522f',L3='#b86a3e',L4='#dc905a',ST='#efc68c',B1='#8a6a24',B2='#e8c45a',B3='#fff0b0';
+  // shoulder strap and carry loop
+  poly(L1,[[2,8],[3.4,4.6],[6,3],[10,4],[13,7],[11,9],[8,7],[6.6,8],[6.4,17],[3,17]]);poly(L3,[[4,4.8],[6,3],[10,4],[13,7],[12,7.6],[8.6,5]]);P(L0,[4,8,1,8]);P(L1,[4,17,1,8],[3,20,1,5]);poly(L2,[[12,6],[12.6,3],[15,1.6],[17.6,3],[18,6],[16.6,6],[16,4],[14,4],[13.6,6]]);P(L4,[14,2,3]);
+  // body, side pocket, front pocket
+  poly(L1,[[9,9],[27,8],[29,15],[29,28],[26,30.6],[9,31],[7,28],[7,15]]);poly(L2,[[10,13],[27,12],[28,28],[25.6,30],[11,30.6],[9.6,27]]);
+  poly(L1,[[4,20],[10.6,20.6],[10.6,30],[6,29.4],[4.4,27]]);poly(L3,[[3,18.6],[10.8,19.4],[10.4,23],[3.6,22.4]]);P(L4,[4,19,6]);P(ST,[5,22],[7,22],[9,22]);P(B2,[6,23,2,2]);P(L2,[6,25,2,3]);
+  poly(L2,[[12,21],[28,20],[28.4,29],[26,30.4],[13,30.8],[12,29]]);poly(L3,[[12,20.6],[28,19.6],[28,25.4],[12.4,26]]);P(L4,[13,21,14]);P(L0,[12,26,16]);P(ST,[14,25],[16,25],[24,25],[26,25]);P(B2,[13,24],[26,23]);P(L1,[14,28,11]);
+  // the flap
+  poly(L2,[[8.6,8],[11,5.4],[26,5],[28,7],[30,14],[29,15.6],[12,17],[10,14]]);poly(L3,[[10,7.6],[12,6],[25.6,5.6],[27,7.6],[28.4,13],[12,14.6]]);poly(L4,[[11,7],[12.6,6],[25,5.6],[25.8,7],[12.4,8]]);P(L0,[12,17,8],[20,16,9]);P(ST,[12,15],[14,15],[18,15],[20,15],[22,14],[26,14],[28,14]);P(L2,[16,9,7],[16,12,7]);
+  // drawcords
+  P(L4,[19,17,1,8],[21,17,1,7]);P(ST,[19,25],[21,24]);
+  // two straps with brass buckles
+  for(const[a,d]of[[14,0],[24,-1]]){P(L1,[a-1,6+d,4,18]);P(L3,[a,6+d,2,18]);P(L4,[a,6+d,1,17]);P(L1,[a,24+d,2,1]);P(B1,[a-1,17+d,4,4]);P(B2,[a-1,17+d,4,1],[a-1,17+d,1,4],[a+2,17+d,1,3]);P(B3,[a-1,17+d]);P(L0,[a,18+d,2,2]);P(B2,[a,19+d,2,1]);P(L2,[a-1,10+d,4,2]);P(ST,[a-1,10+d],[a+2,10+d])}
+  outline(c,K);c._hd=null;c._emb=1;return BAGI=c}
+tabIcon=(o=>function(k){return k==='bag'?bagIcon():o(k)})(tabIcon);
+/* ----- gold: an oval coin, in menus and on the ground ----- */
+let COIN2=null;coinIco=function(){if(COIN2)return COIN2;const[c,x]=mk(16,16),el2=(col,a,b,rx,ry)=>{x.fillStyle=col;for(let y=0;y<16;y++)for(let i=0;i<16;i++)if(((i+.5-a)/rx)**2+((y+.5-b)/ry)**2<=1)x.fillRect(i,y,1,1)};
+  el2('#8a4a12',8.8,8,4.9,6.9);el2('#d98a24',7.8,8,4.9,6.9);el2('#ffc83c',7.4,7.7,4.3,6.2);el2('#c97a1c',7.6,8,2.9,4.6);el2('#ffb42e',7.6,8,2.3,4);
+  x.fillStyle='#fff2b4';x.fillRect(4,5,1,5);x.fillRect(5,3,1,2);x.fillRect(6,2,2,1);x.fillStyle='#8a4a12';x.fillRect(7,5,1,6);x.fillStyle='#ffe58a';x.fillRect(8,5,1,6);outline(c,'#1a0e08');c._hd=null;c._emb=1;return COIN2=c};
+drawPick=(o=>function(p,cx,cy,now){if(p.kind!=='gold')return o(p,cx,cy,now);const x=Math.round(p.x-cx),y=Math.round(p.y-cy-(p.z||0));g.fillStyle='rgba(0,0,0,.28)';g.fillRect(Math.round(p.x-cx)-2,Math.round(p.y-cy),5,1);const f=Math.floor(now/140+p.x)%6,w=[7,6,4,2,4,6][f];g.drawImage(coinIco(),x-w/2,y-7,w,7)})(drawPick);
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
