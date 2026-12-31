@@ -718,16 +718,16 @@ const ENEMIES={
   goblin:{n:'Goblin',spr:'goblin',hp:16,atk:6,def:1,spd:36,aggro:80,ai:'melee',range:14,wind:.45,cd:1.3,xp:5,gold:[3,7],steal:true},
   boar:{n:'Boar',spr:'boar',hp:26,atk:9,def:2,spd:26,aggro:90,ai:'charge',range:70,wind:.75,cd:2.2,dash:150,xp:7,gold:[2,6],drop:.04},
   hawk:{n:'Giant Hawk',spr:'hawk',hp:12,atk:6,def:0,spd:50,aggro:110,ai:'swoop',range:60,wind:.55,cd:1.8,dash:130,fly:true,xp:6,gold:[2,6]},
-  treant:{n:'Enraged Treant',spr:'treant',hp:280,atk:10,def:3,spd:16,aggro:120,ai:'boss',boss:true,xp:90,gold:[60,60],
-    moves:{slam:.55,volley:.45},heal:50,shot:'thorn',shots:[10,16],slamR:26,rage:'The Treant is enraged!',healMsg:'The Treant draws strength from its roots',col:['#7a4f2c','#4d3019','#5fbf5a']},
+  treant:{n:'The Hollow Stag',spr:'treant',hp:280,atk:10,def:3,spd:16,aggro:120,ai:'boss',boss:true,xp:90,gold:[60,60],
+    moves:{slam:.55,volley:.45},heal:50,shot:'thorn',shots:[10,16],slamR:26,rage:'The Stag lowers its antlers!',healMsg:'The Stag draws strength from the forest',col:['#7a4f2c','#4d3019','#5fbf5a']},
   // Frostpeak Mines
   frostbat:{n:'Frost Bat',spr:'frostbat',hp:22,atk:11,def:2,spd:58,aggro:110,ai:'swoop',range:60,wind:.5,cd:1.6,dash:140,fly:true,xp:8,gold:[3,8]},
   kobold:{n:'Kobold Miner',spr:'kobold',hp:34,atk:13,def:4,spd:40,aggro:85,ai:'melee',range:14,wind:.45,cd:1.2,xp:9,gold:[6,12],steal:true},
   slime:{n:'Ice Slime',spr:'slime',hp:40,atk:12,def:2,spd:24,aggro:70,ai:'melee',range:12,wind:.6,cd:1.5,xp:8,gold:[2,6],split:'slimelet'},
   slimelet:{n:'Slimelet',spr:'slimelet',hp:12,atk:8,def:1,spd:42,aggro:100,ai:'melee',range:10,wind:.4,cd:1.1,xp:2,gold:[1,2],drop:0},
   golem:{n:'Rock Golem',spr:'golem',hp:70,atk:18,def:7,spd:22,aggro:90,ai:'charge',range:70,wind:.9,cd:2.6,dash:140,xp:14,gold:[8,14],drop:.05},
-  warden:{n:'The Frostbound Warden',spr:'warden',hp:700,atk:21,def:8,spd:18,aggro:120,ai:'boss',boss:true,xp:260,gold:[150,150],
-    moves:{slam:.4,volley:.35,summon:.25},minion:'frostbat',shot:'ice',shots:[12,18],slamR:30,rage:'The Warden\'s armor cracks and glows!',col:['#9fc8e8','#e8fbff','#4af0ff']},
+  warden:{n:'The Shivering Queen',spr:'warden',hp:700,atk:21,def:8,spd:18,aggro:120,ai:'boss',boss:true,xp:260,gold:[150,150],
+    moves:{slam:.4,volley:.35,summon:.25},minion:'frostbat',shot:'ice',shots:[12,18],slamR:30,rage:'The Queen\'s crown blazes with cold light!',col:['#9fc8e8','#e8fbff','#4af0ff']},
   // Mirefen Marsh
   toad:{n:'Bog Toad',spr:'toad',hp:60,atk:20,def:6,spd:30,aggro:90,ai:'charge',range:60,wind:.6,cd:2,dash:165,xp:14,gold:[6,12]},
   wisp:{n:'Marsh Wisp',spr:'wisp',hp:40,atk:18,def:4,spd:40,aggro:125,ai:'ranged',range:80,wind:.7,cd:2.2,fly:true,xp:15,gold:[5,10],shot:'wisp'},
@@ -742,14 +742,14 @@ const ZONES=[
             {n:'Deep Woods',foes:['goblin','boar','hawk','rat']},
             {n:'Heartwood',foes:['boar','hawk','goblin'],boss:'treant'}],
     loot:{timber:5,stone:2,ore:1},bossLoot:['ore','ore','ore','ore','timber','timber','timber','timber','stone','stone','stone'],bossHint:'The air is heavy here. The zone boss is somewhere in these woods.',
-    win:['The forest falls silent. The Enraged Treant is defeated!','Whisperwood Forest is cleared, and the road to Frostpeak Mines is open. Choose it at the village gate.','Collect the treasure, then step into the portal in the middle of the room to go home.']},
+    win:['The forest falls silent. The Hollow Stag is defeated!','Whisperwood Forest is cleared, and the road to Frostpeak Mines is open. Choose it at the village gate.','Collect the treasure, then step into the portal in the middle of the room to go home.']},
   {id:'mines',n:'Frostpeak Mines',theme:'mines',music:'mines',ilv:5,needs:'forest',
     floors:[{n:'Mine Entrance',foes:['kobold','frostbat','slime','kobold']},
             {n:'Frozen Tunnels',foes:['slime','frostbat','kobold','golem']},
             {n:'Crystal Depths',foes:['golem','frostbat','kobold','slime'],boss:'warden'}],
     loot:{ore:5,stone:4,crystal:2,timber:1},bossLoot:['crystal','crystal','crystal','crystal','ore','ore','ore','ore','stone','stone','stone'],bossHint:'Frost creeps across the walls. Something huge guards the crystal vein.',
     intro:['The old mine is colder than any winter. Kobolds have moved in, and the tunnels glitter with Frost Crystal.','Frost Crystal is new. The Jeweler in Oakhollow will need it.'],
-    win:['The Frostbound Warden shatters into a thousand shards!','Frostpeak Mines is cleared, and the path to Mirefen Marsh is open at the village gate.','Gather the crystals, then take the portal home.']},
+    win:['The Shivering Queen shatters into a thousand shards!','Frostpeak Mines is cleared, and the path to Mirefen Marsh is open at the village gate.','Gather the crystals, then take the portal home.']},
   {id:'marsh',n:'Mirefen Marsh',theme:'marsh',music:'marsh',ilv:9,needs:'mines',
     floors:[{n:'Reed Shallows',foes:['toad','gnat','lurker','toad']},
             {n:'Drowned Grove',foes:['wisp','toad','gnat','lurker']},
@@ -767,7 +767,7 @@ Object.assign(ENEMIES,{
   acolyte:{n:'Cinder Acolyte',spr:'acolyte',hp:58,atk:24,def:5,spd:36,aggro:130,ai:'ranged',range:85,wind:.7,cd:2.1,shot:'ember',xp:40,gold:[12,20],drop:.05},
   magslime:{n:'Magma Slime',spr:'magslime',hp:80,atk:22,def:6,spd:24,aggro:70,ai:'melee',range:12,wind:.6,cd:1.5,xp:34,gold:[6,12],split:'emberlet'},
   emberlet:{n:'Emberlet',spr:'emberlet',hp:20,atk:14,def:2,spd:42,aggro:100,ai:'melee',range:10,wind:.4,cd:1.1,xp:4,gold:[1,3],drop:0},
-  emberking:{n:'The Emberking',spr:'emberking',hp:1900,atk:34,def:14,spd:20,aggro:120,ai:'boss',boss:true,xp:760,gold:[450,450],
+  emberking:{n:'Pyrrhax, the Emberking',spr:'emberking',hp:1900,atk:34,def:14,spd:20,aggro:120,ai:'boss',boss:true,xp:760,gold:[450,450],
     moves:{slam:.35,volley:.35,summon:.15,leap:.15},minion:'imp',shot:'ember',shots:[12,18],slamR:32,rage:'The Emberking blazes white-hot!',col:['#3a2a2a','#ff6a2a','#ffd27a']},
   // Saltmere Grotto
   crab:{n:'Reef Crab',spr:'crab',hp:120,atk:34,def:14,spd:30,aggro:85,ai:'melee',range:14,wind:.5,cd:1.3,xp:64,gold:[14,24]},
@@ -804,8 +804,8 @@ Object.assign(ENEMIES,{
   eye:{n:'Gazing Eye',spr:'eye',hp:190,atk:74,def:16,spd:34,aggro:135,ai:'ranged',range:90,wind:.7,cd:2.1,fly:true,shot:'void',xp:520,gold:[24,40]},
   shade:{n:'Shade',spr:'shade',hp:180,atk:72,def:14,spd:70,aggro:125,ai:'swoop',range:60,wind:.45,cd:1.4,dash:180,fly:true,xp:490,gold:[20,40]},
   riftgolem:{n:'Rift Golem',spr:'riftgolem',hp:320,atk:84,def:30,spd:24,aggro:90,ai:'charge',range:70,wind:.85,cd:2.5,dash:150,xp:600,gold:[34,56],drop:.06},
-  colossus:{n:'The Rift Colossus',spr:'colossus',hp:7200,atk:100,def:33,spd:20,aggro:130,ai:'boss',boss:true,xp:10400,gold:[2600,2600],
-    moves:{slam:.3,volley:.3,summon:.2,leap:.2},minion:'spawn',shot:'void',shots:[16,24],slamR:40,rage:'The Rift Colossus splits open with purple light!',col:['#2a1a3a','#7a4ab8','#e07aff']}
+  colossus:{n:'The Thousandfold Eye',spr:'colossus',hp:7200,atk:100,def:33,spd:20,aggro:130,ai:'boss',boss:true,xp:10400,gold:[2600,2600],
+    moves:{slam:.3,volley:.3,summon:.2,leap:.2},minion:'spawn',shot:'void',shots:[16,24],slamR:40,rage:'The Thousandfold Eye snaps wide open!',col:['#2a1a3a','#7a4ab8','#e07aff']}
 });
 const winT=(boss,zn,next)=>[boss,zn+' is cleared'+(next?', and the road to '+next+' is open at the village gate.':'. Every road from Oakhollow is safe, for now.'),'Gather the spoils, then take the portal home.'];
 ZONES.push(
@@ -813,7 +813,7 @@ ZONES.push(
     floors:[{n:'Cinder Steps',foes:['imp','hound','emberbat','imp']},{n:'Smoldering Halls',foes:['acolyte','magslime','hound','emberbat']},{n:'The Burning Crown',foes:['acolyte','hound','imp','magslime'],boss:'emberking'}],
     loot:{ember:4,stone:3,ore:2},bossLoot:['ember','ember','ember','ember','ore','ore','ore','crystal','crystal','stone','stone'],bossHint:'The heat is almost too much. The Emberking waits at the top of the Spire.',
     intro:['The Ashen Spire smolders in the middle of the ash fields. Imps dance on the steps and the walls glow with heat.','Ember Shards are new. The Smithy and the Jeweler use them to upgrade gear found here.'],
-    win:winT('The Emberking crumbles into cooling stone!','Ashen Spire','Saltmere Grotto')},
+    win:winT('The Emberking gutters out like a candle!','Ashen Spire','Saltmere Grotto')},
   {id:'grotto',n:'Saltmere Grotto',theme:'grotto',music:'grotto',ilv:19,needs:'spire',
     floors:[{n:'Tidepools',foes:['crab','eel','jelly','crab']},{n:'Sunken Galleries',foes:['drowned','jelly','eel','crab']},{n:'Clawmother\'s Den',foes:['drowned','crab','jelly','eel'],boss:'clawmother'}],
     loot:{pearl:4,stone:3,timber:2},bossLoot:['pearl','pearl','pearl','pearl','ember','ember','stone','stone','timber','timber','crystal'],bossHint:'The water churns. Something with very big claws is close.',
@@ -836,9 +836,9 @@ ZONES.push(
     win:winT('The Thunder Roc falls from the sky!','Stormcrown Peaks','The Hollow Rift')},
   {id:'rift',n:'The Hollow Rift',theme:'rift',music:'rift',ilv:44,needs:'peaks',
     floors:[{n:'Rift Edge',foes:['spawn','shade','eye','spawn']},{n:'Broken Paths',foes:['stalker','eye','shade','spawn']},{n:'Heart of the Rift',foes:['riftgolem','stalker','eye','shade','spawn'],boss:'colossus'}],
-    loot:{rift:4,crystal:2,ore:2},bossLoot:['rift','rift','rift','rift','storm','storm','crystal','crystal','ore','ore','stone'],bossHint:'The ground pulses with purple light. The Rift Colossus is awake.',
+    loot:{rift:4,crystal:2,ore:2},bossLoot:['rift','rift','rift','rift','storm','storm','crystal','crystal','ore','ore','stone'],bossHint:'The ground pulses with purple light. The Thousandfold Eye is awake.',
     intro:['A crack in the world, glowing purple. Things that do not belong here crawl out of it.','Rift Stone is found here. The Smithy and the Jeweler use it for the best gear in the land.'],
-    win:winT('The Rift Colossus breaks apart, and the rift begins to close!','The Hollow Rift',null)});
+    win:winT('The Thousandfold Eye closes, and the rift begins to close!','The Hollow Rift',null)});
 const MATS={timber:'Timber',stone:'Stone',ore:'Iron Ore',crystal:'Frost Crystal',herb:'Marsh Herb',ember:'Ember Shard',pearl:'Sea Pearl',bone:'Ancient Bone',glass:'Sunglass',storm:'Storm Quartz',rift:'Rift Stone'};
 const ZMAT=['ember','pearl','bone','glass','storm','rift'];
 // v8 story: the Red Kerchief bandits and Pumpwhistle Farm (all names original)
@@ -862,7 +862,7 @@ const ZMAT=['ember','pearl','bone','glass','storm','rift'];
  Z('marsh').bossHint='You hear a croak and a loud laugh. Mudfoot Mags and her toad are close.';
  Z('dunes').bossHint='The sand trembles. Scarlet Sal and her wyrm are hunting.';
  Z('peaks').bossHint='Thunder rolls overhead. Captain Gale\'s Roc nests on this peak.';
- Z('rift').win=winT('The Rift Colossus breaks apart, and the rift begins to close!','The Hollow Rift','Pumpwhistle Farm');
+ Z('rift').win=winT('The Thousandfold Eye closes, and the rift begins to close!','The Hollow Rift','Pumpwhistle Farm');
  ZONES.push({id:'farm',n:'Pumpwhistle Farm',theme:'forest',music:'farm',ilv:46,needs:'rift',
    floors:[{n:'Turnip Rows',foes:['crow','hand','scarecrow','crow']},{n:'The Scarecrow Field',foes:['scarecrow','hand','crow','pumpling']},{n:'The Prize Patch',foes:['scarecrow','hand','crow','pumpling'],boss:'horace'}],
    loot:{...Z('rift').loot},bossLoot:[...Z('rift').bossLoot],bossHint:'Something huge and orange is rolling around behind the barn.',
@@ -2477,7 +2477,7 @@ function petCat(c){c.pet=1.5;pop('♥',c.x,c.y-14,'#f29bb5');arp(['E5','G5','E5'
 /* ===================== v8 STORY: The Ashen Hand Raids ===================== */
 const STORY={
  forest:{ch:'The Morning After',goal:'Find out what is wrong in Whisperwood Forest and calm its guardian.',
-  wren:['Wren: The bandits ran off through Whisperwood Forest. Since then the old Treant in the Heartwood has gone wild.','Wren: Go and see what they did to it. And bring back timber, stone and ore while you are there.'],
+  wren:['Wren: The bandits ran off through Whisperwood Forest. Since then the Hollow Stag, the old guardian of the Heartwood, has gone wild.','Wren: Go and see what they did to it. And bring back timber, stone and ore while you are there.'],
   boss:['The Treant\'s bark is smeared with bright green goo. It smells sweet, like candy and manure.','Treant: GROOOW... MUST... GROOOW...'],
   win:['The Treant sighs, shrinks a little, and falls fast asleep.'],
   clue:{n:'Sticky Tonic Bottle',d:'"Prize Grow-Tonic. Makes ANYTHING bigger! Do not feed to trees." Someone fed it to the Treant anyway.'}},
@@ -2494,7 +2494,7 @@ const STORY={
  spire:{ch:'Hundreds of Torches',goal:'Find out who sold the bandits the torches that burned Oakhollow.',
   wren:['Wren: The Fair Grounds? We have not held the Harvest Fair in thirty years.','Wren: Those torches came from the Ashen Spire. The Emberking sells fire to anyone with coin. Find out who bought them.'],
   boss:['The Emberking: Torches? Yes, I sold the Ashen Hand hundreds of torches. Business is business.','The Emberking: Nothing personal, little hero. Now burn!'],
-  win:['The Emberking crumbles into cooling stone. His order book survives the heat.'],
+  win:['The Emberking gutters out like a candle. His order book survives the heat.'],
   clue:{n:'Torch Order',d:'"Hundreds of torches. Bill to H.P., at the end of the Old Farm Road." Who is H.P.?'}},
  grotto:{ch:'The Smugglers\' Cove',goal:'Search the bandits\' supply cave in Saltmere Grotto.',
   wren:['Wren: H.P.... that tickles a memory, but my memory is old and ticklish.','Wren: Smugglers bring the gang\'s supplies into Saltmere Grotto. Old Clawmother guards their crates.'],
@@ -2519,7 +2519,7 @@ const STORY={
  rift:{ch:'The Hole Horace Dug',goal:'Close the Hollow Rift before it swallows Horace\'s farm, and Oakhollow with it.',
   wren:['Wren: He dug a hole in the world for pumpkin soil? That is Horace, all right.','Wren: Close that Rift before it swallows his farm and us with it. Then we can have a word with him.'],
   boss:['The Rift Colossus rises. It is made of rift stone and, by the smell of it, a lot of compost.'],
-  win:['The Rift Colossus breaks apart and the Rift begins to close. A muddy farm road appears beyond it.'],
+  win:['The Thousandfold Eye closes and the Rift begins to close. A muddy farm road appears beyond it.'],
   clue:{n:'Golden Shovel',d:'Engraved: "To Horace, for digging the deepest hole ever. Love, Horace."'}},
  farm:{ch:'The Harvest Feud',goal:'Go to Pumpwhistle Farm and settle things with Horace Pumpwhistle.',
   wren:['Wren: Pumpwhistle Farm is just past the old Rift. Go and talk some sense into Horace.','Wren: And if talking fails, well. You know what to do. Try not to squash the pumpkin.'],
@@ -2539,15 +2539,15 @@ const STORY={
 };
 /* ----- v12c: serious story; the humor is saved for Horace's reveal. The gang is the Ashen Hand. ----- */
 Object.assign(STORY.forest,{ch:'The Morning After',goal:'Find out what is wrong in Whisperwood Forest and calm its guardian.',
-  wren:['Wren: The bandits fled through Whisperwood Forest. Since that night the old Treant in the Heartwood has gone wild.','Wren: Find out what they did to it. And bring back timber, stone and ore while you are there.'],
-  boss:['Thick green sap oozes from the Treant\'s bark. Something has poisoned its roots and driven it mad.','The Treant: GROOOW... MUST... GROOOW...'],
-  win:['The Treant shudders, shrinks back to its old size, and falls into a deep sleep.'],
-  clue:{n:'Growth Draught Flask',d:'A farmer\'s growth draught, far too strong for any field. Someone poured it on the Treant\'s roots. Scratched on the base: "Old Farm Road."'}});
+  wren:['Wren: The bandits fled through Whisperwood Forest. Since that night the Hollow Stag, the old guardian of the Heartwood, has gone wild.','Wren: Find out what they did to it. And bring back timber, stone and ore while you are there.'],
+  boss:['Thick green sap drips from the Stag\'s jaws. Something has poisoned the old guardian and driven it mad.','The Hollow Stag: GROOOW... MUST... GROOOW...'],
+  win:['The Stag shudders, shrinks back to its old size, and lies down to sleep among the ferns.'],
+  clue:{n:'Growth Draught Flask',d:'A farmer\'s growth draught, far too strong for any field. Someone poured it into the pool where the Stag drinks. Scratched on the base: "Old Farm Road."'}});
 Object.assign(STORY.mines,{ch:'Stolen Goods',goal:'Get Oakhollow\'s stolen goods back from the bandit stash in Frostpeak Mines.',
   wren:['Wren: A growth draught? That is a farmer\'s brew. Strange thing for bandits to carry.','Wren: The Ashen Hand hides its loot in Frostpeak Mines. The village bell is in there somewhere.'],
-  boss:['A huge suit of frozen armor stands guard over a pile of stolen Oakhollow goods.','A black handprint is burned into its chest plate. The mark of the Ashen Hand.'],
-  win:['The Warden shatters, and Oakhollow\'s old bronze bell rolls out of the pile.'],
-  clue:{n:'Warden\'s Pay Ledger',d:'"Paid to the Warden: forty sacks of grain, delivered from the Old Farm Road." Bandits do not grow grain.'}});
+  boss:['A crowned figure floats over a pile of stolen Oakhollow goods. The air around her cracks with frost.','The Shivering Queen: The Ashen Hand left these in my keeping. They paid. You have not.'],
+  win:['The Queen shatters, and Oakhollow\'s old bronze bell rolls out of the pile.'],
+  clue:{n:'The Queen\'s Pay Ledger',d:'"Paid to the Queen: forty sacks of grain, delivered from the Old Farm Road." Bandits do not grow grain.'}});
 Object.assign(STORY.marsh,{ch:'Mudfoot Mags',goal:'Defeat Mudfoot Mags, the bandit captain who rides a giant toad in Mirefen Marsh.',
   wren:['Wren: Grain from the Old Farm Road. Someone out there is paying them. One of the Ashen Hand\'s captains, Mudfoot Mags, rides a giant toad in Mirefen Marsh.','Wren: She led the raid on us. Make her tell you who is paying.'],
   boss:['Mudfoot Mags: Oakhollow sent a hero? Our patron pays double for every roof we burn.','Mudfoot Mags: Get them, Gulpmaw!'],
@@ -2556,7 +2556,7 @@ Object.assign(STORY.marsh,{ch:'Mudfoot Mags',goal:'Defeat Mudfoot Mags, the band
 Object.assign(STORY.spire,{ch:'Hundreds of Torches',goal:'Find out who sold the bandits the torches that burned Oakhollow.',
   wren:['Wren: The Fair Grounds? We have not held the Harvest Fair in thirty years.','Wren: Those torches came from the Ashen Spire. The Emberking sells fire to anyone with coin. Find out who bought them.'],
   boss:['The Emberking: Torches? Yes, I sold the Ashen Hand hundreds of torches. Business is business.','The Emberking: Nothing personal, hero. Now burn!'],
-  win:['The Emberking crumbles into cooling stone. His order book survives the heat.'],
+  win:['The Emberking gutters out like a candle. His order book survives the heat.'],
   clue:{n:'Torch Order',d:'"Hundreds of torches. Bill to H.P., at the end of the Old Farm Road." Who is H.P.?'}});
 Object.assign(STORY.grotto,{ch:'The Smugglers\' Cove',goal:'Search the bandits\' supply cave in Saltmere Grotto.',
   wren:['Wren: H.P.... I know those letters from somewhere, long ago. I cannot place them.','Wren: Smugglers bring the gang\'s supplies into Saltmere Grotto. Old Clawmother guards their crates.'],
@@ -2580,8 +2580,8 @@ Object.assign(STORY.peaks,{ch:'Captain Gale',goal:'Get past Captain Gale, the la
   clue:{n:'Gale\'s Spyglass',d:'Through it, past the Hollow Rift, you can see a lone farmhouse. In its field, something huge waits under a canvas sheet.'}});
 Object.assign(STORY.rift,{ch:'The Hole Horace Dug',goal:'Close the Hollow Rift before it swallows Horace\'s farm, and Oakhollow with it.',
   wren:['Wren: He tore open the world itself. Whatever he is growing out there, it cannot be good.','Wren: Close that Rift before it swallows his farm and us with it. Then we face Horace.'],
-  boss:['The Rift Colossus rises from the broken ground, made of rift stone and dark soil.'],
-  win:['The Rift Colossus breaks apart and the Rift begins to close. A muddy farm road appears beyond it.'],
+  boss:['A vast eye opens in the broken ground. Dark farm soil still clings to its roots.'],
+  win:['The Thousandfold Eye closes and the Rift begins to close. A muddy farm road appears beyond it.'],
   clue:{n:'Worn Shovel',d:'Worn down to the handle from years of digging. Burned into the wood: H. Pumpwhistle.'}});
 STORY.farm.wren=['Wren: Pumpwhistle Farm lies just past the old Rift. Thirty years of anger end there.','Wren: Be careful. Whatever is under that sheet, he has been growing it for a long time.'];
 STORY.farm.boss=['The canvas sheet slides away. Beneath it sits the biggest pumpkin you have ever seen.','Horace: THIRTY YEARS! Thirty years ago, at the Harvest Fair, my prize pumpkin rolled down the hill...','Horace: ...straight into the duck pond. And the whole village LAUGHED.','Horace: This is Big Bertha, the biggest pumpkin ever grown. And this time, NOBODY is laughing!'];
@@ -2613,7 +2613,7 @@ function npcLines(k){const s=storyStage(),b=S.built,end=!!S.cleared.farm;
     if(s>=6)return['Marigold: Thirty years ago my pie won the Fair. I remember a farmer storming off that night. I never knew why.'];
     if(b.tavern)return['Marigold: Eat before you head out. A full hero is a strong hero.'];
     return['Marigold: Bring me Marsh Herbs and the Tavern can serve hot meals again.']}
-  if(k==='horace')return pick([['Horace: Bertha the Second is coming along nicely. Do NOT push her down any hills.'],['Horace: Sorry about the roofs. And the torches. And the Treant. Mostly the Treant.'],['Horace: The bandits still send me letters asking for pumpkins. I send them turnips.']]);
+  if(k==='horace')return pick([['Horace: Bertha the Second is coming along nicely. Do NOT push her down any hills.'],['Horace: Sorry about the roofs. And the torches. And the Stag. Mostly the Stag.'],['Horace: The bandits still send me letters asking for pumpkins. I send them turnips.']]);
   return['...']}
 function placeNPCs(){if(!W||W.kind!=='village')return;W.ents=W.ents.filter(e=>!e.npc);for(const k in NPCDEF){const d=NPCDEF[k];if(d.show())W.ents.push({type:'elder',npc:k,x:d.at[0]*16+8,y:d.at[1]*16+12})}}
 function npcTalk(k){const q=NPCQ[k];if(q&&R()<.35)return talk([pick(q)]);return talk(npcLines(k))}
@@ -2671,7 +2671,7 @@ function elderTalkOld(){
   if(!b.store)return talk(['Wren: Next, the General Store: '+costText(BUILDINGS.store.cost)+'.']);
   const tip=next?['Wren: You have what it takes to rebuild the '+BUILDINGS[next].n+'. Walk up to its plot.']:[];
   if(!S.cleared.forest)return talk(['Wren: Something ancient stirs in the Heartwood, the deepest part of the forest. Upgrade your gear at the Smithy before you face it.','Wren: The other empty plots can be rebuilt too. Walk up to one to see what it needs.',...tip]);
-  if(!S.cleared.mines)return talk(['Wren: The Treant is at rest, bless you. The old road to Frostpeak Mines is open from the gate.','Wren: Kobolds have dug in there. They say the deep tunnels glitter with Frost Crystal, and our Jeweler will need it.',...tip]);
+  if(!S.cleared.mines)return talk(['Wren: The Stag is at rest, bless you. The old road to Frostpeak Mines is open from the gate.','Wren: Kobolds have dug in there. They say the deep tunnels glitter with Frost Crystal, and our Jeweler will need it.',...tip]);
   if(!S.cleared.marsh)return talk(['Wren: Frostpeak is quiet now. South of the gate lies Mirefen Marsh, and something huge croaks out there at night.','Wren: Bring back Marsh Herbs and the Tavern can open again. A hot meal before a trip does wonders.',...tip]);
   return talk(['Wren: Forest, mines and marsh, all safe again. Oakhollow owes you everything, '+S.name+'.','Wren: Travelers talk of an Ashen Spire far to the east. That is a story for another day.',...tip]);
 }
@@ -2724,15 +2724,15 @@ function sellOne(it){const i=S.inv.indexOf(it);if(i<0)return sellMenu();S.inv.sp
 /* ===================== WORLD MAP ===================== */
 const MAPLOC={village:[132,90,'Oakhollow'],forest:[72,56,'Whisperwood'],mines:[188,38,'Frostpeak'],marsh:[66,128,'Mirefen'],spire:[196,114,'Ashen Spire'],
   grotto:[24,84,'Saltmere'],crypt:[136,138,'Gloamhollow'],dunes:[250,134,'Sunscar'],peaks:[256,32,'Stormcrown'],rift:[256,92,'Hollow Rift'],farm:[222,70,'Pumpwhistle']};
-const ZBLURB={farm:'A dark farm past the old Rift, its fields guarded by scarecrows. Horace Pumpwhistle lives here.',forest:'Shady woods full of rats, goblins and hawks. The Enraged Treant rules the deep woods.',
-  mines:'Frozen tunnels where kobolds dig for Frost Crystal. The Frostbound Warden guards the deepest vein.',
+const ZBLURB={farm:'A dark farm past the old Rift, its fields guarded by scarecrows. Horace Pumpwhistle lives here.',forest:'Shady woods full of rats, goblins and hawks. The Hollow Stag rules the deep woods.',
+  mines:'Frozen tunnels where kobolds dig for Frost Crystal. The Shivering Queen floats above the deepest vein.',
   marsh:'A misty bog full of toads and Ashen Hand bandits. Mudfoot Mags rides Old Gulpmaw here.',
-  spire:'A tower of black stone in the ash fields, home to fire imps. The Emberking rules from the top.',
+  spire:'A tower of black stone in the ash fields, home to fire imps. Pyrrhax, the Emberking, rules from the top.',
   grotto:'A sea cave under the western cliffs, full of crabs, eels and glowing jellies. Old Clawmother guards the deep pool.',
   crypt:'Old tombs under a forgotten graveyard where the dead walk. The Bone Regent sits on his throne below.',
   dunes:'Hot sand and buried ruins, home to Ashen Hand raiders and scorpions. Scarlet Sal rides the Sandmaw Wyrm.',
   peaks:'The highest mountains in the land, where the storm never stops. Captain Gale flies the Thunder Roc from the top.',
-  rift:'A glowing crack in the world. Strange things crawl out of it, and the Rift Colossus waits at its heart.'};
+  rift:'A glowing crack in the world. Strange things crawl out of it, and the Thousandfold Eye watches from its heart.'};
 let mapSel=null,WMAP=null,WMAPK='';
 const zOpen=z=>!z.needs||!!S.cleared[z.needs];
 function worldMapImage(){const key=ZONES.map(z=>(zOpen(z)?1:0)+''+(S.cleared[z.id]?1:0)).join('');if(WMAP&&WMAPK===key)return WMAP;
@@ -2964,7 +2964,7 @@ function dmgIn(atk,def,mult,e,avg){const K=armK(e);return Math.max(1,Math.round(
 function mkEnemy(type,x,y,fi){const _e=mkEnemy0(type,x,y,fi);if(HFL)holScale(_e);else if(HEROIC)heroicScale(_e,_e._zi);return _e}
 function mkEnemy0(type,x,y,fi){const D=ENEMIES[type],boss=!!D.boss,zi=EZ(type),mul=1+.35*fi,HM=boss?DIFF.bh+DIFF.bhz*zi:DIFF.mh+DIFF.mhz*zi,AM=DIFF.a+DIFF.az*zi,hp=Math.round(D.hp*(boss?1:mul)*HM);
   return{type,x,y,hp,mhp:hp,atk:Math.round(D.atk*(boss?1:mul)*AM),def:D.def+(boss?0:fi),xp:Math.round(D.xp*(boss?1:1+.5*fi)),steal:D.steal,
-    st:'idle',t:R()*2,cd:0,flash:0,kx:0,ky:0,wx:0,wy:0,r:boss?14:(type==='slimelet'?5:6),boss,timer:2.5,z:0,_zi:zi}}
+    st:'idle',t:R()*2,cd:0,flash:0,kx:0,ky:0,wx:0,wy:0,r:boss?18:(type==='slimelet'?5:6),boss,timer:2.5,z:0,_zi:zi}}
 function spawnNear(type,x,y,n){const out=[];for(let i=0;i<n;i++){const a=R()*6.28,d=14+R()*16;let px2=x+Math.cos(a)*d,py2=y+Math.sin(a)*d;if(solidPx(px2,py2-3)){px2=x;py2=y}
   const e=mkEnemy(type,px2,py2,W.fi||0);e.st='chase';e.aggro=true;e.cd=.8;e.minion=true;W.ents.push(e);out.push(e);burst(px2,py2-6,8,['#ffffff','#b9c4a8'],40,.4)}return out}
 function enterZone(z,fi){if(!z.hollow)HFL=0;
@@ -3032,7 +3032,7 @@ function hitEnemy(e,mult,kind,kbx,kby,forceCrit){
       for(const o of near){const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;PROJ.push({x:e.x,y:e.y-8,vx:dx/d*240,vy:dy/d*240,life:.7,from:'hero',kind:'arrow',glow:1,mult:.7,r:4,pierce:0})}}}
   e.hp-=n;e.flash=.12;const kb=e.boss?12:(hasAff(e,'armored')?50:110);e.kx=(kbx||0)*kb;e.ky=(kby||0)*kb;
   if(e.st==='wind'&&!e.boss&&crit){e.st='chase';e.cd=.6}
-  pop(n,e.x,e.y-(e.boss?34:18),crit?'#ffd27a':'#ffffff');if(crit)pop('CRIT',e.x,e.y-(e.boss?42:26),'#ffd27a');
+  pop(n,e.x,e.y-(e.boss?bH(e):18),crit?'#ffd27a':'#ffffff');if(crit)pop('CRIT',e.x,e.y-(e.boss?bH(e)+8:26),'#ffd27a');
   burst(e.x,e.y-6,crit?8:5,kind==='fire'?['#ff8a2c','#ffd27a','#e0472a']:kind==='dark'?['#b06aff','#9aff8a','#2a1840']:['#ffffff','#f3ead2'],50,.35);
   crit?SFX.crit():SFX.hit();if(!e.aggro){e.aggro=true;if(!e.boss&&e.st==='idle')e.st='chase'}
   if(e.boss&&!W.boss)engageBoss(e);if(e.boss)bossBar();
@@ -3231,7 +3231,7 @@ function update(dt){
   }
 }
 function tickPoison(dt){for(const e of W.ents.slice()){if(!(e.poison>0)||e.dead)continue;e.poison-=dt;e.pt=(e.pt||0)+dt;if(R()<.3)FX.push({x:e.x+ri(-4,4),y:e.y-ri(4,14),vx:0,vy:-12,life:.4,age:0,c:e.curse?pick(['#b06aff','#9aff8a']):'#9be04a',g:0});
-  if(e.pt>=.5){e.pt=0;e.hp-=e.pdmg;pop(e.pdmg,e.x+6,e.y-(e.boss?34:16),e.curse?'#c89aff':'#9be04a');if(e.boss)bossBar();if(e.hp<=0){killEnemy(e);if(busy)return}}}}
+  if(e.pt>=.5){e.pt=0;e.hp-=e.pdmg;pop(e.pdmg,e.x+6,e.y-(e.boss?bH(e):16),e.curse?'#c89aff':'#9be04a');if(e.boss)bossBar();if(e.hp<=0){killEnemy(e);if(busy)return}}}}
 function sepEnemies(){const E=W.ents;for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];if(a.type==='elder'||b.type==='elder')continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+b.r;
   if(d<m){const p=(m-d)/2;if(!a.boss)moveBody(a,-dx/d*p,-dy/d*p,ENEMIES[a.type].fly);if(!b.boss)moveBody(b,dx/d*p,dy/d*p,ENEMIES[b.type].fly)}}}
 function updEnemy(e,dt){
@@ -3268,7 +3268,7 @@ function updBoss(e,dt){
   const D=ENEMIES[e.type],d=dist(e.x,e.y,H.x,H.y),sR=D.slamR||26,col=D.col||['#7a4f2c','#4d3019','#5fbf5a'];e.flash=Math.max(0,e.flash-dt);
   if(!e.aggro){if(d<D.aggro)engageBoss(e);return}if(!W.boss)engageBoss(e);
   if(!e.rage&&e.hp<e.mhp*.3){e.rage=true;toast(D.rage||'The boss is enraged!');SFX.roar();buzz(150);shake(6)}
-  e.ccd=Math.max(0,(e.ccd||0)-dt);if(d<20&&e.ccd<=0&&e.act!=='leap'){e.ccd=1;hurtHero(e,.8);if(busy)return}
+  e.ccd=Math.max(0,(e.ccd||0)-dt);if(d<24&&e.ccd<=0&&e.act!=='leap'){e.ccd=1;hurtHero(e,.8);if(busy)return}
   const rest=()=>{e.act=null;e.timer=e.rage?1.3:2.1};
   if(e.act){e.at-=dt;
     if((e.act==='slam'||e.act==='leap')&&e.at<=0){if(e.act==='leap'){e.x=clamp(e.sx,16,W.w*16-16);e.y=clamp(e.sy,20,W.h*16-8)}
@@ -3279,7 +3279,7 @@ function updBoss(e,dt){
     else if(e.act==='rush'){if(!e.rushing){if(R()<.4)FX.push({x:e.x+ri(-10,10),y:e.y,vx:ri(-10,10),vy:-10,life:.4,age:0,c:col[0],g:0});
         if(e.at<=0){const dx=H.x-e.x,dy=H.y-e.y,dd=Math.hypot(dx,dy)||1;e.lx=dx/dd;e.ly=dy/dd;e.rushing=.75;e.hitDone=false}}
       else{e.rushing-=dt;const hit=moveBody(e,e.lx*210*dt,e.ly*210*dt);if(R()<.6)FX.push({x:e.x,y:e.y,vx:0,vy:-6,life:.3,age:0,c:col[0],g:0});
-        if(!e.hitDone&&dist(e.x,e.y,H.x,H.y)<22){e.hitDone=true;hurtHero(e,1.4,'rush');if(busy)return}
+        if(!e.hitDone&&dist(e.x,e.y,H.x,H.y)<26){e.hitDone=true;hurtHero(e,1.4,'rush');if(busy)return}
         if(hit||e.rushing<=0){e.rushing=0;if(hit){burst(e.x,e.y-8,12,col,60,.4);SFX.boom();shake(4)}rest()}}}
     else if(e.act==='heal'){if(R()<.5)FX.push({x:e.x+ri(-14,14),y:e.y-ri(0,30),vx:0,vy:-20,life:.6,age:0,c:'#7be07b',g:0});if(e.at<=0){e.hp=Math.min(e.mhp,e.hp+D.heal);pop('+'+D.heal,e.x,e.y-40,'#7be07b');bossBar();e.act=null;e.timer=1.5}}
     return}
@@ -3730,7 +3730,7 @@ const AURAS={gold:{n:'Golden glow',c:[255,210,122]},frost:{n:'Frost ring',c:[160
 const TRAILS={leaves:{n:'Falling leaves',c:['#7bbf4a','#4f8a2c','#c9b23a']},coins:{n:'Coin sparkle',c:['#ffd27a','#f2c14e','#fff3b0']},sparks:{n:'Sparks',c:['#ff8a2c','#ffd27a']},stars:{n:'Stardust',c:['#ffffff','#b89aff','#9fd4ff']},hearts:{n:'Hearts',c:['#ff7a9a','#ffb0c4']}};
 const ac=()=>S.ach.c,cnt=(k)=>ac()[k]||0;
 const FEATS=[
-  {id:'forest',n:'Into the Woods',d:'Beat the boss of Whisperwood Forest.',ok:()=>!!S.cleared.forest,r:{title:'Treant Tamer'}},
+  {id:'forest',n:'Into the Woods',d:'Beat the boss of Whisperwood Forest.',ok:()=>!!S.cleared.forest,r:{title:'Stag Tamer'}},
   {id:'kills',n:'Monster Hunter',d:'Defeat 250 enemies.',goal:250,p:()=>cnt('k'),r:{trail:'leaves'}},
   {id:'bandits',n:'Hand Breaker',d:'Defeat 100 Ashen Hand bandits.',goal:100,p:()=>cnt('band'),r:{title:'Bandit Bane'}},
   {id:'champs',n:'Champion Slayer',d:'Defeat 25 champions.',goal:25,p:()=>cnt('champ'),r:{aura:'gold'}},
@@ -3799,7 +3799,7 @@ function petStrike(e){const P=PETS[S.pet],lv=petData().lv,t=st();let n=dmg(t.atk
   if(hasAff(e,'armored'))n=Math.max(1,Math.round(n*.7));e.hp-=n;e.flash=.1;
   const dx=e.x-PET.x,dy=e.y-PET.y,d=Math.hypot(dx,dy)||1;if(!e.boss){e.kx=dx/d*40;e.ky=dy/d*40}
   if(P.stun&&!e.boss&&R()<P.stun){e.stun=Math.max(e.stun||0,.7);pop('STUN',e.x,e.y-26,'#ffd27a')}
-  pop(n,e.x+3,e.y-(e.boss?30:16),crit?'#ffd27a':'#c8f0a0');
+  pop(n,e.x+3,e.y-(e.boss?bH(e):16),crit?'#ffd27a':'#c8f0a0');
   if(P.range>30){for(let i=0;i<6;i++){const k=i/6;FX.push({x:PET.x+dx*k,y:PET.y-10+(dy+2)*k,vx:0,vy:0,life:.18+k*.1,age:0,c:i%2?'#e8d6a8':'#ffffff',g:0})}}
   burst(e.x,e.y-6,4,['#ffffff','#c8f0a0'],40,.3);tone(300+R()*80,.06,'square',.06,0,0,120);
   if(!e.aggro){e.aggro=true;if(!e.boss&&e.st==='idle')e.st='chase'}if(e.boss&&!W.boss)engageBoss(e);if(e.boss)bossBar();
@@ -3955,15 +3955,15 @@ function drawSmoke(ox,oy,col){const sm=INTRO.smoke;for(const p of sm){p.a+=.016;
 
 /* ----- v12: boss lines at half health, extra villager lines, waking lines (serious tone; humor only at Horace's reveal) ----- */
 const BOSSQUIP={
- forest:'The Treant roars, and roots tear up out of the ground!',
- mines:'The Warden\'s armor cracks. Freezing mist pours out of it!',
+ forest:'The Stag bellows, and roots tear up out of the ground!',
+ mines:'The Shivering Queen: Then freeze with the rest of my court!',
  marsh:'Mudfoot Mags: Gulpmaw! Finish this one!',
  spire:'The Emberking: You will burn like the rest of them!',
  grotto:'Old Clawmother shrieks and thrashes in the water!',
  crypt:'The Bone Regent: Rise, all of you! Defend your king!',
  dunes:'Scarlet Sal: Dig deep, Sandmaw! Swallow them whole!',
  peaks:'Captain Gale: Higher, Roc! Bring the storm down on them!',
- rift:'The Rift Colossus groans, and the ground splits around it!',
+ rift:'The Thousandfold Eye stares, and the ground splits beneath you!',
  farm:'Horace: Not the face! Bertha does not HAVE a face, but still!'};
 const NPCQ={
  bram:['Bram: My father built this forge. I will not let it fall a second time.','Bram: A good blade is patience and fire. Mostly patience.','Bram: When the bell rings, you will find me at the gate with my hammer.'],
@@ -4273,14 +4273,14 @@ function nearFoe(x,y,r,los){let b=null,bd=r;for(const e of W.ents){if(e.type==='
 function pathHeal(n,quiet){if(!S||S.hp<=0||!(n>0))return;const mh=st().mhp,room=Math.max(0,mh-Math.ceil(S.hp)),h=Math.min(room,Math.round(n));if(h>0){S.hp+=h;if(!quiet)pop('+'+h,H.x,H.y-30,'#7be07b')}pathOver(n-h);hud()}
 function pathOver(n){if(n>0&&hasP('oathkeeper',1)){const cap=Math.round(st().mhp*.2);if((H.shl||0)<cap){H.shl=Math.min(cap,(H.shl||0)+Math.round(n))}}}
 // direct damage that is not a swing or a shot: burning, bleeding, storms, wolves and skeletons
-function rawHit(e,n,col){if(!e||e.dead)return;if(hasAff(e,'armored'))n*=.7;n=Math.max(1,Math.round(n));e.hp-=n;e.flash=Math.max(e.flash||0,.07);pop(n,e.x+ri(-5,5),e.y-(e.boss?34:18),col||'#ffffff');
+function rawHit(e,n,col){if(!e||e.dead)return;if(hasAff(e,'armored'))n*=.7;n=Math.max(1,Math.round(n));e.hp-=n;e.flash=Math.max(e.flash||0,.07);pop(n,e.x+ri(-5,5),e.y-(e.boss?bH(e):18),col||'#ffffff');
   if(!e.aggro){e.aggro=true;if(!e.boss&&e.st==='idle')e.st='chase'}if(e.boss&&!W.boss)engageBoss(e);if(e.boss)bossBar();if(e.hp<=0)killEnemy(e)}
 const pathPow=mult=>(6+st().atk*1.05)*mult*(.9+R()*.2);
 function zoneHit(e,mult,col){rawHit(e,pathPow(mult)*pathMul(e,'zone'),col)}
 function slowIt(e,k,t){e.slow=Math.max(e.slowT>0?e.slow||0:0,k);e.slowT=Math.max(e.slowT||0,t)}
 function stunIt(e,t){if(e.dead)return;if(e.boss)slowIt(e,.35,t);else e.stun=Math.max(e.stun||0,t)}
 function chill(e,n){if(e.dead||e.frzT>0||e.frzIm>0)return;e.chl=Math.min(4,(e.chl||0)+n);e.chlT=4;if(e.chl>=4)freeze(e,1.8)}
-function freeze(e,t){if(e.dead||e.frzT>0)return;e.chl=0;e.frzT=t;if(hasSet('frostbinder'))H.p2cd=Math.max(0,(H.p2cd||0)-1);if(e.boss)slowIt(e,.5,t);else{e.stun=Math.max(e.stun||0,t);if(e.st==='wind')e.st='chase'}pop('FROZEN',e.x,e.y-(e.boss?44:28),'#9fe8ff');burst(e.x,e.y-6,8,['#9fe8ff','#ffffff'],45,.35);tone(1500,.12,'triangle',.07,0,0,2400)}
+function freeze(e,t){if(e.dead||e.frzT>0)return;e.chl=0;e.frzT=t;if(hasSet('frostbinder'))H.p2cd=Math.max(0,(H.p2cd||0)-1);if(e.boss)slowIt(e,.5,t);else{e.stun=Math.max(e.stun||0,t);if(e.st==='wind')e.st='chase'}pop('FROZEN',e.x,e.y-(e.boss?bH(e)+10:28),'#9fe8ff');burst(e.x,e.y-6,8,['#9fe8ff','#ffffff'],45,.35);tone(1500,.12,'triangle',.07,0,0,2400)}
 function shatter(e){if(e.shat)return;e.shat=1;e.frzT=0;e.frzIm=1.5;if(!e.boss)e.stun=0;const m=hasP('frostbinder',3)?1.6:.8;ring(e.x,e.y-5,30,'#bfe8ff',.35);burst(e.x,e.y-6,20,['#ffffff','#9fe8ff','#5aa8d8'],100,.5);noise(.18,.35,0,4200,'highpass');shake(2);
   const x=e.x,y=e.y;foesIn(x,y,30,o=>{if(o!==e)zoneHit(o,m,'#9fe8ff')});e.shat=0}
 function burnIt(e,n){if(e.dead)return;e.brn=Math.min(5,(e.brn||0)+n);e.brnT=4;
@@ -4476,7 +4476,7 @@ function drawMin(m,cx,cy,now){const x=Math.round(m.x-cx),y=Math.round(m.y-cy),lu
   if(m.k==='wolf'){const S0=sp[m.alt?'wolf2':'wolf'],fr=m.mv||m.pn?Math.floor(now/95)%2:0,up=m.pn?10:0;shadow(x,y,12);const im=S0[m.f<0?'l':'r'][fr];g.drawImage(im,x-10+lu,y-17-up,20,20);return}
   const big=m.k==='giant',A=MA.get('soldiers'),z=big?26:17,im=A[big?'big':'small'][m.mv?Math.floor(now/140+m.x*.02)%2:0],lean=m.lunge>0?m.f*4:0,rise=m.born>0?m.born/.35:0;
   shadow(x,y,big?18:10);g.save();if(rise){g.beginPath();g.rect(x-22,y-50,44,51);g.clip()}if(!big&&m.t<3&&Math.floor(now/120)%2)g.globalAlpha=.5;g.translate(x+lean,y+1+rise*z);if(m.f<0)g.scale(-1,1);g.drawImage(im,-z/2,-z,z,z);g.restore()}
-function drawFoeFx(e,cx,cy,now){if(e.dead||e.type==='elder'||(W.kind==='zone'&&Math.hypot(e.x/16-H.x/16,e.y/16-H.y/16)>LIGHT+.5))return;const x=Math.round(e.x-cx),y=Math.round(e.y-cy-(e.z||0)),w=e.boss?15:8,h=e.boss?28:15;
+function drawFoeFx(e,cx,cy,now){if(e.dead||e.type==='elder'||(W.kind==='zone'&&Math.hypot(e.x/16-H.x/16,e.y/16-H.y/16)>LIGHT+.5))return;const x=Math.round(e.x-cx),y=Math.round(e.y-cy-(e.z||0)),w=e.boss?24:8,h=e.boss?48:15;
   if(e.frzT>0){g.fillStyle='rgba(150,220,255,.5)';g.fillRect(x-w,y-h,w*2,h+1);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x-w,y-h,w*2,1);g.fillRect(x-w,y-h,1,h);g.fillRect(x-w+3,y-h+3,2,4);g.fillRect(x+w-5,y-6,2,3)}
   else if(e.chl>0){g.fillStyle='#9fe8ff';for(let i=0;i<e.chl;i++)g.fillRect(x-5+i*3,y+2,2,1)}
   if(e.brn>0){g.fillStyle='#ff8a2c';for(let i=0;i<e.brn;i++)g.fillRect(x-6+i*3,y+2,2,1)}
@@ -5473,6 +5473,108 @@ drawPet=function(cx,cy,now){if(!PET||!petOn())return;const k=S.pet,x=Math.round(
   shadow(x,y,k==='fox'?11:10);petPut(A[mv?1+Math.floor(now/(k==='fox'?95:130))%2:0],x,y+2-(mv?0:Math.floor(now/700)%2*.25),{fox:19,sword:20.5}[k],L)};
 drawMin=(o=>function(m,cx,cy,now){if(m.k!=='wolf')return o(m,cx,cy,now);const x=Math.round(m.x-cx)+(m.lunge>0?m.f*3:0),y=Math.round(m.y-cy),mv=m.mv||m.pn,up=m.pn?10:0;shadow(x,y,13);petPut(PA.get(m.alt?'wolf2':'wolf')[mv?1+Math.floor(now/95)%2:0],x,y+2-up,20.5,m.f<0)})(drawMin);
 {const two=(a,b)=>{const r=[a,b];return{r,l:r.map(flip)}},o0=petSprites();petSprites=()=>{const F=PA.get('fox'),O=PA.get('owl'),T=PA.get('sword');for(const c of[...F,...O,...T])c._hd=null;return{fox:two(F[0],F[1]),owl:two(O[0],O[1]),sword:{front:[T[0],T[1],T[2]],back:o0.sword.back,side:[T[0],T[1],T[2]],sideL:T.map(flip)}}};const m0=minSprites();minSprites=()=>({...m0,wolf:two(PA.get('wolf')[0],PA.get('wolf')[1]),wolf2:two(PA.get('wolf2')[0],PA.get('wolf2')[1])})}
+/* ===================== v21: the ten bosses, redrawn at three times the detail ===================== */
+const BOSSFN=(()=>{const BK=['#a06a3c','#70462a','#46291c','#2c1a14'],LF=['#8ad05a','#4a9a40','#286034','#183e26'],MO=['#a8d86a','#5f9a44','#39662f'],ICE=['#f4fdff','#9adcf2','#4a90c0','#285a88'],STL=['#dfe8f0','#8fa2b8','#526278','#303c50'],GLD=['#ffe89a','#e0a83a','#8a5a1c'],BN=['#fff6dc','#e2d3a8','#a8926a','#6a583e'],LAVA=['#fff2a0','#ffb02e','#e8501c','#8a1e14'],BLK=['#5a4a50','#352a32','#1e161e'],TD=['#a8cc5a','#6a9438','#3e6028','#24401e'],WD=['#b07a48','#7e5030','#4e2e1e'],CRB=['#ff9a5a','#d8482a','#8e2420','#581418'],CRL=['#ffb0a0','#e8607a','#983a5a'],GH=['#eafff0','#8af0b0','#3aa870'];
+const HY0=["#ffe08a","#d8a83e","#8e6a24"],SND=['#ffe6a0','#e0aa50','#a86c2c','#6a3e1c'],WRM=['#ffb890','#d8744a','#983c2c','#5a1e1e'],FT=['#8a9ac0','#4a5a88','#283454','#161e38'],WHT=['#ffffff','#dfe6f0','#9aa8c0','#6a7694'],VD=['#a86ae8','#5e2ea8','#321466','#180a38'],PMK=['#ffc06a','#f08428','#b04a18','#6a2612'],VN=['#9ad05a','#5a9a38','#2f6428'],BL=['#fffce0','#ffe04a','#f0a02a'],RAG=['#c86a4a','#8a3a2a','#4e1e1c'];
+const man=({R,E,S,F,G,T},x,y,o)=>{// a small rider: o = coat, hat
+ G(o.c,[[x-7,y+4],[x+7,y+4],[x+9,y+18],[x-9,y+18]],1.2);S(['#ffdcb4','#e8b088','#a87450'],x,y-3,5.4,5.6);R('#1a0e10',x-3,y-4,2,3);R('#1a0e10',x+2,y-4,2,3);if(o.hat)o.hat(x,y)};
+const BW=116,BH=136,BO=26;
+function bossPen(x){let m=false;const X=(a,w)=>m?BW-a-(w||0):a,H=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n)};
+ const R=(c,a,b,w,h)=>{w=Math.round(w||1);h=Math.round(h||1);x.fillStyle=c;x.fillRect(Math.round(X(a,w)),Math.round(b),w,h)},
+ E=(c,cx,cy,rx,ry,t)=>{cx=X(cx);x.fillStyle=c;for(let j=Math.floor(cy-ry);j<=cy+ry;j++)for(let i=Math.floor(cx-rx);i<=cx+rx;i++){const u=(i+.5-cx)/rx,v=(j+.5-cy)/ry;if(u*u+v*v<=1&&(!t||t(u,v,i,j)))x.fillRect(i,j,1,1)}},
+ S=(P,cx,cy,rx,ry)=>{E(P[1],cx,cy,rx,ry);E(P[2],cx,cy,rx,ry,(u,v,i,j)=>u*.5+v>.42+((i+j)&1)*.12);if(P[3])E(P[3],cx,cy,rx,ry,(u,v,i,j)=>u*.5+v>.86+((i+j)&1)*.08);E(P[0],cx,cy,rx,ry,(u,v,i,j)=>u*.62+v<-.5-((i+j)&1)*.14)},
+ F=(c,p)=>{const q=p.map(([a,b])=>[X(a),b]);x.fillStyle=c;let y0=1e9,y1=-1e9;for(const[,b]of q){y0=Math.min(y0,b);y1=Math.max(y1,b)}for(let y=Math.floor(y0);y<=y1;y++){const xs=[];for(let i=0;i<q.length;i++){const[a,b]=q[i],[d,e]=q[(i+1)%q.length];if((b<=y+.5&&e>y+.5)||(e<=y+.5&&b>y+.5))xs.push(a+(y+.5-b)*(d-a)/(e-b))}xs.sort((r,w)=>r-w);for(let i=0;i+1<xs.length;i+=2){const l=Math.round(xs[i]),r=Math.round(xs[i+1]);if(r>l)x.fillRect(l,y,r-l,1)}}},
+ // a shaded plate: dark base, mid face, light upper-left edge
+ G=(P,p,k)=>{k=k||2;const cx=p.reduce((s,q)=>s+q[0],0)/p.length,cy=p.reduce((s,q)=>s+q[1],0)/p.length,sh=(f,dx,dy)=>p.map(([a,b])=>[cx+(a-cx)*f+dx,cy+(b-cy)*f+dy]);F(P[2],p);F(P[1],sh(.9,-k*.5,-k*.6));F(P[0],sh(.52,-k*1.3,-k*1.6));F(P[1],sh(.46,0,k*.2))},
+ // a limb that tapers from width a to width b
+ T=(P,x0,y0,x1,y1,a,b)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*1.4|0||1;for(const[c,o,s]of[[P[2],0,1],[P[1],-.12,.78],[P[0],-.3,.32]])for(let i=0;i<=n;i++){const t=i/n,w=(a+(b-a)*t)*s;if(c===P[0]&&a+(b-a)*t<3)continue;E(c,x0+(x1-x0)*t+(m?-1:1)*0+o*w,y0+(y1-y0)*t+o*w,Math.max(.7,w/2),Math.max(.7,w/2))}},
+ // a curve through points
+ C=(P,pts,a,b)=>{const n=40;let l=null;const at=t=>{let q=pts.map(p=>[...p]);while(q.length>1)q=q.slice(1).map((p,i)=>[q[i][0]+(p[0]-q[i][0])*t,q[i][1]+(p[1]-q[i][1])*t]);return q[0]};for(const[c,o,s]of[[P[2],0,1],[P[1],-.12,.78],[P[0],-.3,.32]])for(let i=0;i<=n;i++){const t=i/n,[u,v]=at(t),w=(a+(b-a)*t)*s;if(c===P[0]&&a+(b-a)*t<3)continue;E(c,u+o*w,v+o*w,Math.max(.7,w/2),Math.max(.7,w/2))}},
+ D=(c,n,a,b,w,h,s)=>{const im=x.getImageData(0,0,BW,BH).data;for(let i=0;i<n;i++){const u=Math.round(X(a)+(m?-1:1)*H(i,a+b)*w),v=Math.round(b+H(i+9,b+3)*h);if(im[((v+BO)*BW+u)*4+3]>200){x.fillStyle=c;x.fillRect(u,v,s||1,1)}}},
+ M=f=>{f(1);m=true;f(-1);m=false};
+ const eye=(c,a,b,w,h)=>{R('#140c10',a-1,b-1,w+2,h+2);R(c[1],a,b,w,h);R(c[0],a+(w>2?1:0),b,Math.max(1,w-2),Math.max(1,h-1))};
+ return{R,E,S,F,G,T,C,D,M,H,eye}}
+function bossDraw(fn){const[c,x]=mk(BW,BH);c._nohd=1;c._hd=null;x.clearRect(0,0,BW,BH);x.translate(0,BO);fn(bossPen(x));x.setTransform(1,0,0,1,0,0);const im=x.getImageData(0,0,BW,BH),o=new Uint8ClampedArray(im.data),on=(i,j)=>i>=0&&j>=0&&i<BW&&j<BH&&o[(j*BW+i)*4+3]>140;for(let j=0;j<BH;j++)for(let i=0;i<BW;i++){const p=(j*BW+i)*4;if(o[p+3]>140)continue;if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1))im.data.set([20,12,18,255],p)}x.putImageData(im,0,0);return c}
+
+return{draw:bossDraw,fn:{
+treant:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  const FU=['#8a7a54','#5c5238','#3a3426','#241f1a'];
+  for(const[a,b,c]of[[30,74,24],[40,76,44],[70,74,66],[80,72,86]])T(a===30||a===70?['#5c5238','#3a3426','#241f1a']:FU,a,b,c,98,9,5);for(const a of[24,44,66,86])R('#1a1416',a-4,98,8,5);
+  S(FU,50,60,32,18);S(FU,76,56,16,19);C(FU,[[20,56],[10,60],[10,76]],7,2);for(let i=0;i<16;i++)F(FU[i%2],[[62+i*1.8,56+(i%3)*4],[65+i*1.8,56+(i%3)*4],[63+i*1.6,74+(i%4)*3]]);
+  for(const[a,b,r]of[[26,46,9],[38,42,11],[52,42,10],[64,42,8]])S(MO,a,b,r,r*.6);for(const[a,b,h]of[[30,40,16],[44,36,22],[57,38,14]]){T(BK,a,b,a,b-h*.5,3,2);for(let i=0;i<3;i++)F(LF[2-i],[[a-7+i,b-h*.35-i*3],[a+7-i,b-h*.35-i*3],[a,b-h-i*2]])}for(const[a,b]of[[24,42],[36,37],[51,37],[66,39]]){R('#f3e6d0',a,b,2,4);E('#e0574f',a+1,b,3.4,2);R('#fff',a,b-1)}
+  T(FU,80,50,90,38,17,12);
+  for(const[k,o]of[[['#a8926a','#6a583e','#3e3226'],-8],[BN,0]]){C(k,[[88+o,24],[78+o,12],[88+o,4],[80+o,-4]],4.4,1.6);C(k,[[84+o,15],[72+o,10],[66+o,2]],3.4,1.2);C(k,[[94+o,24],[106+o,14],[104+o,2]],4.4,1.6);C(k,[[102+o,14],[111+o,10],[113+o,3]],3,1.2)}
+  S(BN,92,32,11,9.6);G(BN,[[90,30],[104,34],[110,46],[106,51],[94,46],[86,40]],1.4);F('#1a0e12',[[92,28],[100,31],[98,37],[92,35]]);E('#9aff6a',96,33,2.4,2.2);R('#f4ffd8',95,32,2,2);F('#1a0e12',[[104,43],[108,45],[107,48],[104,46]]);for(let i=0;i<5;i++)R(BN[0],94+i*2.6,47+i*.7,1.4,3);
+  for(let i=0;i<7;i++)C(MO,[[82+i*2,42],[80+i*2,54],[83+i*2,58+H(i,1)*12]],2,1);D('#9aff6a',14,30,40,50,30)},
+warden:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  const RB=['#c8e8ff','#6a9ad8','#3a5aa0','#22346a'],SK=['#eaffff','#a8dcf0','#6aa0c8'];for(let i=0;i<12;i++){const a=Math.PI+i*Math.PI/11,cx=58,cy=32,r=24+(i%2)*5;F(ICE[2],[[cx+Math.cos(a-.08)*20,cy+Math.sin(a-.08)*20],[cx+Math.cos(a+.08)*20,cy+Math.sin(a+.08)*20],[cx+Math.cos(a)*(r+6),cy+Math.sin(a)*(r+6)]]);F(ICE[0],[[cx+Math.cos(a-.06)*20,cy+Math.sin(a-.06)*20],[cx+Math.cos(a)*20,cy+Math.sin(a)*20],[cx+Math.cos(a)*(r+5),cy+Math.sin(a)*(r+5)]])}
+  F(RB[3],[[44,50],[72,50],[84,80],[96,98],[80,94],[72,104],[62,94],[54,105],[44,94],[34,103],[30,92],[18,96],[32,78]]);F(RB[2],[[46,50],[68,50],[78,82],[84,92],[72,92],[70,98],[60,90],[53,99],[45,90],[35,97],[34,80]]);F(RB[1],[[47,52],[58,52],[54,92],[45,88],[36,92],[40,74]]);F(RB[0],[[49,54],[54,54],[48,84],[42,84]]);
+  M(s=>{F(RB[2],[[66,44],[80,44],[100,60],[106,80],[92,72],[78,60]]);F(RB[1],[[68,45],[79,46],[96,60],[100,72],[84,62]]);T(SK,96,64,104,56,5,4);for(let i=0;i<4;i++)T(SK,104,56,103+i*3,46+i*3,2.2,1)});
+  G(RB,[[44,40],[72,40],[68,58],[58,62],[48,58]],2);F(ICE[0],[[52,42],[64,42],[58,54]]);F(ICE[2],[[55,43],[61,43],[58,50]]);
+  E('#e8f6ff',58,28,14,16);F('#c0dcf0',[[44,28],[40,56],[48,50],[49,32]]);F('#c0dcf0',[[72,28],[76,56],[68,50],[67,32]]);S(SK,58,29,9.6,11.4);M(s=>{F('#0e1830',[[60,27],[67,24],[66,31],[61,32]]);R('#7af6ff',62,27,3,3);R('#fff',62,27,1,2)});F('#24406a',[[54,36],[62,36],[60,39],[56,39]]);R('#7ab8d8',57,31,1,3);
+  for(const[a,h]of[[46,10],[52,16],[58,22],[64,16],[70,10]]){F(ICE[2],[[a-3.4,18],[a+3.4,18],[a,18-h]]);F(ICE[0],[[a-2.6,18],[a,18],[a,18-h]])}R(GLD[1],44,17,29,3);R(GLD[0],44,17,29,1);R('#7af6ff',56,17,4,3);
+  M(s=>{for(const[a,b]of[[100,38],[110,50],[92,34]]){F(ICE[2],[[a-2.6,b],[a,b-8],[a+2.6,b],[a,b+7]]);F(ICE[0],[[a-2,b],[a,b-7],[a,b+4]])}});D('#ffffff',30,30,40,60,60)},
+gulpmaw:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  M(s=>{S(TD,88,82,20,17);S(TD,98,96,14,7);for(let i=0;i<3;i++)E(TD[1],90+i*8,101,5,3)});S(TD,58,68,44,32);for(let i=0;i<16;i++){const a=20+H(i,2)*76,b=42+H(i,6)*18;S(['#c8e07a','#8aac48','#4e702c'],a,b,2+H(i,3)*2.4,2+H(i,3)*2)}
+  E('#e6dc9a',58,86,34,16);E('#b8a868',58,92,30,10);F('#200c14',[[16,66],[34,72],[58,74],[82,72],[100,66],[94,84],[76,92],[58,94],[40,92],[22,84]]);F('#7a2438',[[26,74],[58,79],[90,74],[84,84],[58,90],[32,84]]);C(['#f8a0a8','#d85a70','#983048'],[[58,86],[52,98],[64,104],[58,106]],15,9);for(let i=0;i<12;i++){const a=20+i*6.6;F(BN[i%2],[[a,69+Math.min(i,11-i)*.9],[a+4,69.6+Math.min(i,11-i)*.9],[a+2,76+Math.min(i,11-i)*.8]])}
+  M(s=>{S(TD,84,42,12,12);E('#1a1210',84,40,9,9);E('#ffb42e',84,40,8,8);E('#ffe27a',82,38,4.4,4.4);R('#1a1210',78,39,12,3);E(TD[2],84,33.6,10,4)});
+  // Mags
+  F('#5a3a6a',[[46,42],[50,22],[66,22],[70,42]]);F('#7a5490',[[48,42],[51,23],[58,23],[57,42]]);T(['#7a5490','#5a3a6a','#3a2448'],66,26,82,18,6,5);S(['#b8d08a','#86a45c','#54703c'],84,17,3.4,3.4);T(WD,88,30,82,-2,2.6,2.6);E(GH[2],82,3,5.4,6);E(GH[1],82,3,3.8,4.4);R(GH[0],81,1,2,3);S(['#b8d08a','#86a45c','#54703c'],58,17,7,7);F('#2e2038',[[40,15],[76,15],[70,10],[46,10]]);F('#2e2038',[[48,11],[68,11],[62,1],[70,-4],[56,-2]]);R('#e0a83a',48,10,20,2);eye(['#fff2a0','#ffb42e'],54,16,2,2);eye(['#fff2a0','#ffb42e'],61,16,2,2);F('#86a45c',[[57,18],[60,18],[60,24]]);for(let i=0;i<9;i++)C(MO,[[24+i*8.6,48],[23+i*8.6,56],[25+i*8.6,58+H(i,2)*8]],2.4,1)},
+emberking:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  const DM=['#c8503a','#7e2424','#4a1420','#2a0c16'];M(s=>{F(DM[3],[[66,46],[88,12],[112,2],[108,22],[115,34],[106,46],[112,62],[98,60],[92,76],[80,60]]);F('#8a2a1a',[[70,46],[89,17],[104,8],[102,24],[107,35],[99,45],[102,56],[92,54],[86,64]]);F(LAVA[2],[[76,46],[91,24],[97,18],[96,30],[98,38],[90,46],[90,52]]);for(const[a,b]of[[110,3],[113,34],[110,61],[92,75]])C(DM,[[68,46],[88,20],[a,b]],4,1.4)});
+  C(DM,[[62,80],[86,98],[104,92],[106,80]],9,2);F(LAVA[1],[[102,82],[110,82],[108,68],[104,74]]);M(s=>{T(DM,66,74,76,88,13,9);T(DM,76,86,70,100,8,6);F('#1a0c10',[[64,99],[76,99],[80,105],[62,105]])});G(DM,[[38,42],[78,42],[74,62],[66,78],[50,78],[42,62]],3);for(const[a,b,c,d]of[[50,50,58,60],[66,50,58,60],[58,60,58,74],[48,64,54,70],[68,64,62,70]])T([LAVA[0],LAVA[1],LAVA[2]],a,b,c,d,2.6,1.6);M(s=>{S(DM,82,44,11,9);T(DM,86,50,96,64,10,8);T(DM,96,64,94,78,9,8);for(let i=0;i<4;i++)F('#1a0c10',[[88+i*3.4,80],[91+i*3.4,80],[89+i*4,90]])});
+  S(DM,58,28,13,13);G(DM,[[46,28],[58,22],[70,28],[66,42],[58,46],[50,42]],2);M(s=>{C(BLK,[[67,22],[86,20],[86,4],[76,-2]],8,1.8);F(LAVA[1],[[60,30],[69,26],[68,32],[61,33]]);R(LAVA[0],63,29,4,2)});F('#1a0808',[[50,37],[66,37],[63,43],[53,43]]);F(LAVA[1],[[53,39],[63,39],[61,42],[55,42]]);for(let i=0;i<4;i++)F(BN[0],[[51+i*4,36],[54+i*4,36],[52.4+i*4,41]]);for(let i=0;i<7;i++){const a=46+i*4,h=10+Math.min(i,6-i)*4;F(LAVA[2],[[a-3,20],[a+3,20],[a+(i-3)*1,20-h]]);F(LAVA[1],[[a-2,20],[a+2,20],[a+(i-3)*.8,22-h*.8]]);R(LAVA[0],a-1,15,2,5)}D(LAVA[0],26,30,40,56,50)},
+clawmother:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  M(s=>{for(let i=0;i<3;i++){C(CRB,[[76,78],[96+i*4,66+i*8],[104+i*3,96+i*2]],6.4-i,2.4)}});
+  // wreck
+  F(WD[2],[[24,54],[18,30],[30,34],[88,30],[100,24],[94,54]]);F(WD[1],[[28,52],[23,34],[32,37],[70,35],[70,53]]);for(let i=0;i<4;i++)R(WD[2],24,38+i*4,70,1);for(let i=0;i<4;i++){E('#140c12',38+i*12,44,3,3);E('#ffb42e',38+i*12,44,1.6,1.6)}T(WD,56,34,50,-2,4,3);T(WD,38,12,68,6,2.4,2);F('#d8cdb0',[[40,14],[66,9],[68,26],[60,22],[54,30],[48,24],[42,28]]);F('#a89a80',[[56,11],[66,9],[68,26],[60,22]]);F('#1a1216',[[50,-1],[62,1],[60,6],[51,5]]);R(BN[0],54,1,3,3);
+  S(CRB,58,70,38,22);for(let i=0;i<9;i++)F(CRB[1],[[22+i*8,60-Math.min(i,8-i)*2],[29+i*8,60-Math.min(i,8-i)*2],[25+i*8,52-Math.min(i,8-i)*2]]);for(let i=0;i<14;i++)S(['#fff2dc','#d8c8a8','#9a8a70'],26+H(i,4)*64,56+H(i,2)*12,1.8+H(i,1)*1.6,1.6+H(i,1));
+  M(s=>{T(CRB,68,58,72,44,4,3);E('#1a0c10',72,42,5,5);E('#fff2a0',72,42,4,4);R('#1a0c10',72,40,2,4)});F('#2a0c14',[[42,76],[74,76],[70,88],[46,88]]);M(s=>{G(CRB,[[58,76],[74,74],[72,90],[62,86]],1.4)});for(let i=0;i<4;i++)F(BN[0],[[48+i*5,76],[52+i*5,76],[50+i*5,83]]);
+  T(CRB,88,66,100,52,12,10);G(CRB,[[88,50],[108,46],[114,30],[108,12],[98,22],[100,32],[92,20],[84,30]],3);F('#2a0c14',[[96,22],[104,30],[99,36]]);for(let i=0;i<3;i++)F(BN[0],[[101+i*2,20+i*5],[104+i*2,20+i*5],[99+i*1.4,25+i*5]]);T(CRB,28,68,16,60,9,8);G(CRB,[[6,58],[20,60],[24,48],[18,38],[14,48],[8,40],[2,50]],2);D(CRB[0],26,24,58,68,20);C(MO,[[24,52],[22,66],[26,74]],3,1);C(MO,[[92,50],[94,62],[90,70]],3,1)},
+bonereg:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  const RB=['#8a5ac0','#54308a','#301a58','#1a0e34'];F(RB[2],[[36,38],[80,38],[90,76],[106,100],[90,96],[80,105],[68,97],[58,106],[48,97],[36,105],[26,96],[10,100],[26,76]]);F(RB[1],[[38,40],[60,40],[62,100],[57,103],[47,94],[36,101],[27,92],[18,95],[30,74]]);F(RB[0],[[42,44],[48,44],[44,88],[36,94],[36,74]]);for(let i=0;i<9;i++)R(GLD[1],14+i*10.6,95-(i%2)*2,5,2);
+  F('#1a0e24',[[46,44],[70,44],[68,74],[58,80],[48,74]]);T(BN,58,44,58,78,5,4);for(let i=0;i<5;i++)M(s=>C(BN,[[58,48+i*6],[70,47+i*6],[69,54+i*6]],3.4-i*.3,1.6));E(GH[2],58,58,5,6);E(GH[1],58,58,3.6,4.4);R(GH[0],57,56,2,4);
+  M(s=>{G(RB,[[66,38],[86,36],[98,48],[92,56],[74,50]],2);for(let i=0;i<3;i++)F(BN[i?1:0],[[76+i*7,40+i*2],[81+i*7,41+i*2],[84+i*8,26+i*5]]);R(GLD[1],70,48,22,2)});
+  T(BN,94,54,101,64,4,3.4);T(BN,22,54,14,66,4,3.4);for(let i=0;i<4;i++)T(BN,13,67,6+i*4,77-Math.abs(i-1.5)*1.5,2.2,1.2);E(GH[2],12,82,6,6);E(GH[1],12,82,4.4,4.4);E(GH[0],11,81,2,2);
+  T(WD,104,102,98,4,3.6,3);C(BN,[[98,2],[78,-14],[54,4]],9,1.4);F(STL[0],[[96,2],[78,-6],[58,4],[76,-10]]);S(BN,100,4,5,4.6);R(GH[1],99,3,2,2);for(let i=0;i<3;i++)R(BN[1],100,64+i*3,6,2);
+  S(BN,58,26,13,12);G(BN,[[49,32],[67,32],[65,42],[51,42]],1);M(s=>{E('#140a1a',64,27,4.8,5.2);E(GH[2],64.4,27,2.8,3);E(GH[0],64,26.4,1.4,1.6)});F('#140a1a',[[58,31],[61,36],[55,36]]);for(let i=0;i<5;i++)R('#140a1a',51.6+i*3,38,1,4);R(GLD[1],43,13,31,6);R(GLD[0],43,13,31,2);R(GLD[2],43,18,31,1);for(let i=0;i<5;i++){F(GLD[1],[[43+i*6.4,13],[49+i*6.4,13],[46+i*6.4,3-(i===2?5:0)]]);E(i===2?'#e03a5a':GH[1],46+i*6.4,15.4,1.8,1.8)}},
+wyrm:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  for(const[a,w]of[[14,20],[100,18]])S(SND,a,102,w,7);C(WRM,[[104,100],[116,60],[84,52],[92,96]],16,12);C(WRM,[[56,104],[20,90],[22,50],[46,38]],34,38);for(let i=0;i<8;i++){const t=i/7;T(['#983c2c','#7a2c24','#5a1e1e'],22+t*8-(1-t)*-6,92-t*42,58-t*4,98-t*32,1.8,1.4)}for(let i=0;i<7;i++)F(BN[i%2],[[13+i*.6,86-i*7.4],[17+i*.8,80-i*7.4],[5+i,76-i*7.6]]);
+  S(WRM,58,46,31,31);E(WRM[3],60,48,26,26);E('#2a0a14',60,48,23,23);E('#7a1c2c',60,49,15,15);E('#2a0a14',60,50,8,8);for(const[r,n,l]of[[24,20,9],[16,14,6]])for(let i=0;i<n;i++){const a=i/n*6.283+(r<20?.2:0),c=Math.cos(a),s=Math.sin(a),k=.8;F(BN[i%2],[[60+c*r-s*3*k,48+s*r+c*3*k],[60+c*r+s*3*k,48+s*r-c*3*k],[60+c*(r-l),48+s*(r-l)]])}for(let i=0;i<4;i++)F(WRM[1],[[34+i*16,24-Math.abs(i-1.5)*-4],[44+i*16,24-Math.abs(i-1.5)*-4],[36+i*17,8+Math.abs(i-1.5)*6]]);
+  man({R,E,S,F,G,T},54,-4,{c:['#ff6a5a','#c42a2a','#7a1420'],hat:(x,y)=>{F('#7a1420',[[x-12,y-6],[x+12,y-6],[x+7,y-10],[x-7,y-10]]);F('#c42a2a',[[x-6,y-9],[x+6,y-9],[x+4,y-15],[x-5,y-14]]);R(GLD[1],x-6,y-10,12,2);F('#c42a2a',[[x-5,y-1],[x+5,y-1],[x,y+5]])}});T(['#ffdcb4','#e8b088','#a87450'],62,4,74,-6,3,3);C(STL,[[74,-6],[84,-12],[90,-4]],3.4,1.4);T(WD,46,8,36,20,1.4,1.4);D(SND[0],26,20,80,76,24)},
+roc:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  M(s=>{for(let i=0;i<8;i++){const a=66+i*6.6,b=40-i*3.4+(i>4?(i-4)*2:0);F(FT[i%2?2:3],[[a,b],[a+9,b-3],[a+9+i*.7,b+38-i*2.4],[a+4+i*.6,b+42-i*2.4]]);F(FT[1],[[a+1,b],[a+6,b-2],[a+7+i*.6,b+31-i*2.4],[a+4+i*.6,b+34-i*2.4]]);T(BL,a+4,b+8,a+6+i*.5,b+26-i*2,1.2,1)}F(FT[2],[[60,30],[80,14],[104,2],[115,6],[112,22],[88,40],[66,54]]);F(FT[1],[[62,32],[81,17],[103,6],[108,12],[84,32],[66,46]]);F(FT[0],[[66,32],[84,18],[100,9],[84,26]]);for(const[a,b,c,d]of[[72,34,82,28],[82,28,80,22],[80,22,96,12]])T(BL,a,b,c,d,2,1.6)});
+  for(let i=0;i<5;i++)F(FT[i%2+1],[[46+i*5,78],[52+i*5,78],[52+i*6-3,100-Math.abs(i-2)*4],[46+i*6-2,98-Math.abs(i-2)*4]]);S(FT,58,60,20,24);E('#dfe6f0',58,66,13,17);for(let r=0;r<5;r++)for(let i=0;i<4;i++)F('#9aa8c0',[[48+i*5+(r%2)*2,54+r*6],[52+i*5+(r%2)*2,54+r*6],[50+i*5+(r%2)*2,58+r*6]]);M(s=>{T(GLD,66,80,70,94,6,5);for(let i=0;i<3;i++)T(GLD,70,94,64+i*7,102,3.4,1.6)});
+  S(WHT,58,30,14,13);F(WHT[1],[[44,34],[72,34],[68,46],[62,42],[58,49],[54,42],[48,46]]);M(s=>{F(FT[2],[[59,24],[74,17],[72,25],[61,29]]);E('#140c18',66,29,4,3.8);E('#ffe04a',66,29,2.8,2.8);R('#140c18',65,28,2,2)});G(GLD,[[51,30],[65,30],[63,40],[58,48],[54,40]],1.4);R('#8a5a1c',53,36,10,1);for(let i=0;i<5;i++)F(WHT[i%2],[[48+i*4,20],[53+i*4,20],[44+i*7,6+Math.abs(i-2)*3]]);
+  man({R,E,S,F,G,T},58,-2,{c:['#7aa0e0','#3a5aa8','#1e2f64'],hat:(x,y)=>{F('#1e2f64',[[x-11,y-5],[x+11,y-5],[x+13,y-9],[x,y-14],[x-13,y-9]]);R(GLD[1],x-10,y-7,20,2);R('#1a0e10',x+1,y-5,4,4);R('#1a0e10',x-5,y-5,10,1);F('#f0ead8',[[x+4,y-12],[x+14,y-18],[x+8,y-10]])}});T(STL,68,6,86,-10,2.4,1.6);R(GLD[1],66,4,5,2)},
+colossus:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  const ey=(a,b,r,c)=>{E('#160a24',a,b,r+1.4,r+1.2);E('#f0e6ff',a,b,r,r*.9);E(c||'#c050e8',a+r*.14,b,r*.6,r*.6);E('#160a24',a+r*.18,b,r*.28,r*.44);R('#fff',a-r*.34,b-r*.44,Math.max(1,r*.24),Math.max(1,r*.24))};
+  M(s=>{for(let i=0;i<5;i++)C(VD,[[74,64],[96+i*3,58+i*10-(i?0:20)],[90+i*5,96-i*20],[112,84-i*22]],8.6-i*.6,2);ey(111,-2+0,4);ey(112,40,4,'#4af0e0');ey(106,80,4)});for(let i=0;i<5;i++)C(VD,[[46+i*6,76],[42+i*8,92],[40+i*9,96],[36+i*11,106-Math.abs(i-2)*3]],8,1.8);S(VD,58,48,36,34);for(let i=0;i<30;i++)R(VD[i%2?0:3],30+H(i,2)*56,20+H(i,5)*56,3,1);
+  E(VD[3],58,48,24,20);E('#160a24',58,48,22.4,18.4);E('#f4ecff',58,48,20.6,16.4);for(let i=0;i<14;i++){const a=i/14*6.283;T(['#e07a9a','#e07a9a','#e07a9a'],58+Math.cos(a)*20,48+Math.sin(a)*15.6,58+Math.cos(a+.2)*13,48+Math.sin(a+.2)*11,1.2,1)}E('#5a1a9a',58,48,12,12);E('#c050e8',58,48,10,10);E('#ff9aff',57,46,6.4,6.4);for(let i=0;i<12;i++){const a=i/12*6.283;T(['#5a1a9a','#5a1a9a','#5a1a9a'],58+Math.cos(a)*4,48+Math.sin(a)*4,58+Math.cos(a)*10,48+Math.sin(a)*10,1,1)}E('#0c0418',58,48,3.4,8.4);R('#fff',51,40,4,4);R('#fff',64,54,2,2);F(VD[2],[[34,38],[58,24],[82,38],[80,33],[58,20],[36,33]]);F(VD[0],[[36,35],[58,22],[62,22],[40,37]]);for(const[a,b,r,c]of[[34,24,4.4,'#4af0e0'],[80,22,4.6],[30,66,4.4],[86,68,4.6,'#4af0e0'],[58,12,5.4,'#ffb42e'],[46,74,3.6,'#ffb42e'],[72,76,3.4]])ey(a,b,r,c);for(let i=0;i<7;i++)F(VD[1],[[34+i*8,16-Math.sin(i/6*3.14)*8],[40+i*8,16-Math.sin(i/6*3.14)*8],[34+i*9,2-Math.sin(i/6*3.14)*12]])},
+horace:({R,E,S,F,G,T,C,D,M,H,eye})=>{
+  M(s=>{C(VN,[[82,70],[112,74],[104,48],[113,36]],10,4);C(VN,[[78,88],[100,84],[104,104],[115,98]],8,3);for(let i=0;i<4;i++)F(BN[1],[[104+i*2,60-i*6],[107+i*2,62-i*6],[112+i,54-i*6]]);for(const[a,b]of[[112,34],[115,26],[105,30]])C(VN,[[112,38],[a,b]],4,1.6);F(VN[1],[[90,68],[104,58],[110,68],[100,78]]);F(VN[0],[[92,68],[103,60],[104,67]])});
+  S(PMK,26,72,19,27);S(PMK,90,72,19,27);S(PMK,40,70,21,32);S(PMK,76,70,21,32);S(PMK,58,69,18,35);for(const a of[28,46,70,88])for(let j=0;j<40;j++)R(PMK[2],a+Math.sin(j/40*3.14)*(a<58?-3:3),48+j*1.2,1.4,1.4);
+  M(s=>{F('#2a0e0c',[[62,58],[84,48],[88,64],[70,68]]);F(LAVA[1],[[66,59],[82,52],[84,62],[71,65]]);F(LAVA[0],[[72,59],[80,56],[80,61],[74,62]])});F('#2a0e0c',[[54,70],[62,70],[58,63]]);F('#2a0e0c',[[22,74],[34,80],[58,83],[82,80],[94,74],[88,92],[74,100],[58,102],[42,100],[28,92]]);F(LAVA[2],[[28,80],[58,87],[88,80],[82,92],[58,98],[34,92]]);F(LAVA[1],[[38,87],[58,91],[78,87],[72,93],[58,96],[44,93]]);for(let i=0;i<7;i++){const t=Math.min(i,6-i);F(PMK[1],[[27+i*9,75+t*2.6],[34+i*9,76+t*2.6],[31+i*9,86+t*2]]);if(i<6)F(PMK[1],[[34+i*8,96+t*1.6],[40+i*8,96+t*1.6],[37+i*8,88+t*1.6]])}
+  C(VN,[[58,38],[52,30],[42,34],[36,26]],7,3);F(VN[1],[[44,36],[72,36],[78,42],[64,40],[58,45],[50,40],[38,43]]);man({R,E,S,F,G,T},60,14,{c:['#c8944a','#8a5a2a','#54341a'],hat:(x,y)=>{F('#8e6a24',[[x-15,y-6],[x+15,y-6],[x+9,y-9],[x-9,y-9]]);F('#e0b850',[[x-13,y-7],[x+12,y-7],[x+7,y-9],[x-7,y-9]]);F('#c89a3a',[[x-7,y-8],[x+7,y-8],[x+5,y-15],[x-5,y-15]]);R('#a8341c',x-7,y-10,14,2);F('#f0ead8',[[x-6,y],[x+6,y],[x+4,y+7],[x-4,y+7]]);R('#54341a',x-2,y,5,1)}});T(WD,72,24,88,-6,2.4,2.4);for(let i=0;i<3;i++)T(STL,84+i*4,-4+i*1.6,86+i*4,-14+i*1.6,1.8,1.2);T(STL,83,-4,94,0,2,2)},
+}}})();
+const BCACHE={},BWH=new Set(['warden','colossus']);// these two float
+function bossArt(t){if(BCACHE[t])return BCACHE[t];const F=BOSSFN.fn[t];if(!F)return null;const n=BOSSFN.draw(F),fl=s=>{const c=flip(s);c._hd=null;c._nohd=1;return c},wh=(s,c)=>{const q=whiten(s,c);q._hd=null;q._nohd=1;return q};const f=fl(n);return BCACHE[t]={n,f,w:wh(n),wf:wh(f),g:wh(n,'#ffb04a'),gf:wh(f,'#ffb04a')}}
+const bH=e=>BOSSFN.fn[e.type]?54:34;
+drawEnt=(o=>function(e,cx,cy,now){const A=e.boss&&bossArt(e.type);if(!A)return o(e,cx,cy,now);if(W.kind==='zone'&&Math.hypot(e.x/16-H.x/16,e.y/16-H.y/16)>LIGHT+1.5)return;
+  const x=Math.round(e.x-cx),y=Math.round(e.y-cy),D=ENEMIES[e.type],face=pathFace(e,H.x>e.x),dir=face?1:-1,sR=D.slamR||26;
+  if(e.act==='slam'||e.act==='leap'){const p=1-e.at/e.at0,X=Math.round(e.sx-cx),Y=Math.round(e.sy-cy);g.fillStyle='rgba(255,80,60,'+(.1+p*.28).toFixed(2)+')';g.beginPath();g.ellipse(X,Y,sR,sR*.55,0,0,7);g.fill();g.fillStyle='rgba(255,140,60,.35)';g.beginPath();g.ellipse(X,Y,sR*p,sR*.55*p,0,0,7);g.fill();g.strokeStyle='rgba(255,80,60,'+(.55+.4*Math.sin(now/60)).toFixed(2)+')';g.lineWidth=2;g.beginPath();g.ellipse(X,Y,sR,sR*.55,0,0,7);g.stroke()}
+  let lift=0,sx=1,sy=1+Math.sin(now/430)*.014,ang=0,ox=0;const P=e.act&&e.at0?clamp(1-e.at/e.at0,0,1):0;
+  if(e.act==='leap'){lift=Math.round(Math.sin(P*Math.PI)*38);sy+=.05}else if(e.act==='slam'){sy+=P*.08;sx-=P*.05;ox=P>.5?Math.sin(now/28)*1.2:0}else if(e.act==='rush'){if(e.rushing)ang=.13*dir;else{ang=-.09*dir;ox=Math.sin(now/26)*1.4}}else if(e.act==='volley'||e.act==='summon'||e.act==='heal'){const q=Math.sin(now/70)*.025;sx+=q;sy+=q*1.4}else ang=Math.sin(now/260)*.022;
+  const fl=BWH.has(e.type)?5+Math.sin(now/380)*2.5:0;shadow(x,y,lift?24:fl?34:44);
+  g.save();g.imageSmoothingEnabled=false;g.translate(x+ox,y+3-lift-fl);if(ang)g.rotate(ang);g.scale(.5*sx,.5*sy);
+  const OY=-(26+104);if(e.rage){g.globalAlpha=.35+.3*Math.sin(now/110);const gl=face?A.g:A.gf;for(const[a,b]of[[-3,0],[3,0],[0,-3],[0,3]])g.drawImage(gl,-58+a,OY+b);g.globalAlpha=1}
+  g.drawImage(e.flash>0?(face?A.w:A.wf):(face?A.n:A.f),-58,OY);g.restore();
+  if(e.poison>0){g.fillStyle='#9be04a';g.fillRect(x-1,y-62-lift,3,3)}})(drawEnt);
+sprIcon=(o=>function(t,dark){const A=bossArt(t);if(!A)return o(t,dark);const cv=el('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(A.n,0,12,116,124,2,0,60,64);if(dark){x.globalCompositeOperation='source-in';x.fillStyle='#0c1a12';x.fillRect(0,0,64,64)}return cv})(sprIcon);
+/* portraits cut from the new models */
+const bossFace=(t,a,b,bg)=>()=>{const[c,x]=mk(48,48);c._hd=null;x.drawImage(bossArt(t).n,a,b+26,48,48,0,0,48,48);return framed(c,bg)};
+Object.assign(FBEAST,{'The Hollow Stag':bossFace('treant',68,0,'#24402a'),'The Emberking':bossFace('emberking',34,-4,'#4a1420'),'The Shivering Queen':bossFace('warden',34,-4,'#22406a'),'The Bone Regent':bossFace('bonereg',34,-4,'#2a1c3a')});FALIAS.Pyrrhax='The Emberking';
+Object.assign(ENEMIES.treant,{moves:{slam:.4,volley:.35,rush:.25},col:['#5c5238','#3a3426','#9aff6a']});Object.assign(ENEMIES.warden,{col:['#6a9ad8','#e8fbff','#4af0ff']});ENEMIES.emberking.col=['#7e2424','#ff6a2a','#ffd27a'];ENEMIES.colossus.col=['#321466','#a86ae8','#ff9aff'];ENEMIES.gulpmaw.col=['#6a9438','#3e6028','#c9c47a'];
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
