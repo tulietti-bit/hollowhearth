@@ -603,6 +603,11 @@ body{color:var(--ink)}
 #contb{font-size:34px;line-height:1.05;min-width:min(340px,80vw);padding:15px 34px 13px;border-width:3px;box-shadow:0 6px 0 #7a4212,0 0 34px rgba(255,176,74,.35)}#contb small{display:block;font:600 14.5px/1.25 Inter,system-ui,sans-serif;margin-top:4px;color:#4a2a10}
 #title:has(#contb:not([hidden])) .trow{flex-direction:row;gap:12px;margin-top:8px}#title:has(#contb:not([hidden])) .trow button{min-width:0;margin:0;min-height:42px;padding:6px 16px;font:600 15px/1.2 Inter,system-ui,sans-serif;background:rgba(24,16,14,.82);color:#f3e6cb;border:2px solid var(--line);border-radius:6px;box-shadow:none;opacity:1}
 @media (max-height:350px){#contb{font-size:29px;padding:11px 30px 10px}#title{gap:7px}}
+.made{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}.mtop{display:flex;align-items:center;gap:14px;margin:3px 0 9px 4px}.mtop .mic{border-radius:6px;background:var(--well);flex:none}.mtop .mn{display:block;font:22px/1.1 'Jersey 20',system-ui;letter-spacing:.2px}.mtop small{font-size:14px;color:#d9c7ae}.mtop.pop .mic{animation:mpop .45s ease-out}@keyframes mpop{0%{transform:scale(.3) rotate(-14deg)}65%{transform:scale(1.18)}100%{transform:none}}@media (prefers-reduced-motion:reduce){.mtop.pop .mic{animation:none}}
+.mlab{display:block;font-size:13px;color:#d9c7ae;margin:6px 0 4px}.scs{display:flex;flex-wrap:wrap;gap:5px}.sc{padding:4px 9px;border-radius:5px;font-weight:700;font-size:15.5px;background:var(--well);border:1px solid var(--line)}.sc.bon{color:#ffd27a;border-color:var(--gold)}.made .hint{font-size:13px;margin:8px 0 0}
+.made .det.cmp{position:static;margin:0;max-height:none;overflow:visible}.mrow{position:sticky;bottom:-1px;z-index:4;display:grid;grid-template-columns:1.4fr 1.2fr .7fr;gap:8px;padding:8px 0 4px;background:#1d1613}.mrow:has(.opt:nth-child(2):last-child){grid-template-columns:1.6fr 1fr}.mrow .opt{margin:0;min-height:46px;padding:6px 10px;text-align:center;align-items:center;justify-content:center}.mrow .opt small{font-size:12.5px;line-height:1.2}.mrow .cost{justify-content:center;margin-top:3px;gap:4px}.mrow .cost i{padding:1px 6px;font-size:12.5px}.mst{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 9px;align-items:center}.mst>small{font-size:13.5px;color:#d9c7ae}
+@media (orientation:portrait){.made{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:1fr 1fr!important}.mrow .opt:first-child{grid-column:1/-1}}
+@media (max-height:400px) and (orientation:landscape){.mrow{grid-template-columns:2fr 1.15fr .7fr;padding:6px 0 3px;gap:6px}.mrow .opt{min-height:42px;padding:4px 8px}.mrow .cost{flex-wrap:nowrap;margin-top:2px;gap:3px}.mrow .cost i{padding:0 5px;font-size:11.5px;white-space:nowrap}.mrow .opt small{font-size:11.5px}.made .hint{display:none}.mtop{margin:0 0 7px 3px}}
 </style>
 </head>
 <body>
@@ -1231,7 +1236,7 @@ function jewelMenu(){matCtx=true;const nodes=[el('h3',{text:'Jeweler'}),el('p',{
   nodes.push(opt('Close',null,closePanel));showPanel(nodes,false,true)}
 const ringCost=()=>({gold:50+S.lv*10,crystal:3});
 function ringMenu(){const nodes=[el('h3',{text:'Choose a gem'}),el('p',{text:'Each gem gives a different bonus.'})];
-  for(const k in RINGK){const R0=RINGK[k];nodes.push(opt(R0.gem,'Adds '+({atk:'Attack',def:'Defense',hp:'HP',mp:'MP',cr:'Critical',ev:'Dodge'})[k]+'.',()=>{const c=ringCost();if(!canPay(c))return jewelMenu();pay(c);const it=makeItem('ring',Math.round(PLV()),Math.max(1,rollRarity(1.5)),null,null,k);closePanel();SFX.build();gainItem(it);save()}))}
+  for(const k in RINGK){const R0=RINGK[k];nodes.push(opt(R0.gem,'Adds '+({atk:'Attack',def:'Defense',hp:'HP',mp:'MP',cr:'Critical',ev:'Dodge'})[k]+'.',()=>craftRing(k)))}
   nodes.push(opt('Back',null,jewelMenu));showPanel(nodes)}
 function tavernMenu(){matCtx=true;const nodes=[el('h3',{text:'Hearth & Kettle Tavern'}),el('p',{text:(S.meal?'You already ate the '+MEALS[S.meal].n+'. It lasts until you come home. ':'A hot meal lasts until you come home from your next trip. ')+'You have '+S.gold+' gold'+(S.mats.herb?' and '+S.mats.herb+' Marsh Herb':'')+'.'})];
   for(const k in MEALS){const m=MEALS[k];nodes.push(opt(m.n+(S.meal===k?' (eaten)':''),m.d+'. Costs '+costLine(m.cost)+'.',()=>{pay(m.cost);S.meal=k;const t=st();S.hp=t.mhp;SFX.heal();hud();save();tavernMenu()},!!S.meal||!canPay(m.cost)))}
@@ -2127,7 +2132,7 @@ addEventListener('resize',()=>{FITL.key=''});
 addEventListener('resize',()=>fitCard());try{new MutationObserver(()=>fitCard()).observe(document.getElementById('card'),{childList:true,subtree:true,characterData:true})}catch(e){}
 try{document.fonts&&document.fonts.ready.then(()=>fitCard())}catch(e){}
 function closePanel(){matCtx=false;FITL.key='';matBar();$('panel').hidden=true;busy=!!sayRes;hud();if(S)save()}
-function costText(cost){return Object.entries(cost).map(([k,v])=>v+' '+MATS[k]+' (you have '+(S.mats[k]||0)+')').join(', ')}
+function costText(cost){return Object.entries(cost).map(([k,v])=>v+' '+(k==='gold'?'gold':MATS[k])+' (you have '+(k==='gold'?S.gold:S.mats[k]||0)+')').join(', ')}
 function canPay(cost){return Object.entries(cost).every(([k,v])=>(k==='gold'?S.gold:(S.mats[k]||0))>=v)}
 function pay(cost){for(const[k,v]of Object.entries(cost)){if(k==='gold')S.gold-=v;else S.mats[k]-=v}}
 
@@ -2485,11 +2490,11 @@ const STORY={
   boss:['Mudfoot Mags: Oi! Oakhollow sent a hero? Ha! The boss pays us double for every roof we burn.','Mudfoot Mags: Get them, Gulpmaw!'],
   win:['Old Gulpmaw sinks into the mud. Mudfoot Mags hops off into the reeds, shouting rude words.'],
   clue:{n:'Mags\'s Map',d:'A map of Oakhollow with every building circled. A note in the corner says "Especially the old Fair Grounds."'}},
- spire:{ch:'Three Hundred Torches',goal:'Find out who sold the bandits the torches that burned Oakhollow.',
+ spire:{ch:'Hundreds of Torches',goal:'Find out who sold the bandits the torches that burned Oakhollow.',
   wren:['Wren: The Fair Grounds? We have not held the Harvest Fair in thirty years.','Wren: Those torches came from the Ashen Spire. The Emberking sells fire to anyone with coin. Find out who bought them.'],
-  boss:['The Emberking: Torches? Yes, I sold the Kerchiefs three hundred. Business is business.','The Emberking: Nothing personal, little hero. Now burn!'],
+  boss:['The Emberking: Torches? Yes, I sold the Ashen Hand hundreds of torches. Business is business.','The Emberking: Nothing personal, little hero. Now burn!'],
   win:['The Emberking crumbles into cooling stone. His order book survives the heat.'],
-  clue:{n:'Torch Order',d:'"300 torches. Bill to H.P., at the end of the Old Farm Road." Who is H.P.?'}},
+  clue:{n:'Torch Order',d:'"Hundreds of torches. Bill to H.P., at the end of the Old Farm Road." Who is H.P.?'}},
  grotto:{ch:'The Smugglers\' Cove',goal:'Search the bandits\' supply cave in Saltmere Grotto.',
   wren:['Wren: H.P.... that tickles a memory, but my memory is old and ticklish.','Wren: Smugglers bring the gang\'s supplies into Saltmere Grotto. Old Clawmother guards their crates.'],
   boss:['Crates stamped with red kerchiefs fill the cave. Old Clawmother sits on them like eggs.','She snaps her claws. Someone has clearly been feeding her very well.'],
@@ -2547,11 +2552,11 @@ Object.assign(STORY.marsh,{ch:'Mudfoot Mags',goal:'Defeat Mudfoot Mags, the band
   boss:['Mudfoot Mags: Oakhollow sent a hero? Our patron pays double for every roof we burn.','Mudfoot Mags: Get them, Gulpmaw!'],
   win:['Old Gulpmaw sinks into the mud. Mudfoot Mags escapes into the reeds, swearing revenge.'],
   clue:{n:'Mags\'s Map',d:'A map of Oakhollow with every building circled. A note in the corner says "Especially the old Fair Grounds."'}});
-Object.assign(STORY.spire,{ch:'Three Hundred Torches',goal:'Find out who sold the bandits the torches that burned Oakhollow.',
+Object.assign(STORY.spire,{ch:'Hundreds of Torches',goal:'Find out who sold the bandits the torches that burned Oakhollow.',
   wren:['Wren: The Fair Grounds? We have not held the Harvest Fair in thirty years.','Wren: Those torches came from the Ashen Spire. The Emberking sells fire to anyone with coin. Find out who bought them.'],
-  boss:['The Emberking: Torches? Yes, I sold the Ashen Hand three hundred. Business is business.','The Emberking: Nothing personal, hero. Now burn!'],
+  boss:['The Emberking: Torches? Yes, I sold the Ashen Hand hundreds of torches. Business is business.','The Emberking: Nothing personal, hero. Now burn!'],
   win:['The Emberking crumbles into cooling stone. His order book survives the heat.'],
-  clue:{n:'Torch Order',d:'"300 torches. Bill to H.P., at the end of the Old Farm Road." Who is H.P.?'}});
+  clue:{n:'Torch Order',d:'"Hundreds of torches. Bill to H.P., at the end of the Old Farm Road." Who is H.P.?'}});
 Object.assign(STORY.grotto,{ch:'The Smugglers\' Cove',goal:'Search the bandits\' supply cave in Saltmere Grotto.',
   wren:['Wren: H.P.... I know those letters from somewhere, long ago. I cannot place them.','Wren: Smugglers bring the gang\'s supplies into Saltmere Grotto. Old Clawmother guards their crates.'],
   boss:['Crates marked with black handprints fill the cave. Old Clawmother crouches over them.','She snaps her claws. Someone has been feeding her well.'],
@@ -2930,7 +2935,7 @@ function hasAff(e,k){return!!(e.aff&&e.aff.includes(k))}
 function eliteName(e){return(e.aff||[]).map(k=>EAFF[k].n).join(' ')}
 function tickBlasts(dt){if(!W.blasts)return;for(let i=W.blasts.length-1;i>=0;i--){const b=W.blasts[i];b.t-=dt;if(R()<.5)FX.push({x:b.x+ri(-6,6),y:b.y-ri(0,6),vx:0,vy:-14,life:.3,age:0,c:pick(['#ff6a2a','#ffd27a']),g:0});
   if(b.t<=0){W.blasts.splice(i,1);burst(b.x,b.y-4,26,['#ff8a2c','#ffd27a','#e0472a','#3a2010'],100,.5);SFX.boom();shake(5);
-    if(dist(H.x,H.y,b.x,b.y)<b.r){hurtHero({atk:b.atk,x:b.x,y:b.y,type:b.type},1.3);if(busy||mode!=='world')return}}}}
+    if(dist(H.x,H.y,b.x,b.y)<b.r){hurtHero({atk:b.atk,x:b.x,y:b.y,type:b.type},1.3,'blast');if(busy||mode!=='world')return}}}}
 function ell(x,y,r,fill,line){g.beginPath();g.ellipse(x,y,r,r*.55,0,0,7);if(fill){g.fillStyle=fill;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=1;g.stroke()}}
 function lane(x,y,ux,uy,len,w,p){g.save();g.translate(x,y);g.rotate(Math.atan2(uy,ux));g.fillStyle='rgba(255,60,40,'+(.12+.22*p).toFixed(2)+')';g.fillRect(0,-w/2,len,w);
   g.fillStyle='rgba(255,90,60,.55)';g.fillRect(0,-w/2,len,1);g.fillRect(0,w/2-1,len,1);g.fillStyle='rgba(255,90,60,'+(.25+.4*p).toFixed(2)+')';g.fillRect(0,-w/2,Math.round(len*p),w);g.restore()}
@@ -2962,16 +2967,16 @@ function mkEnemy0(type,x,y,fi){const D=ENEMIES[type],boss=!!D.boss,zi=EZ(type),m
 function spawnNear(type,x,y,n){const out=[];for(let i=0;i<n;i++){const a=R()*6.28,d=14+R()*16;let px2=x+Math.cos(a)*d,py2=y+Math.sin(a)*d;if(solidPx(px2,py2-3)){px2=x;py2=y}
   const e=mkEnemy(type,px2,py2,W.fi||0);e.st='chase';e.aggro=true;e.cd=.8;e.minion=true;W.ents.push(e);out.push(e);burst(px2,py2-6,8,['#ffffff','#b9c4a8'],40,.4)}return out}
 function enterZone(z,fi){if(!z.hollow)HFL=0;
-  const f=z.floors[fi],w=34,h=34,m=[...Array(h)].map(()=>Array(w).fill('#')),rooms=[];
+  const f=z.floors[fi],w=34,h=34;let m,rooms,ord,s,e;for(let AT=0;AT<80;AT++){m=[...Array(h)].map(()=>Array(w).fill('#'));rooms=[];
   for(let t=0;t<300&&rooms.length<(z.hollow?6:8);t++){const rw=ri(5,9),rh=ri(4,7),x=ri(1,w-rw-2),y=ri(1,h-rh-2);
     if(rooms.some(r=>x<r.x+r.w+2&&x+rw+2>r.x&&y<r.y+r.h+2&&y+rh+2>r.y))continue;rooms.push({x,y,w:rw,h:rh,cx:x+(rw>>1),cy:y+(rh>>1)})}
-  const ord=[rooms.shift()];while(rooms.length){const l=ord[ord.length-1];let bi=0,bd=1e9;rooms.forEach((r,i)=>{const d=Math.abs(r.cx-l.cx)+Math.abs(r.cy-l.cy);if(d<bd){bd=d;bi=i}});ord.push(rooms.splice(bi,1)[0])}
+  ord=[rooms.shift()];while(rooms.length){const l=ord[ord.length-1];let bi=0,bd=1e9;rooms.forEach((r,i)=>{const d=Math.abs(r.cx-l.cx)+Math.abs(r.cy-l.cy);if(d<bd){bd=d;bi=i}});ord.push(rooms.splice(bi,1)[0])}
   ord.forEach(r=>{for(let j=r.y;j<r.y+r.h;j++)for(let i=r.x;i<r.x+r.w;i++)m[j][i]='.'});
   const dig=(x,y)=>{if(m[y][x]==='#')m[y][x]='.';if(y+1<h-1&&m[y+1][x]==='#')m[y+1][x]='.';if(x+1<w-1&&m[y][x+1]==='#')m[y][x+1]='.'};// trails two tiles wide
   for(let i=1;i<ord.length;i++){const a=ord[i-1],b=ord[i];let x=a.cx,y=a.cy;
     if(R()<.5){while(x!==b.cx){dig(x,y);x+=Math.sign(b.cx-x)}while(y!==b.cy){dig(x,y);y+=Math.sign(b.cy-y)}}
     else{while(y!==b.cy){dig(x,y);y+=Math.sign(b.cy-y)}while(x!==b.cx){dig(x,y);x+=Math.sign(b.cx-x)}}dig(x,y)}
-  const s=ord[0];let e=ord[ord.length-1];if(f.boss){e=growArena(m,farRoom(m,ord,s,w,h),w,h)}m[s.cy][s.cx]='<';
+  s=ord[0];e=ord[ord.length-1];if(f.boss){e=growArena(m,farRoom(m,ord,s,w,h),w,h);if(arenaGap(m,s,e,w,h)<26-Math.floor(AT/20)*3)continue}break}m[s.cy][s.cx]='<';
   const ents=[],used=new Set([s.cx+','+s.cy,(s.cx+1)+','+s.cy]);
   const free=r=>{for(let t=0;t<40;t++){const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1),k=x+','+y;if(m[y][x]==='.'&&!used.has(k)&&!(f.boss&&x>=e.x-1&&x<=e.x+e.w&&y>=e.y-1&&y<=e.y+e.h)){used.add(k);return[x,y]}}return null};
   const mkE=(type,tx,ty)=>mkEnemy(type,tx*16+8,ty*16+12,fi);
@@ -3032,14 +3037,14 @@ function hitEnemy(e,mult,kind,kbx,kby,forceCrit){
   if(e.boss&&!W.boss)engageBoss(e);if(e.boss)bossBar();
   pathHit(e,n,crit,kind);if(e.hp<=0&&!e.dead)killEnemy(e);
 }
-function hurtHero(e,mult){
+function hurtHero(e,mult,av){
   if(mode==='world'&&!busy&&S.hp>0&&pathBlock(e))return false;
   if(H.inv>0||H.guard>0||H.roll>0||busy||mode!=='world'||S.hp<=0)return false;const t=st();
   if(R()<t.ev){pop('MISS',H.x,H.y-22,'#9fd4e6');SFX.miss();H.inv=.3;return false}
   if(pathChance())return false;
-  let n=Math.max(1,Math.round(dmgIn(e.atk*(e.rage?1.25:1),t.def,mult,e)*(1-tf('dmgTaken'))*(1-(mealFx().dmgTaken||0))*pathTaken(e)));n=pathSoak(n);if(n<=0){H.inv=.5;H.flash=0;SFX.hit();return false}
+  let n=Math.max(1,Math.round(dmgIn(e.atk*(e.rage?1.25:1),t.def,mult,e)*(1-tf('dmgTaken'))*(1-(mealFx().dmgTaken||0))*pathTaken(e)));if(av)n=avoidHit(n,av,e,t.mhp,(1-tf('dmgTaken'))*(1-(mealFx().dmgTaken||0)));n=pathSoak(n);if(n<=0){H.inv=.5;H.flash=0;SFX.hit();return false}
   if(tf('manaShield')){const m=Math.min(Math.floor(S.mp),Math.round(n*.25));S.mp-=m;n-=m;if(m)pop('-'+m,H.x+10,H.y-14,'#9fd4e6')}
-  if(W.boss)W.bossHit=1;S.hp-=n;H.inv=.7;H.flash=.25;shake(3);
+  if(W.boss)W.bossHit=1;S.hp-=n;H.inv=.7;H.flash=.25;shake(n>t.mhp*.2?6:3);
   if(tf('hurtRage'))H.nextCrit=1;if(tf('thorns')&&e&&!e.dead&&W.ents.includes(e)&&S.hp>0){hitEnemy(e,tf('thorns'),'phys',0,0);burst(e.x,e.y-8,5,['#ffd27a','#ffffff'],30,.3)}
   if(tf('secondWind')&&!W.sw&&S.hp>0&&S.hp<t.mhp*.3){W.sw=1;const hh=Math.round(t.mhp*.35);S.hp+=hh;pop('+'+hh,H.x,H.y-32,'#7be07b');toast('Second Wind!');SFX.heal()}
   const dx=H.x-e.x,dy=H.y-e.y,d=Math.hypot(dx,dy)||1;H.kx=dx/d*130;H.ky=dy/d*130;
@@ -3249,7 +3254,7 @@ function updEnemy(e,dt){
       if(e.t<=0&&D.ai==='ranged'){e.cd=D.cd;e.st='chase';e.side=R()<.5?-1:1;const sp=95;PROJ.push({x:e.x,y:e.y-8-(e.z||0),vx:nx*sp,vy:ny*sp,life:1.6,from:'enemy',kind:D.shot||'thorn',src:e,mult:1,r:3,ghost:!!D.fly});SFX.zap();break}
       if(e.t<=0){if(D.ai==='melee'){e.lunge=.15;e.cd=D.cd;e.st='chase';if(d<D.range+8)hurtHero(e,1)}else{e.st='dash';e.t=D.ai==='charge'?.55:.45;e.hitDone=false}}break;
     case'dash':e.t-=dt;{const hit=moveBody(e,e.lx*D.dash*dt,e.ly*D.dash*dt,fly);
-      if(!e.hitDone&&dist(e.x,e.y,H.x,H.y)<11){e.hitDone=true;hurtHero(e,D.ai==='charge'?1.6:1.3)}
+      if(!e.hitDone&&dist(e.x,e.y,H.x,H.y)<11){e.hitDone=true;hurtHero(e,D.ai==='charge'?1.6:1.3,D.ai==='charge'?'charge':'swoop')}
       if(D.ai==='charge'&&R()<.5)FX.push({x:e.x,y:e.y,vx:0,vy:-6,life:.3,age:0,c:'#b38f55',g:0});
       if(hit||e.t<=0){e.cd=D.cd;e.st=D.ai==='swoop'?'retreat':'chase';e.t=.6;if(hit&&D.ai==='charge'){burst(e.x,e.y-6,6,['#b38f55'],40,.4);e.cd+=.6}}}break;
     case'retreat':e.t-=dt;moveBody(e,-nx*D.spd*dt,-ny*D.spd*dt,true);if(e.t<=0)e.st='chase';break;
@@ -3266,14 +3271,14 @@ function updBoss(e,dt){
   const rest=()=>{e.act=null;e.timer=e.rage?1.3:2.1};
   if(e.act){e.at-=dt;
     if((e.act==='slam'||e.act==='leap')&&e.at<=0){if(e.act==='leap'){e.x=clamp(e.sx,16,W.w*16-16);e.y=clamp(e.sy,20,W.h*16-8)}
-      burst(e.sx,e.sy,26,col,90,.5);SFX.boom();buzz(60);shake(e.act==='leap'?7:5);if(dist(H.x,H.y,e.sx,e.sy)<sR)hurtHero(e,1.5);rest()}
+      burst(e.sx,e.sy,26,col,90,.5);SFX.boom();buzz(60);shake(e.act==='leap'?7:5);if(dist(H.x,H.y,e.sx,e.sy)<sR)hurtHero(e,1.5,'slam');rest()}
     else if(e.act==='volley'&&e.at<=0){const sh=D.shots||[10,16],n=e.rage?sh[1]:sh[0],o=R();for(let i=0;i<n;i++){const a=(i/n+o)*6.283;PROJ.push({x:e.x,y:e.y-14,vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:2.2,from:'enemy',kind:D.shot||'thorn',src:e,mult:.8,r:3})}SFX.spin();rest()}
     else if(e.act==='summon'){if(R()<.4)FX.push({x:e.x+ri(-16,16),y:e.y-ri(0,24),vx:0,vy:-16,life:.5,age:0,c:col[2],g:0});
       if(e.at<=0){const alive=W.ents.filter(m=>m.minion&&!m.dead).length,n=Math.max(0,Math.min(e.rage?3:2,4-alive));if(n){spawnNear(D.minion,e.x,e.y,n);toast(ENEMIES[D.minion].n+(n>1?'s':'')+' join the fight')}rest()}}
     else if(e.act==='rush'){if(!e.rushing){if(R()<.4)FX.push({x:e.x+ri(-10,10),y:e.y,vx:ri(-10,10),vy:-10,life:.4,age:0,c:col[0],g:0});
         if(e.at<=0){const dx=H.x-e.x,dy=H.y-e.y,dd=Math.hypot(dx,dy)||1;e.lx=dx/dd;e.ly=dy/dd;e.rushing=.75;e.hitDone=false}}
       else{e.rushing-=dt;const hit=moveBody(e,e.lx*210*dt,e.ly*210*dt);if(R()<.6)FX.push({x:e.x,y:e.y,vx:0,vy:-6,life:.3,age:0,c:col[0],g:0});
-        if(!e.hitDone&&dist(e.x,e.y,H.x,H.y)<22){e.hitDone=true;hurtHero(e,1.4);if(busy)return}
+        if(!e.hitDone&&dist(e.x,e.y,H.x,H.y)<22){e.hitDone=true;hurtHero(e,1.4,'rush');if(busy)return}
         if(hit||e.rushing<=0){e.rushing=0;if(hit){burst(e.x,e.y-8,12,col,60,.4);SFX.boom();shake(4)}rest()}}}
     else if(e.act==='heal'){if(R()<.5)FX.push({x:e.x+ri(-14,14),y:e.y-ri(0,30),vx:0,vy:-20,life:.6,age:0,c:'#7be07b',g:0});if(e.at<=0){e.hp=Math.min(e.mhp,e.hp+D.heal);pop('+'+D.heal,e.x,e.y-40,'#7be07b');bossBar();e.act=null;e.timer=1.5}}
     return}
@@ -3290,7 +3295,7 @@ function updBoss(e,dt){
 function updProj(dt){for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];if(!p)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;let gone=p.life<=0||(!p.ghost&&solidPx(p.x,p.y+4));
   if(p.kind==='fire'&&R()<.8)FX.push({x:p.x,y:p.y,vx:ri(-8,8),vy:ri(-8,8),life:.3,age:0,c:pick(['#ff8a2c','#ffd27a','#e0472a']),g:0});
   if(p.from==='hero'){if(!gone&&!p.meteor)for(const e of W.ents){if(e.type==='elder'||e.dead)continue;if(dist(e.x,e.y-(e.boss?14:6),p.x,p.y)<p.r+e.r){if(p.hits&&p.hits.has(e))continue;if(HITK[p.kind]){HITP=p;hitEnemy(e,p.mult*(tf('farDmg')&&p.kind==='arrow'&&dist(e.x,e.y,H.x,H.y)>90?1+tf('farDmg'):1),'phys',p.vx/150,p.vy/150);HITP=null;pathSun(e,p);if(p.stun&&!e.dead&&!e.boss)e.stun=Math.max(e.stun||0,p.stun);if(p.kind==='hex')curse(e);if(p.pierce>0){p.pierce--;(p.hits=p.hits||new Set()).add(e);break}}gone=true;break}}}
-  else if(!gone&&dist(H.x,H.y-6,p.x,p.y)<p.r+5){PROJ.splice(i,1);hurtHero(p.src,p.mult);if(mode!=='world'||busy||W.kind!=='zone')return;continue}
+  else if(!gone&&dist(H.x,H.y-6,p.x,p.y)<p.r+5){PROJ.splice(i,1);hurtHero(p.src,p.mult,p.src&&p.src.boss?'bshot':'shot');if(mode!=='world'||busy||W.kind!=='zone')return;continue}
   if(gone){PROJ.splice(i,1);if(p.kind==='fire'){SFX.boom();if(p.meteor)shake(6);else if(tf('meteor'))PROJ.push({x:p.x,y:p.y-110,ty:p.y,vx:0,vy:110/.55,life:.55,from:'hero',kind:'fire',meteor:true,ghost:true,mult:(p.mult||1)*2.5,br:(p.br||26)*1.8,r:9});burst(p.x,p.y,Math.round(22*(p.br||26)/26),['#ff8a2c','#ffd27a','#e0472a','#7a2a10'],90*(p.br||26)/26,.5);
       for(const e of W.ents.slice()){if(e.type==='elder')continue;const dx=e.x-p.x,dy=e.y-6-p.y,d=Math.hypot(dx,dy)||1;if(d<(p.br||26)+e.r)hitEnemy(e,p.mult||1,'fire',dx/d,dy/d)}}
     else burst(p.x,p.y,4,PCOL[p.kind]||['#9fd4ff','#ffffff'],30,.25)}}}
@@ -3369,7 +3374,7 @@ function nextStep(id){const s=bst(id);return s<3?PLAN[id].steps[s]:null}
 function canStep(id){const st=nextStep(id);return!!st&&canPay(st[1])}
 const projName=id=>BUILDINGS[id].n;
 const readyProj=()=>Object.keys(PLAN).find(id=>projOpen(id)&&canStep(id));
-function needText(c){return Object.entries(c).map(([k,v])=>v+' '+MATS[k]+' (you have '+(S.mats[k]||0)+')').join(', ')}
+function needText(c){return Object.entries(c).map(([k,v])=>v+' '+(k==='gold'?'gold':MATS[k])+' (you have '+(k==='gold'?S.gold:S.mats[k]||0)+')').join(', ')}
 function projectMenu(id){matCtx=true;const P=PLAN[id],st=nextStep(id),who=NPCDEF[P.who].n,s=bst(id);if(!st)return closePanel();
   const ok=canPay(st[1]),miss=Object.keys(st[1]).find(k=>(S.mats[k]||0)<st[1][k]);
   showPanel([el('h3',{text:'Rebuild the '+projName(id)}),el('p',{text:BUILDINGS[id].d}),
@@ -3711,7 +3716,7 @@ function craftMenu(src){matCtx=true;const ring=src==='jewel',back=ring?jewelMenu
 function setMenu(src,id){const ring=src==='jewel',B=SETS[id],slots=ring?['ring']:['weapon','head','body','feet'];
   const nodes=[el('h3',{text:B.n+' set'}),el('p',{className:'sub',text:'2 worn: '+B.b2.d+'. 4 worn: '+B.b4.d+'. You have '+S.gold+' gold.'})];
   for(const slot of slots){const c=setCost(id,slot),ok=canPay(c)&&S.inv.length<BAGMAX;
-    const o=opt('Craft '+B.n+' '+(slot==='ring'?'Band':((GNOUN[S.cls]||GNOUN.warrior)[slot])),costText(c).replace(/ \(you have/g,' (have'),()=>{if(!canPay(c))return;pay(c);const it=makeSetItem(id,slot);SFX.build();gainItem(it);save();setMenu(src,id)},!ok);
+    const o=opt('Craft '+B.n+' '+(slot==='ring'?'Band':((GNOUN[S.cls]||GNOUN.warrior)[slot])),costText(c).replace(/ \(you have/g,' (have'),()=>craftSet(src,id,slot),!ok);
     o.classList.add('mini');nodes.push(o)}
   if(S.inv.length>=BAGMAX)nodes.push(el('p',{className:'hint bad',text:'Your bag is full. Sell or salvage something first.'}));
   if(!ring)nodes.push(el('p',{className:'hint',text:'The ring for this set is made at the Jeweler.'}));
@@ -5313,6 +5318,35 @@ finishProj=(o=>function(id){const r=o(id);placeNPCs();return r})(finishProj);
 /* ----- title screen: Continue names your hero ----- */
 function contInfo(){try{const b=$('contb'),s=loadSave();b.textContent='Continue';if(s)b.append(el('small',{text:s.name+', level '+s.lv+' '+RACES[s.race].n+' '+CLASSES[s.cls].n}))}catch(e){console.error(e)}}
 contInfo();
+/* ----- crafting: a pop-up that shows exactly what you made ----- */
+let MADE=null,CRAFTING=false;
+WHO.unshift([/^Fresh from the forge/,'Bram','Still warm. Mind your fingers.'],[/^Fresh from the jeweler/,'Gilda','Now that one has a sparkle to it.']);
+lootFanfare=(o=>function(it){if(CRAFTING){try{arp(['E5','A5','C#6','E6'].slice(0,2+Math.min(2,it.r)),.07,'triangle',.12)}catch(e){}return}o(it)})(lootFanfare);
+closePanel=(o=>function(){MADE=null;return o()})(closePanel);
+equip=(o=>function(it,key,quiet){if(MADE&&MADE.it===it&&!quiet){o(it,key,true);save();return madeShow()}return o(it,key,quiet)})(equip);
+function madeItem(it,m){CRAFTING=true;try{gainItem(it)}finally{CRAFTING=false}hideWear();SFX.build();save();MADE={...m,it};madeShow(true)}
+function bagFull(){if(S.inv.length<BAGMAX)return false;toast('Your bag is full. Sell or salvage something first.');SFX.err();return true}
+function craftRing(k){const c=ringCost();if(!canPay(c))return jewelMenu();if(bagFull())return;pay(c);madeItem(makeItem('ring',Math.round(PLV()),Math.max(1,rollRarity(1.5)),null,null,k),{jewel:1,cost:ringCost,again:()=>craftRing(k),back:jewelMenu})}
+function craftSet(src,id,slot){const c=setCost(id,slot);if(!canPay(c)||bagFull())return;pay(c);madeItem(makeSetItem(id,slot),{jewel:src==='jewel',cost:()=>setCost(id,slot),again:()=>craftSet(src,id,slot),back:()=>setMenu(src,id)})}
+function madeShow(fresh){const m=MADE,it=m.it,base=baseStats(it.slot,it.lvl,it.r,it.k),all=itemStats(it),bonus={},worn=!!wornKey(it);matCtx=false;for(const k in all){const d=all[k]-(base[k]||0);if(d>.001)bonus[k]=d}
+  const nm=el('b',{className:'mn',text:itemName(it)});nm.style.color=RARITY[it.r].c;const ic=iconEl(it,60);ic.classList.add('mic');ic.style.boxShadow='0 0 0 2px '+RARITY[it.r].c+',0 0 26px '+RARITY[it.r].c+'66';
+  const chip=(k,v,c)=>el('span',{className:'sc '+c,text:fmtStat(k,v)}),bk=Object.keys(STATN).filter(k=>bonus[k]);
+  const left=el('div',{className:'mleft'},[el('div',{className:'mtop'+(fresh?' pop':'')},[ic,el('div',null,[nm,el('small',{text:RARITY[it.r].n+' '+KINDN[it.slot].toLowerCase()+', level '+it.lvl})])]),
+    el('div',{className:'mst'},[el('small',{text:'Base'}),el('div',{className:'scs'},Object.keys(STATN).filter(k=>base[k]).map(k=>chip(k,base[k],'main'))),
+      el('small',{text:'Bonus'}),el('div',{className:'scs'},bk.length?bk.map(k=>chip(k,bonus[k],'bon')):[el('span',{className:'sc',text:'None this time'})])]),
+    el('p',{className:'hint',text:'Bonus stats are random every time you craft.'})]);
+  const box=detailBox(it);box.querySelector('.ih')&&box.firstChild.remove();const own=box.querySelector('.own');if(own)own.remove();const ac=box.querySelector('.acts');if(ac)ac.remove();if(worn)box.prepend(el('div',{className:'vd up',text:'You are wearing this now.'}));
+  const c=m.cost(),ok=canPay(c)&&S.inv.length<BAGMAX,ag=opt('Make another',null,m.again,!ok);ag._dr=1;ag.append(chipRow(Object.entries(c)));if(ok)ag.classList.add('go');
+  const done=opt('Done',null,()=>{const b=m.back;MADE=null;b()}),row=[ag];if(!worn){const sm=salvageMats(it);let arm=false;const sv=opt('Salvage it',null,()=>{if(it.r>=2&&!arm){arm=true;sv.querySelector('span').textContent='Tap again to salvage';sv.classList.add('warn');return}salvage(it,false);SFX.build();hud();save();const b=m.back;MADE=null;b()});sv._dr=1;sv.append(el('small',{text:'For '+costLine(sm)}));row.push(sv)}row.push(done);
+  showPanel([el('h3',{text:m.jewel?'Fresh from the jeweler':'Fresh from the forge'}),el('div',{className:'made'},[left,el('div',null,[box])]),el('div',{className:'mrow'},row)],true,!fresh)}
+/* ----- hits you could have dodged hurt: [times, least share of HP, most share of HP] ----- */
+const AVOID={slam:[2.2,.32,.55],rush:[1.9,.26,.48],blast:[1.8,.24,.45],charge:[1.5,.2,.38],swoop:[1.4,.14,.3],shot:[1.4,.12,.26],bshot:[1.5,.12,.28]};
+function avoidHit(n,av,e,mhp,red){const A=AVOID[av];if(!A)return n;let k=1;if(!HFL&&!(W&&W.heroic)){const z=W&&W.zone;k=clamp(1-(S.lv-(z&&z.ilv||1)-8)*.03,.75,1)}
+  if(!S.tipAv){S.tipAv=1;setTimeout(()=>logLine('That was a big hit. Red circles, charges and shots can be dodged!','#ffb04a'),500)}
+  return Math.max(n,Math.round(Math.min(A[2]*mhp*Math.max(k,.6),Math.max(n*(1+(A[0]-1)*k),A[1]*mhp*red*k))))}
+/* ----- boss rooms keep their distance from the way in ----- */
+function arenaGap(m,s,e,w,h){const D=[...Array(h)].map(()=>Array(w).fill(-1)),Q=[[s.cx,s.cy]];D[s.cy][s.cx]=0;const inA=(x,y)=>x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h;if(inA(s.cx,s.cy))return 0;
+  const dx=Math.max(e.x-s.cx,0,s.cx-(e.x+e.w-1)),dy=Math.max(e.y-s.cy,0,s.cy-(e.y+e.h-1)),air=Math.hypot(dx,dy);for(let i=0;i<Q.length;i++){const[x,y]=Q[i];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(!m[Y]||m[Y][X]==null||m[Y][X]==='#'||D[Y][X]>=0)continue;D[Y][X]=D[y][x]+1;if(inA(X,Y))return Math.min(D[Y][X],air*2);Q.push([X,Y])}}return 0}
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
