@@ -2466,7 +2466,7 @@ function placeHero(tx,ty,dir){H.x=tx*16+8;H.y=ty*16+12;H.dir=dir;H.fx=0;H.fy=dir
 function enterVillage(first){HEROIC=0;HFL=0;TFX=null;
   W=makeVillage();placeNPCs();wxInit(rollWeather('village'));villageLights();clearWorld();renderMapImage();heroLook();
   placeHero(15,first?16:2,first?'u':'d');mode='world';$('title').hidden=true;showGameUI(true);setCtl();hud();save();music('village');
-  if(first)talk(['You reach Oakhollow days after the raid. Smoke still rises from the ruins. An old woman waves you over from the campfire, under the great oak.','Drag on the '+(CTL.lefty?'right':'left')+' side of the screen to walk. Use the gold button to talk and interact.']);
+  if(first)talk(['You reach Oakhollow days after the raid. Smoke still rises from the ruins. An old woman waves you over from the campfire by the pond.','Drag on the '+(CTL.lefty?'right':'left')+' side of the screen to walk. Use the gold button to talk and interact.']);
   else toast('Oakhollow');
   if(S.refund){delete S.refund;save();setTimeout(()=>logLine('The village defenses were taken down. Their materials are back in your stores.','#ffd27a'),900)}
   lifeHome();
@@ -3084,7 +3084,7 @@ function gainXP(n){if(S.lv>=LVCAP){S.xp=0;return}S.xp+=n;while(S.lv<LVCAP&&S.xp>
 /* ----- v8 polish: time of day, weather, footsteps ----- */
 const DAYLEN=20*60;// one full day in the village every 20 minutes
 function tod(){const s=Date.now()/1000;return((s/DAYLEN*24)+9)%24}
-const TODK=[[0,[70,80,140],.95],[4.5,[80,86,146],.92],[6,[220,160,160],.74],[7.5,[230,198,160],.62],[17,[230,198,160],.62],[18.6,[232,150,110],.7],[20,[130,110,160],.85],[21.5,[70,80,140],.95],[24,[70,80,140],.95]];
+const TODK=[[0,[128,138,190],.95],[4.5,[134,140,190],.92],[6,[220,160,160],.74],[7.5,[230,198,160],.62],[17,[230,198,160],.62],[18.6,[232,150,110],.7],[20,[172,150,178],.85],[21.5,[128,138,190],.95],[24,[128,138,190],.95]];
 function todMix(){const h=tod();let i=0;while(i<TODK.length-2&&TODK[i+1][0]<=h)i++;const a=TODK[i],b=TODK[i+1],k=(h-a[0])/((b[0]-a[0])||1);
   const c=a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*k));return{c,la:a[2]+(b[2]-a[2])*k,night:Math.max(0,Math.min(1,(a[2]+(b[2]-a[2])*k-.62)/.33))}}
 function nightF(){return W&&W.kind==='village'?todMix().night:0}
@@ -3435,7 +3435,7 @@ function drawNode(n,cx,cy,now){if(Math.hypot(n.x/16-H.x/16,n.y/16-H.y/16)>LIGHT+
   shadow(x,y,10);{const sp=nodeSpr(n.m,!n.left,W.theme);g.drawImage(sp,x-8,y+2-sp.height)}
   if(n.left&&Math.floor(now/900+n.x)%5===0){g.fillStyle='#fff6c8';const k=Math.floor(now/120)%3;g.fillRect(x+3-k,y-15+k,1,1)}}
 SFX.gather=()=>{noise(.12,.35,0,1400,'bandpass');tone(330,.08,'triangle',.1)};
-function drawMood(cx,cy,now){const M=todMix(),wx=W.wx&&W.wx.k;let c=M.c;if(wx==='rain')c=c.map(v=>Math.round(v*.82));g.save();g.globalCompositeOperation='multiply';g.fillStyle='rgb('+c.join(',')+')';g.fillRect(-1,-1,VW+2,VH+2);
+function drawMood(cx,cy,now){const M=todMix(),wx=W.wx&&W.wx.k;let c=M.c;if(wx==='rain')c=c.map(v=>Math.round(v*(.82+.12*M.night)));g.save();g.globalCompositeOperation='multiply';g.fillStyle='rgb('+c.join(',')+')';g.fillRect(-1,-1,VW+2,VH+2);
   g.globalCompositeOperation='lighter';const G=glowSpr();
   if(G&&M.night>.2){g.globalAlpha=.12*M.night;g.drawImage(G,Math.round(H.x-cx)-40,Math.round(H.y-cy)-46,80,80)}
   if(G)for(const l of W.lights){const x=l.x-cx,y=l.y-cy;if(x<-60||y<-60||x>VW+60||y>VH+60)continue;const fl=l.f?1+.07*Math.sin(now/90+l.x)+.04*Math.sin(now/37+l.y):1,r=Math.round(l.r*fl*(1+.1*M.night));g.globalAlpha=Math.min(.5,M.la*.55);g.drawImage(G,x-r,y-r,r*2,r*2)}
@@ -5721,7 +5721,7 @@ const K={
  lamps:(x,y,w)=>{for(let i=0;i<w;i++){const d=Math.sin(i/w*Math.PI)*7;P('#3a2a20',x+i,y+d,1,1);if(i%9===4){P('#ffbf5a',x+i-1,y+d+1,3,3);P('#fff3c4',x+i,y+d+1,1,1)}}},
 };
 return{K,use(x,p){X=x;PH=p||0}}})();
-const TOWN={w:62,h:37,full:0};Object.assign(CAMP,[30,21]);
+const TOWN={w:62,h:37,full:0};Object.assign(CAMP,[33,30]);
 for(const[k,x,y]of[['smithy',18,8],['store',34,8],['hall',16,13],['apoth',16,20],['jewel',34,24],['tavern',17,23]])BUILDINGS[k].at=[x,y];
 for(const[k,x,y]of[['bram',21,10],['pip',33,23],['horace',12,13],['tobin',37,10],['holt',19,15],['fennel',19,22],['gilda',37,26],['marigold',19,25]])NPCDEF[k].at=[x,y];
 // how far the town has come back: every rebuilt shop and every cleared place counts
@@ -5733,7 +5733,7 @@ const TOBJ=[['oak',30,17.8,0,1.25],['guild',20.6,5.8,8],['library',33.7,5.9,0],[
  ['treehouse',51,11,0],['treehouse',56,14.8,0],['treehouse',50.8,16.4,0],['stage',18.4,33.4,'end'],['lamps',17,29.8,'end',110],['stall',15,32,'end',0],['stall',15,34.2,'end',3],['stall',24.6,31.8,'end',1],['stall',26.4,34,'end',2],
  ['stall',22.2,16.2,2,4],['stall',22.2,18.6,1,0],['stall',22.8,21,3,2],['stall',25.4,22.8,5,1],['stall',35.4,16.2,4,3],['stall',35.6,18.6,1,1],['stall',35,21,6,4],['stall',32.6,20.2,7,0],['statue',32,27.4,'end'],['fountain',12.3,18.7,0],
  ['watch',27,5.2,0],['watch',31.2,5.2,3],['watch',2.6,21.6,5],['wind',57.6,33.4,0],['boat',42.6,31.6,0],['boat',46.6,33.4,2],['boat',51.6,30,6],
- ['home',3.6,24.4,0,1],['home',7.4,24.6,3,3],['home',3.6,28,5,4],['home',7.4,28.2,0,0],['tall',10.2,33.6,7,1],['home',5,32.4,2,2],['tall',33.4,33,4,0],['home',39.8,25,0,3],['tall',25.2,27.4,6,2],['tall',15.4,28.4,2,3],['home',56.6,24.4,0,1],['home',56.4,28,1,5]];
+ ['home',3.6,24.4,0,1],['home',7.4,24.6,3,3],['home',3.6,28,5,4],['home',7.4,28.2,0,0],['tall',10.2,33.6,7,1],['home',5,32.4,2,2],['tall',21.8,28,4,0],['home',39.8,25,0,3],['tall',25.2,27.4,6,2],['tall',15.4,28.4,2,3],['home',56.6,24.4,0,1],['home',56.4,28,1,5]];
 const TNEW={guild:'The Guildhall is open again.',bakery:'The Bakery is open again. You can smell the bread.',bath:'The Bathhouse is steaming again.',green:'The Greenhouse has new glass.',stage:'The Harvest Fair is back. The stage is up at the Fair Grounds.',statue:'Oakhollow has put up a statue of you.'};
 const TSPOT=[
  ['oak',30,18.4,['The Heart Oak. Its trunk is wider than a cottage, and the fire never touched it.','The first families of Oakhollow slept under these branches. Lanterns still hang for each of them.']],
@@ -5769,21 +5769,21 @@ function townGrid(){const w=TOWN.w,h=TOWN.h,m=[...Array(h)].map(()=>Array(w).fil
   for(let j=0;j<h;j++){const a=43+Math.round(Math.sin(j/5)*2);R('w',a,j,6,1)}disc('w',46,31,10,5);for(let i=36;i<60;i++)if(m[36][i]!=='w')m[36][i]='T';
   R('.',14,34,14,1);R('T',14,36,14,1); // room for a crowd in front of the stage
   R('=',29,0,2,37);R('=',4,17,39,2);R('=',48,17,13,2);R('=',13,6,1,24);R('=',13,6,17,1);R('=',13,29,17,1);R('=',38,7,1,22);R('=',30,7,9,1);R('=',30,28,9,1);R('=',54,6,1,20);disc(':',29.5,17.5,9.2,6.8);disc(':',13.1,17.6,2.9,2.6);
-  for(const q of[[58,29,1,5],[5,9,8,1],[14,10,8,1],[16,15,3,1],[23,11,1,3],[35,6,1,1],[35,10,3,1],[38,14,1,1],[38,11,5,1],[38,16,4,1],[34,26,4,1],[14,25,6,1],[13,22,7,1],[3,25,10,1],[3,29,10,1],[5,33,8,1],[12,30,1,4],[31,33,4,1],[38,25,4,1],[37,29,2,1],[51,11,3,1],[51,24,4,1],[55,15,2,1],[55,9,3,1],[55,24,4,1],[57,25,1,4],[57,28,2,1],[6,16,1,1],[9,14,4,1],[25,34,4,1],[22,6,3,1],[50,16,5,1]])R('=',...q);
+  for(const q of[[58,29,1,5],[5,9,8,1],[14,10,8,1],[16,15,3,1],[23,11,1,3],[35,6,1,1],[35,10,3,1],[38,14,1,1],[38,11,5,1],[38,16,4,1],[34,26,4,1],[14,25,6,1],[13,22,7,1],[3,25,10,1],[3,29,10,1],[5,33,8,1],[12,30,1,4],[31,31,1,1],[38,25,4,1],[37,29,2,1],[51,11,3,1],[51,24,4,1],[55,15,2,1],[55,9,3,1],[55,24,4,1],[57,25,1,4],[57,28,2,1],[6,16,1,1],[9,14,4,1],[25,34,4,1],[22,6,3,1],[50,16,5,1]])R('=',...q);
   R('f',51,2,5,4);R('g',52,3,3,2);
-  m[21][30]='O';m[21][28]='W';m[23][31]='B';m[26][20]='b';m[16][8]='y';
+  m[30][33]='O';m[21][28]='W';m[23][31]='B';m[26][20]='b';m[16][8]='y';
   for(const[a,b]of[[28,8],[32,8],[21,13],[37,14],[21,22],[38,22],[10,15],[10,20],[15,15],[16,19],[28,28],[31,28],[42,16],[50,19],[55,19],[14,26],[28,33],[31,33],[26,24],[33,12]])if(m[b][a]!=='w'&&m[b][a]!=='=')m[b][a]='L';
   const g3=(c,x,y)=>R(c,x,y,3,2);g3('H',22,9);for(const k in BUILDINGS)g3(BUILDINGS[k].ch,...BUILDINGS[k].at);
   m[0][29]=m[0][30]='M';m[36][29]=m[36][30]='M';return m}
 makeVillage=function(){const grid=townGrid(),w=TOWN.w,h=TOWN.h,lights=[],water=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=grid[y][x];if(ch==='L')lights.push({x:x*16+8,y:y*16-4,r:30,f:1});if(ch==='w'&&x>37&&x<56&&y>27&&y<35)water.push([x,y])}
   const L=(x,y,r,f)=>lights.push({x,y,r,f});L(CAMP[0]*16+8,CAMP[1]*16+8,52,1);L(22*16+11,9*16+21,20);L(24*16+5,9*16+21,20);for(const[a,b]of[[26.4,11.2],[28.6,8.2],[31.6,8.2],[33.8,11.4],[30,10.6],[30,17.2]])L(a*16,b*16,26,1);
-  const V={kind:'village',theme:'village',grid,w,h,lights,water,town:1,ents:[{type:'elder',x:32*16+4,y:22*16+10}],
+  const V={kind:'village',theme:'village',grid,w,h,lights,water,town:1,ents:[{type:'elder',x:35*16+2,y:31*16+2}],
    critters:[{k:'cat',x:CAMP[0]*16-6,y:CAMP[1]*16+26,t:0},...[[7,18.6],[9,19.4],[6,19.6]].map(([a,b],i)=>({k:'chick',x:a*16,y:b*16,hx:a*16,hy:b*16,t:i*1.3,f:i%2?-1:1})),...[[45,31],[48,32],[42,31]].map(([a,b],i)=>({k:'duck',x:a*16,y:b*16+10,t:i*2,f:i%2?-1:1}))],
    open:[[654,283,778,305],[606,466,672,483],[800,418,848,435]]};
   const near=(i,j)=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>(grid[j+b]||[])[i+a]===':').length>=2,P=V.props=[];V.draw=grid.map(r=>r.slice());
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=grid[j][i];if(!'LWbBy'.includes(ch))continue;const mkp=c2=>{const g0=[...Array(h+1)].map(()=>[]),[c,x]=mk(20,44);c._nohd=1;x.translate(-(i*16-2),-(j*16-26));g0[j][i]=c2;drawTile(x,g0,i,j,'village');return x},A=mkp('.').getImageData(0,0,20,44).data,Q=mkp(ch),q=Q.getImageData(0,0,20,44);
     for(let k=0;k<q.data.length;k+=4)if(q.data[k]===A[k]&&q.data[k+1]===A[k+1]&&q.data[k+2]===A[k+2])q.data[k+3]=0;Q.putImageData(q,0,0);try{Q.canvas._hd=hdify(Q.canvas)}catch(e){Q.canvas._hd=null}V.draw[j][i]=near(i,j)?':':'.';P.push({k:'prop',x:i*16,y:j*16+15,s:{c:Q.canvas,dx:-2,dy:-41,w:20,h:44}})}
-  {const[c,x]=mk(20,30);px(x,'rgba(0,0,0,.25)',3,27,14,2);px(x,'#5b3a1e',9,4,3,24);px(x,'#8a5a2b',9,4,1,24);for(const[a,b,w2,f]of[[1,3,14,-1],[6,10,13,1],[2,17,12,-1]]){px(x,'#5b3a1e',a,b,w2,6);px(x,'#c08a4a',a,b,w2,5);px(x,'#e0b070',a,b,w2,1);px(x,'#5b3a1e',a+3,b+2,w2-7,1);px(x,f<0?'#5b3a1e':'#c08a4a',f<0?a:a+w2-1,b,1,1)}c._hd=hdify(c);P.push({k:'prop',x:27*16,y:23*16+13,s:{c,dx:-2,dy:-28,w:20,h:30}})}
+  {const[c,x]=mk(20,30);px(x,'rgba(0,0,0,.25)',3,27,14,2);px(x,'#5b3a1e',9,4,3,24);px(x,'#8a5a2b',9,4,1,24);for(const[a,b,w2,f]of[[1,3,14,-1],[6,10,13,1],[2,17,12,-1]]){px(x,'#5b3a1e',a,b,w2,6);px(x,'#c08a4a',a,b,w2,5);px(x,'#e0b070',a,b,w2,1);px(x,'#5b3a1e',a+3,b+2,w2-7,1);px(x,f<0?'#5b3a1e':'#c08a4a',f<0?a:a+w2-1,b,1,1)}c._hd=hdify(c);P.push({k:'prop',x:28*16-4,y:26*16+13,s:{c,dx:-2,dy:-28,w:20,h:30}})}
   const kp=W;W=V;try{townObjs()}finally{W=kp}return V};
 renderMapImage=(o=>function(){if(!W||!W.town)return o();townObjs();const pw=W.w+PAD*2,ph=W.h+PAD*2,D=W.draw,pg=[...Array(ph)].map((_,y)=>[...Array(pw)].map((_,x)=>{const gx=x-PAD,gy=y-PAD;if(gx>=0&&gy>=0&&gx<W.w&&gy<W.h)return D[gy][gx];if((gx===29||gx===30)&&(gy<0||gy>=W.h))return'=';const cl=D[clamp(gy,0,W.h-1)][clamp(gx,0,W.w-1)];return cl==='w'&&gx>=0&&gx<W.w?'w':'T'}));
   const[c,x]=mk(pw*16,ph*16);for(let y=0;y<ph;y++)for(let i=0;i<pw;i++)drawTile(x,pg,i,y,'village');const O=PAD*16;
@@ -5802,10 +5802,10 @@ drawVillageUnder=function(cx,cy,now){const fx=CAMP[0]*16-cx,fy=CAMP[1]*16-cy,f=M
   for(const[tx,ty]of W.water){const s=((now/600)+hash(tx,ty)*10)%5;if(s<.35){const x=tx*16+3+Math.floor(hash(ty,tx)*10)-cx,y=ty*16+5+Math.floor(hash(tx*3,ty)*7)-cy;if(x<0||y<0||x>VW||y>VH)continue;g.fillStyle='#ffffff';g.fillRect(x,y,1,1);if(s<.18){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}}};
 introBase=function(Wv,ox,oy,now){const keep=W;W=Wv;g.fillStyle='#000';g.fillRect(-1,-1,VW+2,VH+2);g.drawImage(Wv.img,-ox-PAD*16,-oy-PAD*16);try{drawVillageUnder(ox,oy,now);const L=[];townList(L,ox,oy,now);for(const c of Wv.critters)L.push({y:c.y,f:()=>drawCritter(c,ox,oy,now)});L.sort((a,b)=>a.y-b.y).forEach(o=>o.f())}catch(e){}W=keep};
 findUse=(o=>function(){let b=o();if(!W||!W.town)return b;let bd=b?(b.kind==='tile'?dist(b.tx*16+8,b.ty*16+8,H.x,H.y-4):0):19;if(b&&b.kind!=='tile')return b;const p=townP(),t=(x,y,v)=>{const d=dist(x,y,H.x,H.y);if(d<bd&&d<19){bd=d;b=v}};
-  for(const f of W.folk)t(f[2]*16,f[3]*16,{kind:'look',lines:f[6],label:'Talk'});t(27*16+8,23*16+20,{kind:'travel',label:'Travel'});for(const[x,y]of[[660,476],[840,428]])t(x,y,{kind:'tile',ch:'D',label:'Fish'});
+  for(const f of W.folk)t(f[2]*16,f[3]*16,{kind:'look',lines:f[6],label:'Talk'});t(28*16+4,26*16+20,{kind:'travel',label:'Travel'});for(const[x,y]of[[660,476],[840,428]])t(x,y,{kind:'tile',ch:'D',label:'Fish'});
   for(const[k,x,y,l]of TSPOT){const q=TOBJ.find(q=>q[0]===k&&Math.abs(q[1]-x)<5&&Math.abs(q[2]-y)<3);if(q&&tOn(q[3],p))t(x*16,y*16,{kind:'look',lines:l,label:'Look'})}return b})(findUse);
 use=(o=>function(u){if(u.kind==='look')return talk([pick(u.lines)]);if(u.kind==='travel')return zoneMenu();return o(u)})(use);
-enterVillage=(o=>function(first){const r=o(first);if(first)placeHero(29,27,'u');else placeHero(29,23,'d');const p=townP();if(S.tp==null)S.tp=first?p:0;if(p>S.tp){const n=TOBJ.filter(q=>TNEW[q[0]]&&tOn(q[3],p)&&!tOn(q[3],S.tp)).map(q=>TNEW[q[0]]);S.tp=p;save();n.slice(-3).forEach((t,i)=>setTimeout(()=>logLine(t,'#ffd27a'),1200+i*900))}return r})(enterVillage);
+enterVillage=(o=>function(first){const r=o(first);if(first)placeHero(30,28,'d');else placeHero(29,23,'d');const p=townP();if(S.tp==null)S.tp=first?p:0;if(p>S.tp){const n=TOBJ.filter(q=>TNEW[q[0]]&&tOn(q[3],p)&&!tOn(q[3],S.tp)).map(q=>TNEW[q[0]]);S.tp=p;save();n.slice(-3).forEach((t,i)=>setTimeout(()=>logLine(t,'#ffd27a'),1200+i*900))}return r})(enterVillage);
 finishProj=(o=>function(id){const r=o(id);S.tp=Math.max(S.tp||0,0);villageLights();return r})(finishProj);
 // windows glow after dark
 const TWIN={home:[17,-9,22],tall:[16,-18,27],bakery:[24,-10,28],library:[30,-18,34],guild:[42,-20,40],chapel:[22,-12,28],tower:[15,-30,28],bath:[27,-8,30],treehouse:[22,-38,26],watch:[12,-41,24],mill:[28,-12,22],green:[28,-12,28],stage:[38,-26,40]};
