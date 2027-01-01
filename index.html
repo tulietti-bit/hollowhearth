@@ -623,6 +623,8 @@ body{color:var(--ink)}
 @keyframes ecard{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){#endcard{animation:none}}
 @media (orientation:landscape){#title{align-items:flex-start;text-align:left;padding-left:max(28px,env(safe-area-inset-left),5vw);background:linear-gradient(90deg,rgba(18,10,12,.88),rgba(18,10,12,.66) 38%,rgba(18,10,12,0) 66%)}#title h1{max-width:7.2em;font-size:clamp(46px,15.5vh,84px);line-height:.92}#title p{font-size:17px}#title .trow{justify-content:flex-start;align-items:flex-start}#title>.big,#title .trow>.big{text-align:center}#contb{min-width:min(310px,42vw)}}
 @media (max-height:360px){.fishcv{max-width:310px;margin:2px auto}#card[data-v="fish"] .hint{margin:3px 0}}
+.bkst{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-column:1/-1}.bkst>div{background:var(--well);border:2px solid #5a7a3c;border-radius:6px;padding:8px 11px}.bkst .warn{border-color:#c8742a}.bkst b{display:block;font-size:15px;color:#fff0d0}.bkst small{font-size:13.5px;line-height:1.35;color:var(--mute)}
+.opt.it.hcopy canvas{width:48px;height:48px;padding:1px}#card[data-v="copies"] .lbl{grid-column:1/-1}#resb{border-color:#c8933a!important}
 </style>
 </head>
 <body>
@@ -1057,8 +1059,8 @@ function heroMenu(sel){matCtx=false;if(heroTab==='tal')return talentMenu();if(he
         el('div',{className:'lbl',text:'Materials in the village'}),mats,el('p',{className:'hint',text:'Potions: '+S.pots+' of '+POTMAX+'. Tonics: '+S.tonics+' of '+POTMAX+'.'})]),
       el('div',null,[detailBox(selIt)])])}
   showPanel([tabBar(heroTab),body],true,keep);$('card').dataset.v='hero'+heroTab}
-function startOver(){showPanel([el('h3',{text:'Start over?'}),el('p',{text:'This erases '+S.name+' and the village progress.'}),
-  opt('Yes, start over',null,()=>{try{localStorage.removeItem(SKEY)}catch(e){}closePanel();S=null;W=null;mode='title';busy=false;showGameUI(false);setCtl();$('title').hidden=false;$('contb').hidden=true;music('village')}),opt('Cancel',null,()=>settingsMenu())])}
+function startOver(){showPanel([el('h3',{text:'Start over?'}),el('p',{text:'You start again with a new hero and a burned village. '+S.name+' will be kept in Earlier copies, in case you change your mind.'}),
+  opt('Yes, start over',null,()=>{const c0=S||storedHero();if(c0)SNAP.put(c0,'replaced');try{localStorage.removeItem(SKEY)}catch(e){}closePanel();S=null;try{localStorage.removeItem(SKEY)}catch(e){}setTimeout(titleRescue,300);W=null;mode='title';busy=false;showGameUI(false);setCtl();$('title').hidden=false;$('contb').hidden=true;music('village')}),opt('Cancel',null,()=>settingsMenu())])}
 function detailBox(it){if(!it)return el('div',{className:'det empty',text:S.inv.length?'Tap an item to see it here. Tap it twice to wear it.':'Your bag has no gear yet. Enemies, champions, chests and bosses drop it.'});
   const wk=wornKey(it),eq=!!wk,s=itemStats(it),wrong=!fits(it),sk=eq?null:swapKey(it),cur=sk?S.gear[sk]:null,cs=cur?itemStats(cur):{};
   const lines=Object.keys(STATN).filter(k=>s[k]||cs[k]).map(k=>{const d=(s[k]||0)-(cs[k]||0),row=el('div',{text:s[k]?fmtStat(k,s[k]):'No '+STATN[k]});
@@ -1277,7 +1279,7 @@ function settingsMenu(){heroTab='set';const row=(label,items,cur,set)=>el('div',
     row('Buttons',[[false,'Normal'],[true,'Large']],CTL.big,v=>CTL.big=v),
     row('Aim assist',[[true,'On'],[false,'Off']],CTL.aim,v=>CTL.aim=v),row('Look',[[true,'Ash and ember'],[false,'Original']],CTL.look!==false,v=>{CTL.look=v})]),
     el('p',{className:'hint',text:'Aim assist turns attacks toward the nearest enemy. Keyboard: WASD move, Space attack, K skill, I path skill, L dodge, P potion.'}),
-    el('div',{className:'row3'},[act('Save backup','Copy a save code.',backupMenu),act('Full screen','Hide browser bars.',goFull),act('Start over','Erases this save.',startOver)])],true,keep);$('card').dataset.v='set'}
+    el('div',{className:'row3'},[act('Save backup','Keep your hero safe.',()=>backupMenu()),act('Full screen','Hide browser bars.',goFull),act('Start over','Erases this save.',startOver)])],true,keep);$('card').dataset.v='set'}
 
 
 /* ===================== SOUND ===================== */
@@ -3643,7 +3645,7 @@ function resize(){const w=innerWidth,h=innerHeight;if(w>=h){VH=160;VW=clamp(Math
   {const dp=window.devicePixelRatio||1,dm=Math.min(w,h)*dp,vm=Math.min(VW,VH);RS=dm/vm>=3.5?4:2}cv.width=VW*RS;cv.height=VH*RS;g.setTransform(RS,0,0,RS,0,0);g.imageSmoothingEnabled=false;$('rot').hidden=!(h>w*1.05&&!rotDismissed)}
 addEventListener('resize',resize);resize();setSound(A.on);applyCtl();
 $('newb').addEventListener('click',()=>{music('village');newGameAsk()});
-$('loadb').addEventListener('click',()=>loadCodeMenu(true));
+$('loadb').textContent='Load a backup';$('loadb').addEventListener('click',()=>loadCodeMenu(true));
 $('contb').addEventListener('click',()=>{S=loadSave()||S;if(S)enterVillage(false)});
 function start(data){
   const s=(data&&data.S&&data.S.v===1)?fixSave(data.S):loadSave();
@@ -3684,8 +3686,8 @@ function backupMenu(){heroTab='set';const ta=el('textarea',{className:'code',rea
 function hasUndo(){try{return!!localStorage.getItem(UNDOKEY)}catch(e){return false}}
 function undoHero(){try{return heroLine(JSON.parse(localStorage.getItem(UNDOKEY)))}catch(e){return'your earlier hero'}}
 function loadCodeMenu(fromTitle){const ta=el('textarea',{className:'code',placeholder:'Paste your save code here'});ta.setAttribute('aria-label','Paste a save code');
-  const msg=el('p',{className:'hint',text:'Paste the whole code, starting with HH1.'});
-  const nodes=[el('h3',{text:'Load a save code'}),ta,msg,
+  const msg=el('p',{className:'hint',text:'Choose a backup file, or paste a save code and check it.'});
+  const nodes=[el('h3',{text:'Load a backup'}),ta,msg,
     opt('Check this code',null,async()=>{const r=await readSaveCode(ta.value);if(r.err){msg.textContent=r.err;msg.className='hint bad';fitCard();return}confirmReplace(r.s,false,fromTitle)}),
     opt('Back',null,fromTitle?closePanel:backupMenu)];
   if(!fromTitle&&S)nodes.unshift(tabBar('set'));showPanel(nodes)}
@@ -3701,7 +3703,7 @@ function applyLoad(ns,keepOld){try{const cur=S||storedHero();if(keepOld&&cur)loc
 // New game when a hero already exists asks first
 function newGameAsk(){const cur=storedHero();if(!cur)return creation();
   showPanel([el('h3',{text:'Start a new hero?'}),el('p',{text:'A new hero replaces '+heroLine(cur)+' on this device.'}),
-    el('p',{className:'hint',text:'Back up '+cur.name+' first with Save backup in Settings, or load them later from a save code.'}),
+    el('p',{className:'hint',text:cur.name+' will be kept in Settings, Save backup, Earlier copies.'}),
     opt('Yes, start a new hero',null,()=>{closePanel();creation()}),opt('Cancel',null,closePanel)])}
 function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
   if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen();return}
@@ -6704,6 +6706,66 @@ pop=function(t,x,y,c){t=String(t);const num=/^[-+]?\d+$/.test(t);
     const i=POPS.findIndex(p=>p.num&&!p.crit);if(i>=0){const o=POPS[i];q=[clamp(o.x-x,-27,27),clamp(o.y-y,-21,0)];POPS.splice(i,1)}else q=[(R()-.5)*50,-R()*22]}
   POPS.push({t,x:x+q[0],y:y+q[1],x0:x,y0:y,c,age:0,num,w})};
 function popDraw(p,cx,cy,k){const x=p.x-cx,y=p.y-cy-k*14;if(!p.crit)return text(p.t,x,y,p.c);const s=1.28+.5*Math.max(0,1-p.age/.12);g.save();g.translate(x,y);g.scale(s,s);text(p.t,0,0,p.c);g.restore()}
+/* ===================== v36: automatic save backup =====================
+   Every few minutes of play, at each boss and every fifth level, the game files a dated copy of the save in a second place
+   (IndexedDB), apart from the one it plays from. Nothing here ever loads a copy by itself: the player always chooses. */
+const SNAP=(()=>{const DBN=SKEY+'-copies',KEEP=4,DAYS=7,HEROES=8,GAP=3*60e3;let dbp=null,last={},mile={},busyS=Promise.resolve();
+ const hid=s=>s.hid||'old:'+[s.name,s.race,s.cls].join('|');
+ function open(){if(dbp)return dbp;dbp=new Promise((ok,no)=>{let r;try{r=indexedDB.open(DBN,1)}catch(e){return no(e)}r.onupgradeneeded=()=>r.result.createObjectStore('copies',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>{r.result.onclose=()=>{dbp=null};r.result.onversionchange=()=>{r.result.close();dbp=null};ok(r.result)};r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('blocked'))});dbp.catch(()=>{dbp=null});return dbp}
+ const run=(md,f)=>open().then(d=>new Promise((ok,no)=>{const t=d.transaction('copies',md),o=f(t.objectStore('copies'));t.oncomplete=()=>ok(o&&o.result);t.onerror=t.onabort=()=>no(t.error)}));
+ const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+ // which copies of everything on file are no longer needed: each hero keeps the newest few and then one a day for a week
+ function extra(all){const by={};for(const c of all)(by[c.hid]=by[c.hid]||[]).push(c);const L=Object.values(by);for(const l of L)l.sort((a,b)=>b.at-a.at||b.id-a.id);L.sort((a,b)=>b[0].at-a[0].at);const out=[];L.forEach((l,i)=>{if(i>=HEROES)return out.push(...l);const ds=new Set();l.forEach((c,k)=>{const d=day(c.at);if(k<KEEP){ds.add(d);return}if(ds.has(d)||ds.size>=DAYS)out.push(c);else ds.add(d)})});return out}
+ const list=()=>run('readonly',s=>s.getAll()).then(a=>(a||[]).sort((x,y)=>y.at-x.at||y.id-x.id)).catch(()=>[]);
+ const good=s=>s&&s.v===1&&s.name&&RACES[s.race]&&CLASSES[s.cls]&&s.b&&s.gear;
+ function put(s,why){if(!good(s))return Promise.resolve(false);let j;try{j=JSON.stringify(s)}catch(e){return Promise.resolve(false)}const h=hid(s),now=Date.now(),c={hid:h,at:now,why:why||'',name:s.name,race:s.race,cls:s.cls,path:s.path||'',lv:s.lv,gold:s.gold|0,done:Object.keys(s.cleared||{}).filter(k=>s.cleared[k]).length,s:j};last[h]=now;
+  return busyS=busyS.then(async()=>{const a=await run('readonly',q=>q.getAll())||[],n=a.filter(x=>x.hid===h).sort((x,y)=>y.id-x.id)[0];if(n&&n.s===j)return true;await run('readwrite',q=>{q.add(c)});const ex=extra(await run('readonly',q=>q.getAll()));if(ex.length)await run('readwrite',q=>{for(const e of ex)q.delete(e.id)});return true}).catch(()=>false)}
+ // called after every save
+ function tick(force){if(!S||!S.hid||S.road||(S.lv<2&&!force))return;const h=S.hid,m=Math.floor(S.lv/5)+'/'+Object.keys(S.cleared||{}).filter(k=>S.cleared[k]).length;const big=mile[h]!=null&&mile[h]!==m;if(big||force||Date.now()-(last[h]||0)>GAP){put(S,big?'milestone':'');ask()}mile[h]=m}
+ // ask the browser to treat the saves as worth keeping
+ let asked=0;function ask(){if(asked)return;asked=1;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
+ return{put,tick,list,hid,extra,good,get last(){return S&&last[hid(S)]||0},idle:()=>busyS}})();
+save=(o=>function(){if(S&&!S.hid)S.hid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);o();try{SNAP.tick()}catch(e){}})(save);
+// leaving the game, even by swiping it away, saves first
+const saveAway=()=>{if(S&&mode==='world'&&S.hp>0&&!S.road&&W){save();SNAP.tick(true)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveAway()});addEventListener('pagehide',saveAway);
+// anything that replaces a hero files them first
+applyLoad=(o=>function(ns,k){const c=S||storedHero();if(c)SNAP.put(c,'replaced');return o(ns,k)})(applyLoad);
+newGame=(o=>function(){const c=storedHero();if(c)SNAP.put(c,'replaced');return o.apply(this,arguments)})(newGame);
+const agoT=t=>{const m=Math.floor((Date.now()-t)/60e3),d=new Date(t),n=new Date(),same=d.toDateString()===n.toDateString(),h=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(m<1)return'Just now';if(m<60)return m+' minute'+(m===1?'':'s')+' ago';if(same)return'Today at '+h;n.setDate(n.getDate()-1);if(d.toDateString()===n.toDateString())return'Yesterday at '+h;return d.toLocaleDateString([],{month:'short',day:'numeric'})+' at '+h};
+const sDate=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+function heroThumb(s){const c=document.createElement('canvas');try{HEROA.thumb(c,s.race,s.cls,{...s.gear,_me:0},s.path||'')}catch(e){try{HEROA.thumb(c,s.race,s.cls,{},null)}catch(e2){}}c._nohd=1;c._hd=null;return c}
+// ---- the list of automatic copies
+async function copiesMenu(fromTitle){const L=await SNAP.list(),cur=S||storedHero(),ch=cur&&SNAP.hid(cur),nodes=[fromTitle?null:tabBar('set'),el('h3',{text:'Earlier copies'})];if(!fromTitle)heroTab='set';
+  if(!L.length)nodes.push(el('p',{text:'No copies yet. The game makes the first one a few minutes after you start playing.'}));
+  else{nodes.push(el('p',{className:'sub',text:'The game made these by itself. Tap one to go back to it.'+(cur?' The hero you have now is kept too, so you can change your mind.':'')}));let g0=null;
+    L.sort((a,b)=>(b.hid===ch)-(a.hid===ch)||0);const order=[...new Set(L.map(c=>c.hid))];for(const h of order)for(const c of L.filter(x=>x.hid===h)){if(h!==g0){g0=h;nodes.push(el('div',{className:'lbl',text:h===ch?c.name+', your hero now':c.name+', an earlier hero'}))}
+      const o=opt(agoT(c.at),'Level '+c.lv+' '+RACES[c.race].n+' '+(PATHS[c.path]?PATHS[c.path].n:CLASSES[c.cls].n)+', '+c.gold+' gold, '+c.done+' of '+STORYORDER.length+' places cleared.',()=>{let s=null;try{s=JSON.parse(c.s)}catch(e){}if(!SNAP.good(s))return toast('That copy could not be read');s=fixSave(s);if(S&&!S.road)SNAP.put(S,'replaced');if(!cur)return applyLoad(s,false);showPanel([el('h3',{text:'Go back to this copy?'}),el('p',{text:'You will play '+heroLine(s)+', from '+agoT(c.at).toLowerCase()+'.'}),el('p',{className:'hint',text:heroLine(cur)+' will be kept in Earlier copies.'}),opt('Yes, load '+s.name,null,()=>applyLoad(s,true)),opt('Cancel',null,()=>copiesMenu(fromTitle))])});let gs={};try{gs=JSON.parse(c.s)}catch(e){}
+      const t=heroThumb(gs),d=el('div');d.append(...o.childNodes);o.append(t,d);o.classList.add('it','pico','hcopy');nodes.push(o)}}
+  nodes.push(opt('Back',null,fromTitle?closePanel:backupMenu));showPanel(nodes,true);$('card').dataset.v='copies'}
+// ---- a copy off the phone, as a small file
+const bkName=s=>'Oakhollow '+s.name.replace(/[^\p{L}\p{N} ]/gu,'')+' level '+s.lv+'.txt';
+const bkText=(s,code)=>'Ashes of Oakhollow save backup\n'+heroLine(s)+'\nSaved '+sDate(Date.now())+'\n\nTo use it, open the game, choose Load a backup, then Choose a backup file.\nYou can also copy everything below and paste it there.\n\n'+code+'\n';
+function keepOff(code,done){if(!code)return toast('One moment, still getting your copy ready');const ok=()=>{S.backedUp=Date.now();S.backLv=S.lv;save();done&&done(true)};const s=S,txt=bkText(s,code);let f=null;try{f=new File([txt],bkName(s),{type:'text/plain'})}catch(e){}
+  const dl=()=>{try{const a=el('a'),u=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.href=u;a.download=bkName(s);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);toast('Backup file saved to your downloads');ok()}catch(e){toast('This browser could not save the file. Copy the code instead.')}};
+  const coarse=matchMedia('(pointer:coarse)').matches;if(f&&coarse&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Ashes of Oakhollow save'}).then(()=>{toast('Backup copy made');ok()},e=>{if(e&&e.name!=='AbortError')dl()});else dl()}
+readSaveCode=(o=>function(t){const m=/HH1[ZJ]-[A-Za-z0-9+/=]+-[0-9a-f]{8}/.exec(String(t||'').replace(/\s+/g,''));return o(m?m[0]:t)})(readSaveCode);
+function filePick(msg,cb){const i=el('input',{type:'file',accept:'.txt,text/plain'});i.style.display='none';i.onchange=async()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;if(f.size>3e6)return msg('That file is too big to be a save backup.');let t='';try{t=await f.text()}catch(e){return msg('That file could not be opened.')}const r=await readSaveCode(t);r.err?msg(r.err.replace('That does not look like an Ashes of Oakhollow save code. Copy the whole code, from HH1 to the end.','That file is not an Ashes of Oakhollow backup.')):cb(r.s)};document.body.append(i);i.click()}
+const codeMenu=backupMenu;
+backupMenu=function(){heroTab='set';let code='';makeSaveCode().then(c=>code=c);const off=S.backedUp,nodes=[tabBar('set'),el('h3',{text:'Save backup'}),el('div',{className:'bkst'},[el('div',null,[el('b',{text:'On this phone: automatic'}),el('small',{id:'bk1',text:'Checking...'})]),el('div',{className:off&&Date.now()-off<14*864e5?'':'warn'},[el('b',{text:'Off this phone: one tap'}),el('small',{text:off?'Last copy '+sDate(off)+(S.backLv?', at level '+S.backLv:'')+'.':'No copy yet. Without one, a lost phone means a lost hero.'})])])];
+  const k=opt('Save a copy off this phone','Makes a small file. Keep it in your cloud files or send it to yourself.',()=>keepOff(code,()=>backupMenu()));k.classList.add('go');nodes.push(k,opt('Earlier copies','Go back to a copy the game made by itself.',()=>copiesMenu(false)),opt('Load a backup','From a file or a save code. You will be asked first.',()=>loadCodeMenu(false)),opt('Use a save code','Your hero as text to copy and paste.',()=>codeMenu()));
+  if(hasUndo())nodes.push(opt('Undo the last load','Brings back '+undoHero()+'.',()=>confirmReplace(JSON.parse(localStorage.getItem(UNDOKEY)),true)));nodes.push(opt('Back',null,settingsMenu));showPanel(nodes);$('card').dataset.v='backup';
+  SNAP.idle().then(SNAP.list).then(L=>{const b=$('bk1');if(!b||!S)return;const q=L.filter(c=>c.hid===SNAP.hid(S));b.textContent=q.length?'Last copy: '+agoT(q[0].at).replace(/^(Just|Today|Yest)/,m=>m.toLowerCase())+'. '+q.length+' kept for '+S.name+'.':'The first copy is made after a few minutes of play.'})};
+loadCodeMenu=(o=>function(ft){o(ft);const c=document.querySelector('#card .cbody');if(!c)return;const h=c.querySelector('.hint'),say2=t=>{if(h&&h.isConnected){h.textContent=t;h.className='hint bad';fitCard()}else toast(t)},first=[...c.querySelectorAll('.opt')].find(b=>/^Check this code/.test(b.textContent)),f=opt('Choose a backup file','Opens your files.',()=>filePick(say2,s=>confirmReplace(s,false,ft)));if(first)first.after(f);else c.append(f);
+  if(ft)SNAP.list().then(L=>{if(L.length&&f.isConnected){f.after(opt('Earlier copies on this phone',L.length+' kept by the game.',()=>copiesMenu(true)));fitCard()}});fitCard()})(loadCodeMenu);
+// ---- a gentle reminder in town, at most once a week, when there is no recent copy off the phone
+let bkT=0;
+function bkNudge(left){clearTimeout(bkT);if(!S||!W||W.kind!=='village'||S.lv<8||CTL.noBk)return;if(mode!=='world'||busy||H.moving||!$('panel').hidden||!$('dlg').hidden){if(left>0)bkT=setTimeout(()=>bkNudge(left-1),2500);return}const wk=7*864e5,n=Date.now();if(n-(S.backedUp||0)<wk||n-(S.bkAsk||0)<wk)return;S.bkAsk=n;save();let code='';makeSaveCode().then(c=>code=c);
+  const k=opt('Save a copy',null,()=>keepOff(code,()=>closePanel()));k.classList.add('go');showPanel([el('h3',{text:'Keep '+S.name+' safe?'}),el('p',{text:S.backedUp?'Your last copy off this phone was on '+sDate(S.backedUp)+'.':S.name+' lives only on this phone. If the phone is lost, so is your hero.'}),el('p',{className:'hint',text:'One tap makes a small file you can keep in your cloud files or send to yourself.'}),k,opt('Not now',null,closePanel),opt('Do not remind me again','You can still do this from Settings, Save backup.',()=>{CTL.noBk=true;saveCtl();closePanel()})])}
+enterVillage=(o=>function(f){const r=o(f);clearTimeout(bkT);if(!f)bkT=setTimeout(()=>bkNudge(40),1400);return r})(enterVillage);
+// ---- nothing to continue, but the phone still holds copies: offer the newest on the title screen
+function titleRescue(){const old=$('resb');if(old)old.remove();if(S||storedHero())return;SNAP.idle().then(SNAP.list).then(L=>{if(!L.length||S||$('resb')||$('title').hidden)return;const c=L[0],b=el('button',{className:'ghost small',text:'Bring back '+c.name+', level '+c.lv,on:()=>copiesMenu(true)});b.id='resb';$('title').querySelector('.trow').prepend(b)})}
+setTimeout(titleRescue,500);
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
