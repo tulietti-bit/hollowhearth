@@ -881,7 +881,7 @@ const BUILDINGS={
   tavern:{n:'Hearth & Kettle Tavern',ch:'V',d:'Order a hot meal that helps on your next trip out.',cost:{timber:14,stone:6,herb:5},at:[20,14],hint:'Marsh Herbs grow in Mirefen Marsh.'}
 };
 const BID={};for(const k in BUILDINGS)BID[BUILDINGS[k].ch]=k;
-const POTMAX=5;const SHOP=[{id:'pots',n:'Potion',d:'Restores HP.',price:12},{id:'tonics',n:'Tonic',d:'Restores 12 MP.',price:15}];
+const POTMAX=5;const SHOP=[{id:'pots',n:'Potion',d:'Restores part of your HP.',price:12},{id:'tonics',n:'Tonic',d:'Restores part of your MP.',price:15}];
 const XPNEED=lv=>48+43*lv+Math.max(0,lv-14)**2*6,LVCAP=50,GROWM=1.75;
 // power level: what the old faster curve would have reached, used where damage or loot scales with level
 const PLV=()=>1+(S.lv-1)*GROWM;
@@ -1033,14 +1033,14 @@ function heroMenu(sel){matCtx=false;if(heroTab==='tal')return talentMenu();if(he
     body=el('div',{className:'doll'},[el('div',{className:'dcol'},['head','body','feet'].map(slot)),pc,el('div',{className:'dcol'},['weapon','ring1','ring2'].map(slot)),
       el('div',{className:'dside'},[el('h3',{text:S.name}),el('p',{className:'sub',text:(featTitle()?featTitle()+'. ':'')+'Level '+S.lv+' '+RACES[S.race].n+' '+c.n}),
         el('div',{className:'xpl'},[el('div',{className:'xpbar'},[xb]),el('small',{text:'XP '+S.xp+' of '+need})]),stats,glnote,
-        worn?detailBox(selIt):el('p',{className:'hint',text:'Tap a slot to see what you wear. Skill: '+c.skill.n+' ('+skillCost()+' MP). Potions: '+S.pots+' of '+POTMAX+'. Tonics: '+S.tonics+'.'})])])}
+        worn?detailBox(selIt):el('p',{className:'hint',text:'Tap a slot to see what you wear. Skill: '+c.skill.n+' ('+skillCost()+' MP). Potions: '+S.pots+' of '+POTMAX+'. Tonics: '+S.tonics+' of '+POTMAX+'.'})])])}
   else{
     const bag=el('div',{className:'bag'});
     S.inv.forEach(it=>{const b=cell(it,'',()=>heroMenu(it.id));if(isBetter(it))b.append(el('i',{className:'better',text:'▲'}));if(!fits(it))b.classList.add('nofit');bag.append(b)});
     for(let i=S.inv.length;i<BAGMAX;i++)bag.append(el('div',{className:'cell blank'}));
     const mats=el('div',{className:'mats'},Object.keys(MATS).filter(k=>S.mats[k]||S.bag[k]||k==='timber'||k==='stone'||k==='ore').map(k=>el('div',null,[el('b',{text:S.mats[k]||0}),el('small',{text:MATS[k]+(S.bag[k]?' (+'+S.bag[k]+' carried)':'')})])));
     body=el('div',{className:'bagv'},[el('div',null,[el('div',{className:'lbl',text:'Bag ('+S.inv.length+' of '+BAGMAX+')'+(hasUpgrade()?'. ▲ is an upgrade.':'')}),gearFilter(),gearList(bag),
-        el('div',{className:'lbl',text:'Materials in the village'}),mats,el('p',{className:'hint',text:'Potions: '+S.pots+' of '+POTMAX+'. Tonics: '+S.tonics+'.'})]),
+        el('div',{className:'lbl',text:'Materials in the village'}),mats,el('p',{className:'hint',text:'Potions: '+S.pots+' of '+POTMAX+'. Tonics: '+S.tonics+' of '+POTMAX+'.'})]),
       el('div',null,[detailBox(selIt)])])}
   showPanel([tabBar(heroTab),body],true,keep);$('card').dataset.v='hero'+heroTab}
 function startOver(){showPanel([el('h3',{text:'Start over?'}),el('p',{text:'This erases '+S.name+' and the village progress.'}),
@@ -1214,8 +1214,8 @@ const MEALS={
   tea:{n:'Bogleaf Tea',d:'+5% Critical and +6 Speed',fx:{cr:.05,spd:6},cost:{gold:35,herb:1}},
   broth:{n:'Iron Broth',d:'Take 10% less damage',fx:{dmgTaken:.1},cost:{gold:45,herb:2}}};
 function mealFx(){return(S&&S.meal&&MEALS[S.meal])?MEALS[S.meal].fx:{}}
-const potHeal=()=>30+((S&&S.up&&S.up.pot)||0)*20, tonHeal=()=>12+((S&&S.up&&S.up.ton)||0)*6;
-const shopDesc=it=>it.id==='pots'?'Restores '+potHeal()+' HP.':'Restores '+tonHeal()+' MP.';
+const potPct=()=>40+((S&&S.up&&S.up.pot)||0)*5,tonPct=()=>50+((S&&S.up&&S.up.ton)||0)*5,potHeal=()=>Math.ceil(st().mhp*potPct()/100),tonHeal=()=>Math.ceil(st().mmp*tonPct()/100);
+const shopDesc=it=>(it.id==='pots'?'Restores '+potPct()+'% of your HP.':'Restores '+tonPct()+'% of your MP.');
 const BREW=[{gold:40},{gold:90,herb:2},{gold:160,herb:4,crystal:1}];
 function hallMenu(){matCtx=true;const lvl=S.lv,cost={gold:15+lvl*10},xp=Math.round(XPNEED(lvl)*.3);
   showPanel([el('h3',{text:'Training Hall'}),el('p',{text:'The instructor can reset your talents, or spar with you once each time you come home.'}),
@@ -1226,8 +1226,8 @@ function hallMenu(){matCtx=true;const lvl=S.lv,cost={gold:15+lvl*10},xp=Math.rou
 function apothMenu(){matCtx=true;const u=S.up,nodes=[el('h3',{text:'Apothecary'}),el('p',{text:'Brew stronger Potions and Tonics. Every one you carry gets the new recipe. You have '+S.gold+' gold'+(S.mats.herb?', '+S.mats.herb+' Marsh Herb':'')+(S.mats.crystal?', '+S.mats.crystal+' Frost Crystal':'')+'.'})];
   const row=(k,name,cur,next)=>{const lv=u[k]||0;if(lv>=BREW.length){nodes.push(opt(name+' is fully improved','Restores '+cur+'.',null,true));return}
     const c=BREW[lv];nodes.push(opt('Improve '+name+' ('+(lv+1)+'/3)','Restores '+cur+' now, '+next+' after. Costs '+costLine(c)+'.',()=>{pay(c);u[k]=lv+1;SFX.build();hud();save();apothMenu()},!canPay(c)))};
-  row('pot','Potions',potHeal()+' HP',(potHeal()+20)+' HP');row('ton','Tonics',tonHeal()+' MP',(tonHeal()+6)+' MP');
-  SHOP.forEach(it=>nodes.push(opt('Buy a '+it.n+' for '+it.price+' gold',shopDesc(it)+' You have '+S[it.id]+'.',()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();apothMenu()},S.gold<it.price)));
+  row('pot','Potions',potPct()+'% of your HP',(potPct()+5)+'%');row('ton','Tonics',tonPct()+'% of your MP',(tonPct()+5)+'%');
+  SHOP.forEach(it=>nodes.push(opt('Buy a '+it.n+' for '+it.price+' gold',(S[it.id]>=POTMAX?'You are carrying the most you can: '+POTMAX+'.':shopDesc(it)+' You have '+S[it.id]+' of '+POTMAX+'.'),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();apothMenu()},S.gold<it.price||S[it.id]>=POTMAX)));
   nodes.push(opt('Close',null,closePanel));showPanel(nodes,false,true)}
 function jewelMenu(){matCtx=true;const nodes=[el('h3',{text:'Jeweler'}),el('p',{text:'Upgrade the rings you wear, or have a new ring made with the gem of your choice. You have '+S.gold+' gold and '+(S.mats.crystal||0)+' Frost Crystal.'})];
   for(const key of['ring1','ring2']){const it=S.gear[key];if(!it){nodes.push(opt('Ring: nothing worn',null,null,true));continue}
@@ -2709,7 +2709,7 @@ function smithyMenu(){matCtx=true;
   nodes.push(opt('Close',null,()=>{salvArmAll=false;closePanel()}));showPanel(nodes)}
 function storeMenu(){matCtx=true;
   const nodes=[el('h3',{text:'General Store'}),el('p',{text:'You have '+S.gold+' gold, '+S.pots+' Potions and '+S.tonics+' Tonics.'})];
-  SHOP.forEach(it=>nodes.push(opt('Buy '+it.n+' for '+it.price+' gold',(it.id==='pots'&&S.pots>=POTMAX?'You are carrying the most you can: '+POTMAX+'.':shopDesc(it)),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();storeMenu()},S.gold<it.price||it.id==='pots'&&S.pots>=POTMAX)));
+  SHOP.forEach(it=>nodes.push(opt('Buy '+it.n+' for '+it.price+' gold',(S[it.id]>=POTMAX?'You are carrying the most you can: '+POTMAX+'.':shopDesc(it)),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();storeMenu()},S.gold<it.price||S[it.id]>=POTMAX)));
   {const fv=fishValue();if(fv.n)nodes.push(opt('Sell your catch',fv.n+' fish for '+fv.g+' gold.',()=>{S.gold+=fv.g;S.life.fbag={};SFX.coin();hud();save();storeMenu()}))}
   nodes.push(opt('Sell gear from your bag',S.inv.length?S.inv.length+' item'+(S.inv.length>1?'s':'')+' in your bag. You can sell them one at a time or all at once.':'Your bag has no gear.',()=>{sellSel=null;sellArm=false;sellMenu()},!S.inv.length));
   nodes.push(opt('Close',null,closePanel));showPanel(nodes)}
@@ -5259,8 +5259,8 @@ function hornPort(c,race){const K=BODYMAP.p,m=K[race],fx=v=>m?K.cx+(v-K.cx)*m.he
   outline(o.c,'#120c12');const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(o.c,0,0)}
 let MOTC='';wingHead32=(o=>function(P,view,p){return MOTC==='warrior'?hornHead32(P,view):o(P,view,p)})(wingHead32);
 /* ===================== v20: potion limit, the way home, gear comparison ===================== */
-fixSave=(o=>function(s){s=o(s);if(s&&s.pots>POTMAX){const x=s.pots-POTMAX;s.pots=POTMAX;s.gold=(s.gold||0)+x*6;s.potSold=x}return s})(fixSave);
-hud=(o=>function(){if(S&&S.pots>POTMAX)S.pots=POTMAX;o();if(S&&S.potSold&&mode==='world'&&!busy){const n=S.potSold;delete S.potSold;logLine('You can now carry '+POTMAX+' Potions. '+n+' extra sold for '+n*6+' gold.','#ffd27a')}})(hud);
+fixSave=(o=>function(s){s=o(s);if(s&&s.pots>POTMAX){const x=s.pots-POTMAX;s.pots=POTMAX;s.gold=(s.gold||0)+x*6;s.potSold=x}if(s&&s.tonics>POTMAX){const x=s.tonics-POTMAX;s.tonics=POTMAX;s.gold=(s.gold||0)+x*7;s.tonSold=x}return s})(fixSave);
+hud=(o=>function(){if(S&&S.pots>POTMAX)S.pots=POTMAX;if(S&&S.tonics>POTMAX)S.tonics=POTMAX;if(S&&S.tonSold&&mode==='world'&&!busy){const n=S.tonSold;delete S.tonSold;logLine('You can now carry '+POTMAX+' Tonics. '+n+' extra sold for '+n*7+' gold.','#ffd27a')}o();if(S&&S.potSold&&mode==='world'&&!busy){const n=S.potSold;delete S.potSold;logLine('You can now carry '+POTMAX+' Potions. '+n+' extra sold for '+n*6+' gold.','#ffd27a')}})(hud);
 /* ----- the portal home: the arena's circle opens once the boss falls ----- */
 const SIGNX=c=>c==='>';
 function openPortal(){const A=W&&W.arena;if(!A||HFL)return;W.portal={x:(A.x+6)*16,y:(A.y+4.5)*16+4,t:performance.now(),off:dist((A.x+6)*16,(A.y+4.5)*16+4,H.x,H.y)<20}}
