@@ -648,6 +648,9 @@ body{color:var(--ink)}
 @media (max-width:720px){.hcard{padding:5px 7px;gap:7px;min-height:86px}.hcard canvas{width:60px;height:60px}.hcard b{font-size:20px}.hcard small{font-size:12.5px}}@media (orientation:portrait){.hgrid{grid-template-columns:1fr 1fr}}
 .wmgo .opt.go span{font-size:21px;line-height:1.05}.wmar .opt{min-height:34px;padding:3px 6px}.wmgo{padding:7px 10px 9px;gap:6px}
 @media (max-height:360px){.mstyle .wtabs:not(.ctabs) .wtab{font-size:16px;min-height:30px;padding:2px}.mstyle .wminfo h3{font-size:20px!important}.mstyle .wminfo p.blurb{font-size:13.5px}.wmgo .opt.go{min-height:36px;padding:3px 6px 4px}.wmgo .opt.go span{font-size:17px}.wmgo .opt.go small{font-size:11.5px}.wmar .opt{min-height:30px;font-size:13px}.wmgo{padding:5px 7px 6px;gap:5px}.mstyle .wminfo .chip{font-size:11.5px;padding:1px 6px}.mstyle .pin.pseal .nm{font-size:14px!important;top:28px}.mstyle .pin.pseal .sl{width:18px;height:18px;margin:-9px 0 0 -9px;font-size:14px}.mstyle .pin.pseal.home .sl{width:18px;height:18px;margin:-9px 0 0 -9px}.wmhero{width:36px;height:36px}.mstyle .wminfo{padding:5px 8px}}
+
+/* a small mark on set pieces, so they stand out in the bag too */
+.cell{position:relative}.cell:has(.isset)::after{content:'';position:absolute;left:3px;bottom:3px;width:6px;height:6px;background:#3fe0cf;box-shadow:0 0 0 1px #120c12}
 </style>
 </head>
 <body>
@@ -926,6 +929,7 @@ const XPNEED=lv=>48+43*lv+Math.max(0,lv-14)**2*6,LVCAP=50,GROWM=1.75;
 const PLV=()=>1+(S.lv-1)*GROWM;
 
 /* ===================== GEAR ===================== */
+const SETCOL='#3fe0cf',itCol=it=>it.set?SETCOL:RARITY[it.r].c;
 const RARITY=[{n:'Common',c:'#d8d8d8',aff:0,m:1,w:50},{n:'Uncommon',c:'#6fd36f',aff:1,m:1.15,w:32},{n:'Rare',c:'#5aa9ff',aff:2,m:1.3,w:13},{n:'Epic',c:'#c77dff',aff:3,m:1.5,w:4.2},{n:'Legendary',c:'#ffa53a',aff:4,m:1.8,w:.8}];
 // where gear is worn; both ring slots take any ring
 const SLOTS={weapon:'Weapon',head:'Helmet',body:'Chest',feet:'Boots',ring1:'Ring',ring2:'Ring'};
@@ -1005,11 +1009,11 @@ function upGain(it){const u=upStep(it);if(it.slot==='ring')return fmtStat(it.k,u
 function salvageMats(it){const m={},t=tierOf(it);if(t>=4)m[ZMAT[t-4]]=1+(it.r>>1);if(it.slot==='ring'){m.ore=1+it.r;if(it.r)m.stone=it.r;return m}m[it.slot==='feet'?'timber':'ore']=1+it.r;if(it.r>=2)m.stone=it.r-1;return m}
 function salvage(it,carried){const i=S.inv.indexOf(it);if(i>=0)S.inv.splice(i,1);const m=salvageMats(it),to=carried?S.bag:S.mats;for(const k in m)to[k]=(to[k]||0)+m[k];return m}
 function gainItem(it){try{if(S.life&&lookSeen(it))setTimeout(()=>logLine('New armor look for your wardrobe: '+lookName(lookOf(it)),'#c8b0ff'),250)}catch(er){}if(S.inv.length>=BAGMAX){if(boxTake(it))return;const m=salvage(it,W&&W.kind==='zone');logLine('Bag full: '+it.n+' became '+costLine(m));return}
-  S.inv.push(it);logLine('Found '+RARITY[it.r].n+' '+it.n,RARITY[it.r].c);
+  S.inv.push(it);logLine('Found '+RARITY[it.r].n+' '+it.n,itCol(it));
   if(it.r>=2)lootFanfare(it);else if(it.r===1)arp(['E5','A5','C#6'],.06,'triangle',.12);
   if(isBetter(it))offerWear(it);hud()}
 // a big, happy moment for Rare and better finds
-function lootFanfare(it){const c=RARITY[it.r].c,b=$('banner');b.replaceChildren(el('small',{text:RARITY[it.r].n.toUpperCase()+' FIND'}),el('b',{text:it.n}));b.style.color=c;b.style.borderColor=c;
+function lootFanfare(it){const c=itCol(it),b=$('banner');b.replaceChildren(el('small',{text:RARITY[it.r].n.toUpperCase()+(it.set?' SET PIECE':' FIND')}),el('b',{text:it.n}));b.style.color=c;b.style.borderColor=c;
   b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2800);
   burst(H.x,H.y-8,16+it.r*8,[c,'#ffffff','#ffd27a'],70,.9);
   lootSting(it)}
@@ -1020,12 +1024,12 @@ function lootSting(it){if(!live())return;
   else{tone(65,1,'sine',.45);noise(.8,.45,0,240,'lowpass');arp(['C5','G5','C6','E6','G6','C7','.','G6','C7'],.08,'square',.14);chord(['C3','G3','C4','E4','G4','C5'],1.8,'sawtooth',.05,.75);chord(['E5','G5','C6'],1.6,'triangle',.1,.75);buzz(120)}}
 // a quick "Wear" button pops up when a find beats what you have on
 let qwearIt=null,qwearT=0;
-function offerWear(it){qwearIt=it;const b=$('qwear');b.replaceChildren(iconEl(it,24),el('span',{text:'Wear '+it.n}));b.style.borderColor=RARITY[it.r].c;b.hidden=false;clearTimeout(qwearT);qwearT=setTimeout(hideWear,7000)}
+function offerWear(it){qwearIt=it;const b=$('qwear');b.replaceChildren(iconEl(it,24),el('span',{text:'Wear '+it.n}));b.style.borderColor=itCol(it);b.hidden=false;clearTimeout(qwearT);qwearT=setTimeout(hideWear,7000)}
 function hideWear(){qwearIt=null;$('qwear').hidden=true}
 function quickWear(){const it=qwearIt;hideWear();if(!it||!S.inv.includes(it)||!isBetter(it))return;equip(it,null,true);toast('Now wearing '+it.n)}
 function lootLevel(){if(HFL)return Math.max(1,Math.min(95,Math.round(hLvl(HFL))+ri(-1,1)));if(HEROIC)return 50+2*HEROIC+ri(-1,1);const z=W&&W.zone,base=(z&&z.ilv||1)+(W&&W.fi||0);return Math.max(1,Math.max(base,Math.min(Math.round(PLV()),base+2))+ri(-1,1))}
-function iconEl(it,size){const c=el('canvas');c.width=c.height=32;const cx2=c.getContext('2d');cx2.imageSmoothingEnabled=false;cx2.drawImage(hdOf(itemIcon(it)),0,0,32,32);c.className='ico';c.style.width=c.style.height=(size||32)+'px';return c}
-function itemOpt(it,label,sub,fn,dis){const s=el('span',{text:label});s.style.color=RARITY[it.r].c;return el('button',{className:'opt it',disabled:!!dis,on:fn},[iconEl(it,32),el('div',null,[s,sub?el('small',{text:sub}):null])])}
+function iconEl(it,size){const c=el('canvas');c.width=c.height=32;const cx2=c.getContext('2d');cx2.imageSmoothingEnabled=false;cx2.drawImage(hdOf(itemIcon(it)),0,0,32,32);c.className='ico'+(it.set?' isset':'');c.style.width=c.style.height=(size||32)+'px';return c}
+function itemOpt(it,label,sub,fn,dis){const s=el('span',{text:label});s.style.color=itCol(it);return el('button',{className:'opt it',disabled:!!dis,on:fn},[iconEl(it,32),el('div',null,[s,sub?el('small',{text:sub}):null])])}
 
 /* ===================== CHARACTER PANE ===================== */
 let selItem=null,salvArm=null;
@@ -1097,7 +1101,7 @@ function detailBox(it){if(!it)return el('div',{className:'det empty',text:S.inv.
     const m=salvageMats(it),arm=salvArm===it.id||it.r<2;
     acts.append(el('button',{text:arm?'Salvage for '+costLine(m):'Tap again to salvage',on:()=>{if(!arm){salvArm=it.id;return heroMenu()}salvage(it,!inVillage);SFX.build();selItem=null;hud();heroMenu()}}));
     if(inVillage&&S.built.store)acts.append(el('button',{text:'Sell for '+sellValue(it)+' gold',on:()=>{S.inv.splice(S.inv.indexOf(it),1);S.gold+=sellValue(it);SFX.coin();selItem=null;hud();heroMenu()}}))}
-  const name=el('b',{text:itemName(it)});name.style.color=RARITY[it.r].c;
+  const name=el('b',{text:itemName(it)});name.style.color=itCol(it);
   return el('div',{className:'det'},[name,el('small',{text:' '+RARITY[it.r].n+' '+KINDN[it.slot]+', item level '+it.lvl+(eq?'. You are wearing this.':cur?'. Compared with your '+itemName(cur)+'.':'. You have nothing in this slot.')}),...lines,acts])}
 function equip(it,key,quiet){key=key||swapKey(it);const old=S.gear[key],i=S.inv.indexOf(it);if(i<0)return;S.inv.splice(i,1);if(old)S.inv.push(old);S.gear[key]=it;selItem=it.id;SFX.pick();
   if(qwearIt===it)hideWear();if(W&&W.kind)heroLook();hud();if(!quiet)heroMenu()}
@@ -2760,7 +2764,7 @@ function sellMenu(selId){if(selId!=null&&typeof selId!=='object')sellSel=selId;c
   const tot=S.inv.reduce((a,i)=>a+sellValue(i),0),nb=S.inv.filter(i=>isBetter(i)).length,n=S.inv.length;
   const sc=i=>{const b=el('button',{className:'cell'+(i===it?' sel':''),on:()=>{sellArm=false;sellMenu(i.id)}},[iconEl(i,30)]);b.style.borderColor=RARITY[i.r].c;if(i.up)b.append(el('i',{className:'lv',text:'+'+i.up}));if(isBetter(i))b.append(el('i',{className:'better',text:'▲'}));b.setAttribute('aria-label',itemName(i));return b};
   const bag=el('div',{className:'bag'});S.inv.forEach(i=>bag.append(sc(i)));for(let k=n;k<BAGMAX;k++)bag.append(el('div',{className:'cell blank'}));
-  let det;if(it){const nm=el('b',{text:itemName(it)});nm.style.color=RARITY[it.r].c;
+  let det;if(it){const nm=el('b',{text:itemName(it)});nm.style.color=itCol(it);
     det=el('div',{className:'det sdet'},[nm,el('div',{text:RARITY[it.r].n+' '+KINDN[it.slot]+'. '+statText(it)}),isBetter(it)?el('small',{className:'gain',text:'▲ Better than what you wear.'}):null,
       el('div',{className:'acts'},[el('button',{className:'pri',text:'Sell for '+sellValue(it)+' gold',on:()=>sellOne(it)})])])}
   else det=el('div',{className:'det sdet empty',text:n?'Tap an item to see it here, then sell it.':'Your bag has no gear to sell.'});
@@ -3609,7 +3613,7 @@ function drawEnt(e,cx,cy,now){const x=Math.round(e.x-cx),y=Math.round(e.y-cy);
   if(e.hp<e.mhp||e.champ){g.fillStyle='#120c08';g.fillRect(x-7,y-19-lift,14,3);g.fillStyle=e.champ?'#ffb52a':'#d94a3a';g.fillRect(x-6,y-18-lift,Math.max(1,Math.round(12*e.hp/e.mhp)),1)}}
 function drawPick(p,cx,cy,now){const x=Math.round(p.x-cx),y=Math.round(p.y-cy-p.z);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(Math.round(p.x-cx)-2,Math.round(p.y-cy),5,1);
   if(p.kind==='qitem'){const b=Math.round(Math.sin(now/250)*1.5);g.fillStyle='rgba(255,210,122,.35)';g.fillRect(x-1,y-26,3,14);g.fillStyle='#1e1512';g.fillRect(x-5,y-11+b,10,9);g.fillStyle='#c89a5a';g.fillRect(x-4,y-10+b,8,7);g.fillStyle='#8a5a2b';g.fillRect(x-4,y-8+b,8,1);g.fillStyle='#ffd27a';g.fillRect(x-1,y-12+b,2,2);return}
-  if(p.kind==='item'){if(p.it.r>=1){const hb=14+p.it.r*10;g.globalAlpha=(p.it.r>1?.24:.16)+.1*Math.sin(now/200);g.fillStyle=RARITY[p.it.r].c;g.fillRect(x-1,y-6-hb,3,hb);g.fillRect(x-4,y-12,9,8);g.globalAlpha=1}g.drawImage(GICO.icon(p.it),x-9,y-17+Math.round(Math.sin(now/300+p.x)),18,18);return}
+  if(p.kind==='item'){if(p.it.r>=1){const hb=14+p.it.r*10;g.globalAlpha=(p.it.r>1?.24:.16)+.1*Math.sin(now/200);g.fillStyle=itCol(p.it);g.fillRect(x-1,y-6-hb,3,hb);g.fillRect(x-4,y-12,9,8);g.globalAlpha=1}g.drawImage(GICO.icon(p.it),x-9,y-17+Math.round(Math.sin(now/300+p.x)),18,18);return}
   if(p.kind==='gold'){const w=Math.floor(now/120+p.x)%3;g.fillStyle='#a8761c';g.fillRect(x-2,y-5,4,5);g.fillStyle='#f2c14e';g.fillRect(x-2+(w===1?1:0),y-5,w===2?1:3,4);return}
   if(p.kind==='pots'){g.fillStyle='#1e1512';g.fillRect(x-3,y-7,6,7);g.fillStyle='#e0574f';g.fillRect(x-2,y-5,4,4);g.fillStyle='#d9bb85';g.fillRect(x-1,y-8,2,2);return}
   const col={timber:['#8a5a2b','#c08a4a'],stone:['#7d7a72','#b8b4aa'],ore:['#5c6170','#c9d4e0'],crystal:['#2a8aa8','#b8f8ff'],herb:['#3f7a2e','#9be04a'],ember:['#7a2218','#ff8a3a'],pearl:['#8a9aa8','#f4f8fc'],bone:['#8a8270','#f0ead8'],glass:['#c8964a','#fff0b0'],storm:['#3a4a8a','#ffe04a'],rift:['#4a2a7a','#e07aff']}[p.kind]||['#888','#ccc'];g.fillStyle='#1e1512';g.fillRect(x-4,y-6,8,6);g.fillStyle=col[0];g.fillRect(x-3,y-5,6,4);g.fillStyle=col[1];g.fillRect(x-3,y-5,3,1);if(p.kind==='ore'){g.fillStyle='#f2c14e';g.fillRect(x+1,y-3,1,1)}}
@@ -5345,7 +5349,7 @@ function cmpRows(c){const L=[];for(const[k,n,p]of CROWS){const a=cv1(c.a[k],p),b
   if(!L.length)L.push(el('div',{className:'cr eq'},[el('span',{text:'No change to your stats'})]));
   for(const[q,n]of c.lost)L.push(el('div',{className:'cr dn full'},[el('span',{text:'Loses the '+setNm(q)+' '+n+'-piece bonus'})]));for(const[q,n]of c.won)L.push(el('div',{className:'cr up full'},[el('span',{text:'Adds the '+setNm(q)+' '+n+'-piece bonus'})]));return L}
 function verdict(c){if(c.lost.length)return['mix','Breaks a set bonus'];if(c.gain>.002)return['up',c.dmg<-.0005||c.tough<-.0005?'Better overall, with a trade-off':'Upgrade'];if(c.gain<-.002)return['dn',c.dmg>.0005||c.tough>.0005?'Weaker overall, with a trade-off':'Weaker'];return['eq','About the same']}
-const itmHead=(it,sz,sub)=>{const nm=el('b',{text:itemName(it)});nm.style.color=RARITY[it.r].c;return el('div',{className:'ih'},[iconEl(it,sz),el('div',null,[nm,el('small',{text:sub})])])};
+const itmHead=(it,sz,sub)=>{const nm=el('b',{text:itemName(it)});nm.style.color=itCol(it);return el('div',{className:'ih'},[iconEl(it,sz),el('div',null,[nm,el('small',{text:sub})])])};
 let gFilt='all';
 const FILTS=[['all','All'],['weapon','Weapons'],['armor','Armor'],['ring','Rings']],inFilt=it=>gFilt==='all'||(gFilt==='armor'?['head','body','feet'].includes(it.slot):it.slot===gFilt);
 function gearFilter(){return el('div',{className:'gfil'},FILTS.map(([k,n])=>{const c=k==='all'?S.inv.length:S.inv.filter(i=>k==='armor'?['head','body','feet'].includes(i.slot):i.slot===k).length,b=el('button',{className:gFilt===k?'on':'',on:()=>{gFilt=k;selItem=null;heroMenu()}},[document.createTextNode(n+' '+c)]);b.setAttribute('aria-pressed',gFilt===k);return b}))}
@@ -5399,7 +5403,7 @@ function bagFull(){if(S.inv.length<BAGMAX)return false;toast('Your bag is full. 
 function craftRing(k){const c=ringCost();if(!canPay(c))return jewelMenu();if(bagFull())return;pay(c);madeItem(makeItem('ring',Math.round(PLV()),Math.max(1,rollRarity(1.5)),null,null,k),{jewel:1,cost:ringCost,again:()=>craftRing(k),back:jewelMenu})}
 function craftSet(src,id,slot){const c=setCost(id,slot);if(!canPay(c)||bagFull())return;pay(c);madeItem(makeSetItem(id,slot),{jewel:src==='jewel',cost:()=>setCost(id,slot),again:()=>craftSet(src,id,slot),back:()=>setMenu(src,id)})}
 function madeShow(fresh){const m=MADE,it=m.it,base=baseStats(it.slot,it.lvl,it.r,it.k),all=itemStats(it),bonus={},worn=!!wornKey(it);matCtx=false;for(const k in all){const d=all[k]-(base[k]||0);if(d>.001)bonus[k]=d}
-  const nm=el('b',{className:'mn',text:itemName(it)});nm.style.color=RARITY[it.r].c;const ic=iconEl(it,60);ic.classList.add('mic');ic.style.boxShadow='0 0 0 2px '+RARITY[it.r].c+',0 0 26px '+RARITY[it.r].c+'66';
+  const nm=el('b',{className:'mn',text:itemName(it)});nm.style.color=itCol(it);const ic=iconEl(it,60);ic.classList.add('mic');ic.style.boxShadow='0 0 0 2px '+RARITY[it.r].c+',0 0 26px '+RARITY[it.r].c+'66';
   const chip=(k,v,c)=>el('span',{className:'sc '+c,text:fmtStat(k,v)}),bk=Object.keys(STATN).filter(k=>bonus[k]);
   const left=el('div',{className:'mleft'},[el('div',{className:'mtop'+(fresh?' pop':'')},[ic,el('div',null,[nm,el('small',{text:RARITY[it.r].n+' '+KINDN[it.slot].toLowerCase()+', level '+it.lvl})])]),
     el('div',{className:'mst'},[el('small',{text:'Base'}),el('div',{className:'scs'},Object.keys(STATN).filter(k=>base[k]).map(k=>chip(k,base[k],'main'))),
@@ -6570,7 +6574,7 @@ const GICO=(()=>{const{pen,edge,mkc}=PA,mul=(h,k)=>shadeCol(h,k),GD=['#fff0a0','
  const pc={};
  function pic(k){if(pc[k])return pc[k];const[c,x]=mkc(32,32);if(k.startsWith('gem:'))gemPic(pen(x),RINGK[k.slice(4)].c);else if(k.startsWith('pet:')){const s=PA.get(k.slice(4))[0],z=Math.min(1,32/Math.max(s.width,s.height));x.imageSmoothingEnabled=false;CanvasRenderingContext2D.prototype.drawImage.call(x,s,Math.round(16-s.width*z/2),Math.round(32-s.height*z),Math.round(s.width*z),Math.round(s.height*z))}else PIC[k](pen(x));edge(c,x);c._nohd=1;return pc[k]=c}
  return{icon,pic,pen,edge,mkc,tri}})();
-iconEl=function(it,size){const c=el('canvas');c.width=c.height=32;CanvasRenderingContext2D.prototype.drawImage.call(c.getContext('2d'),GICO.icon(it),0,0);c.className='ico';c.style.width=c.style.height=(size||32)+'px';return c};
+iconEl=function(it,size){const c=el('canvas');c.width=c.height=32;CanvasRenderingContext2D.prototype.drawImage.call(c.getContext('2d'),GICO.icon(it),0,0);c.className='ico'+(it.set?' isset':'');c.style.width=c.style.height=(size||32)+'px';return c};
 // put a picture at the front of a list button
 function picOpt(b,src){if(!b||b.classList.contains('it')||b.querySelector(':scope>canvas'))return;const c=el('canvas');c.width=c.height=32;CanvasRenderingContext2D.prototype.drawImage.call(c.getContext('2d'),src,0,0);const d=el('div');d.append(...b.childNodes);b.append(c,d);b.classList.add('it','pico');if(EMBER.on())emberCanvas(c)}
 const picBtns=f=>{for(const b of document.querySelectorAll('#card .cbody .opt')){const t=(b.querySelector('span')||b).textContent,k=f(t,b);if(k)picOpt(b,typeof k==='string'?GICO.pic(k):k)}};
@@ -6903,7 +6907,7 @@ const BOXMAX=24,boxOf=()=>S.box=S.box||[];
 const boxWorth=it=>isBetter(it)||fits(it)&&bestCmp(it).gain>.002||it.r>=4||!!it.set&&fits(it)&&![...Object.values(S.gear),...S.inv,...boxOf()].some(i=>i&&i!==it&&i.set===it.set&&i.slot===it.slot&&i.lvl>=it.lvl);
 const boxRank=it=>(isBetter(it)?4:0)+(fits(it)&&bestCmp(it).gain>.002?3:0)+(it.r>=4?2:0)+(it.set?1:0);
 function boxPut(it){const b=boxOf();b.push(it);if(b.length>BOXMAX){const w=b.slice().sort((x,y)=>boxRank(x)-boxRank(y)||scoreOf(x)-scoreOf(y))[0];b.splice(b.indexOf(w),1);const m=salvage(w,W&&W.kind==='zone');logLine('Your box is full: '+w.n+' became '+costLine(m));if(w===it)return false}return true}
-function boxTake(it){if(!boxWorth(it))return false;if(boxPut(it)){const up=isBetter(it);logLine('Bag full: '+it.n+' was sent to your box in Oakhollow.',RARITY[it.r].c);if(it.r>=2)lootFanfare(it);if(up)offerWear(it);hud()}return true}
+function boxTake(it){if(!boxWorth(it))return false;if(boxPut(it)){const up=isBetter(it);logLine('Bag full: '+it.n+' was sent to your box in Oakhollow.',itCol(it));if(it.r>=2)lootFanfare(it);if(up)offerWear(it);hud()}return true}
 // wearing something straight from the box: what you take off goes into the bag, or into the box if the bag is full
 function boxWear(it){const b=boxOf(),i=b.indexOf(it);if(i<0)return false;b.splice(i,1);const had=new Set(S.inv);S.inv.push(it);equip(it,null,true);if(S.inv.length>BAGMAX){const old=S.inv.find(q=>!had.has(q)&&q!==it);if(old){S.inv.splice(S.inv.indexOf(old),1);b.push(old);logLine(old.n+' was sent to your box in Oakhollow.')}}hud();save();return true}
 quickWear=(o=>function(){const it=qwearIt;if(it&&S&&boxOf().includes(it)){hideWear();if(isBetter(it)&&boxWear(it))toast('Now wearing '+it.n);return}return o()})(quickWear);
@@ -6911,7 +6915,7 @@ let boxSel=null,boxArm=false;
 function boxMenu(sel,back){if(sel!==undefined)boxSel=sel;const b=boxOf(),it=b.find(i=>i.id===boxSel)||b[0]||null;boxSel=it?it.id:null;const room=BAGMAX-S.inv.length,again=()=>boxMenu(undefined,back);
   const grid=el('div',{className:'bag'});b.forEach(i=>{const c=el('button',{className:'cell'+(i===it?' sel':''),on:()=>{boxArm=false;boxMenu(i.id,back)}},[iconEl(i,30)]);c.style.borderColor=RARITY[i.r].c;if(i.up)c.append(el('i',{className:'lv',text:'+'+i.up}));if(isBetter(i))c.append(el('i',{className:'better',text:'\u25B2'}));c.setAttribute('aria-label',itemName(i));grid.append(c)});
   for(let k=b.length;k<BOXMAX;k++)grid.append(el('div',{className:'cell blank'}));
-  let det;if(it){const nm=el('b',{text:itemName(it)});nm.style.color=RARITY[it.r].c;const acts=el('div',{className:'acts'});
+  let det;if(it){const nm=el('b',{text:itemName(it)});nm.style.color=itCol(it);const acts=el('div',{className:'acts'});
     if(isBetter(it))acts.append(el('button',{className:'pri',text:'Wear it',on:()=>{boxWear(it);toast('Now wearing '+it.n);again()}}));
     acts.append(el('button',{className:isBetter(it)?'':'pri',text:room>0?'Move to bag':'Bag is full',disabled:room<1,on:()=>{b.splice(b.indexOf(it),1);S.inv.push(it);hud();save();again()}}));
     acts.append(el('button',{text:boxArm?'Tap again to salvage':'Salvage',on:()=>{if(!boxArm){boxArm=true;return again()}boxArm=false;b.splice(b.indexOf(it),1);toast('Salvaged for '+costLine(salvage(it,false)));SFX.build();hud();save();again()}}));
