@@ -1004,7 +1004,7 @@ const sellValue=it=>Math.round((5+it.lvl*2)*(1+it.r*1.2)+it.up*8);
 function upGain(it){const u=upStep(it);if(it.slot==='ring')return fmtStat(it.k,u);return({weapon:'+'+u+' Attack',head:'+'+u+' Defense',body:'+'+u+' Defense and +'+(3+Math.floor((it.lvl||1)/5))+' HP',feet:'+'+u+' Speed'})[it.slot]}
 function salvageMats(it){const m={},t=tierOf(it);if(t>=4)m[ZMAT[t-4]]=1+(it.r>>1);if(it.slot==='ring'){m.ore=1+it.r;if(it.r)m.stone=it.r;return m}m[it.slot==='feet'?'timber':'ore']=1+it.r;if(it.r>=2)m.stone=it.r-1;return m}
 function salvage(it,carried){const i=S.inv.indexOf(it);if(i>=0)S.inv.splice(i,1);const m=salvageMats(it),to=carried?S.bag:S.mats;for(const k in m)to[k]=(to[k]||0)+m[k];return m}
-function gainItem(it){try{if(S.life&&lookSeen(it))setTimeout(()=>logLine('New armor look for your wardrobe: '+lookName(lookOf(it)),'#c8b0ff'),250)}catch(er){}if(S.inv.length>=BAGMAX){const m=salvage(it,W&&W.kind==='zone');logLine('Bag full: '+it.n+' became '+costLine(m));return}
+function gainItem(it){try{if(S.life&&lookSeen(it))setTimeout(()=>logLine('New armor look for your wardrobe: '+lookName(lookOf(it)),'#c8b0ff'),250)}catch(er){}if(S.inv.length>=BAGMAX){if(boxTake(it))return;const m=salvage(it,W&&W.kind==='zone');logLine('Bag full: '+it.n+' became '+costLine(m));return}
   S.inv.push(it);logLine('Found '+RARITY[it.r].n+' '+it.n,RARITY[it.r].c);
   if(it.r>=2)lootFanfare(it);else if(it.r===1)arp(['E5','A5','C#6'],.06,'triangle',.12);
   if(isBetter(it))offerWear(it);hud()}
@@ -1078,7 +1078,7 @@ function heroMenu(sel){matCtx=false;if(heroTab==='tal')return talentMenu();if(he
     S.inv.forEach(it=>{const b=cell(it,'',()=>heroMenu(it.id));if(isBetter(it))b.append(el('i',{className:'better',text:'▲'}));if(!fits(it))b.classList.add('nofit');bag.append(b)});
     for(let i=S.inv.length;i<BAGMAX;i++)bag.append(el('div',{className:'cell blank'}));
     const mats=el('div',{className:'mats'},Object.keys(MATS).filter(k=>S.mats[k]||S.bag[k]||k==='timber'||k==='stone'||k==='ore').map(k=>el('div',null,[el('b',{text:S.mats[k]||0}),el('small',{text:MATS[k]+(S.bag[k]?' (+'+S.bag[k]+' carried)':'')})])));
-    body=el('div',{className:'bagv'},[el('div',null,[el('div',{className:'lbl',text:'Bag ('+S.inv.length+' of '+BAGMAX+')'+(hasUpgrade()?'. ▲ is an upgrade.':'')}),gearFilter(),gearList(bag),
+    body=el('div',{className:'bagv'},[el('div',null,[el('div',{className:'lbl',text:'Bag ('+S.inv.length+' of '+BAGMAX+')'+(hasUpgrade()?'. ▲ is an upgrade.':'')}),boxLine(),gearFilter(),gearList(bag),
         el('div',{className:'lbl',text:'Materials in the village'}),mats,el('p',{className:'hint',text:'Potions: '+S.pots+' of '+POTMAX+'. Tonics: '+S.tonics+' of '+POTMAX+'.'})]),
       el('div',null,[detailBox(selIt)])])}
   showPanel([tabBar(heroTab),body],true,keep);$('card').dataset.v='hero'+heroTab}
@@ -2958,7 +2958,7 @@ function zoneMenu(){matCtx=false;
           el('div',{className:'hrk'},[el('b',{text:'Rank '+hSel}),el('small',{text:'Enemies '+Math.round(140*Math.pow(1.1,hSel-1))+'% of end-game health. Gear level '+(50+2*hSel)+'.'})]),
           el('button',{className:'opt hb',disabled:hSel>=mx,on:()=>{hSel++;zoneMenu()}},[el('span',{text:'+'})])]));
       if(hz)info.push(el('p',{className:'wmmats',text:'Chosen area: '+hz.n+'. Tap a seal on the map or a name below to change it.'}),opt('Start a Heroic run','From '+hz.floors[0].n+'. The boss returns, and it can drop end-game set pieces and Legendary gear.',()=>{closePanel();HEROIC=hSel;enterZone(hz,0)}));
-      info.push(el('div',{className:'lbl',text:'Areas you can replay'}));cz.forEach(z=>info.push(opt((z===hz?'\u2605 ':'')+z.n,null,()=>{mapSel=z.id;zoneMenu()})))}}
+      info.push(el('div',{className:'lbl',text:'Heroic lands cleared: '+heroN()+' of '+heroAll()+(S.vale?'':'. Clear them all for a reward.')}));cz.forEach(z=>info.push(opt((z===hz?'\u2605 ':'')+z.n,S.hclr&&S.hclr[z.id]?'\u2713 Cleared at rank '+S.hclr[z.id]+'.':'Not cleared on a Heroic run yet.',()=>{mapSel=z.id;zoneMenu()})))}}
   else if(mapSel==='village'){const nb=Object.keys(BUILDINGS).filter(k=>S.built[k]).length;info.push(el('h3',{text:'Oakhollow'}),el('div',{className:'chips'},[el('span',{className:'chip ok',text:'You are here'}),el('span',{className:'chip',text:nb+' of '+Object.keys(BUILDINGS).length+' rebuilt'}),]),el('p',{className:'blurb',text:'Your village. Rest by the campfire, visit the shops and rebuild with what you bring home.'}),nextZ?opt('Next: '+nextZ.n,'Gear level '+nextZ.ilv+' and up. Tap to see the way.',()=>{mapSel=nextZ.id;zoneMenu()}):null,opt('Stay in the village',null,closePanel))}
   else{const z=ZONES.find(q=>q.id===mapSel),open=zOpen(z),prev=z.needs&&ZONES.find(q=>q.id===z.needs);
     info.push(el('h3',{text:z.n}),el('div',{className:'chips'},[el('span',{className:'chip',text:'Gear lv '+z.ilv+'+'}),el('span',{className:'chip you '+glCls(gearLv(),z.ilv),text:'Yours: '+gearLv()}),el('span',{className:'chip '+(!open||z.locked?'lk':S.cleared[z.id]?'ok':'go'),text:z.locked&&open?'Later version':!open?'Locked':S.cleared[z.id]?'Boss defeated':'Boss ahead'}),open&&!z.locked&&S.deepest[z.id]?el('span',{className:'chip',text:'Explored '+Math.min(S.deepest[z.id],z.floors.length)+' of '+z.floors.length}):null]),el('p',{className:'blurb',text:ZBLURB[z.id]||''}),z.loot?el('p',{className:'wmmats',text:'Found here: '+Object.keys(z.loot).map(k=>MATS[k]).join(', ')+'.'}):null);
@@ -3039,7 +3039,7 @@ function enterZone(z,fi){if(!z.hollow)HFL=0;
   {const hz=HUNTS[z.id];if(hz&&R()<(HEROIC?.2:.14)){const p=free(nonBoss());if(p)ents.push(makeRare(mkE(hz[0],p[0],p[1]),hz[1]))}}
   const nodes=[];{const nn=4+fi+ri(0,2);for(let k=0;k<nn;k++){const p=free(nonBoss());if(p)nodes.push({x:p[0]*16+8,y:p[1]*16+12,m:rollZMat(z),left:1})}}
   const chests=2+(fi>0?1:0);for(let k=0;k<chests;k++){const p=free(nonBoss());if(p)m[p[1]][p[0]]='C'}
-  let stair0=null;if(z.id==='crypt'&&fi===0&&!HEROIC){const p=free(ord[1]||s);if(p){m[p[1]][p[0]]='Z';stair0={x:p[0],y:p[1]}}}
+  let stair0=null;if(z.id==='crypt'&&fi===0){const p=free(ord[1]||s);if(p){m[p[1]][p[0]]='Z';stair0={x:p[0],y:p[1]}}}
   const W0wx=W&&W.kind==='zone'&&W.wx?W.wx.k:null;W={kind:'zone',arena:f.boss?{x:e.x,y:e.y,w:e.w,h:e.h}:null,heroic:HEROIC,nodes,blasts:[],theme:z.theme,zone:z,fi,floor:f,grid:m,w,h,ents,seen:[...Array(h)].map(()=>Array(w).fill(false)),boss:null,stair:stair0};
   wxInit(z.theme==='forest'&&!z.hollow?(fi===0||!W0wx?rollWeather('forest'):W0wx):null);clearWorld();renderMapImage();placeHero(s.cx+1,s.cy,'d');if(f.boss&&!z.hollow&&!W.ents.some(q=>q.boss))openPortal();mode='world';setCtl();reveal();
   S.deepest[z.id]=Math.max(S.deepest[z.id]||1,fi+1);save();music(z.music);SFX.stairs();glHud();holHud();if(z.hollow)return;toast(HEROIC?f.n+' · Heroic '+HEROIC:f.n);
@@ -3799,7 +3799,7 @@ const FEATS=[
   {id:'hol10',n:'Down the Stair',d:'Reach floor 10 of the Endless Hollow.',goal:10,p:()=>(S.hol&&S.hol.best)||0,r:{title:'Stairwalker'}},
   {id:'hol30',n:'No Bottom',d:'Reach floor 30 of the Endless Hollow.',goal:30,p:()=>(S.hol&&S.hol.best)||0,r:{title:'The Bottomless'}}];
 const featDone=f=>f.ok?f.ok():f.p()>=f.goal;
-const rewardText=r=>r.title?'Title: '+r.title:r.aura?'Aura: '+AURAS[r.aura].n:'Trail: '+TRAILS[r.trail].n;
+const rewardText=r=>r.title&&r.aura?'Title: '+r.title+', and aura: '+AURAS[r.aura].n:r.title?'Title: '+r.title:r.aura?'Aura: '+AURAS[r.aura].n:'Trail: '+TRAILS[r.trail].n;
 let featBusy=false;
 function checkFeats(){if(!S||featBusy)return;featBusy=true;try{if(!S.ach)featInit(S);const a=S.ach;let any=false;
   for(const f of FEATS){if(a.got[f.id])continue;let ok=false;try{ok=featDone(f)}catch(e){}if(!ok)continue;a.got[f.id]=Date.now();any=true;
@@ -3819,7 +3819,7 @@ function featsMenu(){heroTab='ach';if(!S.ach)featInit(S);checkFeats();const a=S.
   const f0=FEATS.find(f=>f.id===featSel)||FEATS.find(f=>!a.got[f.id])||FEATS[0];featSel=f0.id;
   const prog=f=>a.got[f.id]?'✓':f.goal?Math.min(f.goal,Math.floor(f.p()))+'/'+f.goal:'';
   const d0=a.got[f0.id],det=el('div',{className:'fdet'},[el('div',{},[el('b',{text:f0.n+(d0?' (earned)':'')}),el('span',{text:' '+f0.d+(f0.goal&&!d0?' '+prog(f0)+' so far.':'')+' '+rewardText(f0.r)+'.'})]),
-    d0?(()=>{const u=opt('Use it',null,()=>{const r=f0.r,k=r.title?'title':r.aura?'aura':'trail';a[k]=r[k];save();toast('Now using '+rewardText(r));featsMenu()});u.classList.add('mini');return u})():null]);
+    d0?(()=>{const u=opt('Use it',null,()=>{const r=f0.r;for(const k in r)a[k]=r[k];save();toast('Now using '+rewardText(r));featsMenu()});u.classList.add('mini');return u})():null]);
   const nodes=[tabBar('ach'),el('h3',{text:'Feats'}),el('p',{className:'sub',text:got+' of '+FEATS.length+' earned. Each unlocks a title or a look. Tap one for details.'}),
     el('div',{className:'row3'},[pickRow('title','Title',null),pickRow('aura','Aura',AURAS),pickRow('trail','Trail',TRAILS)]),det];
   const tiles=[];
@@ -4808,8 +4808,8 @@ function holClimb(){resetInput();const r=S.hrun,some=(r.gold||0)+(r.items||[]).l
 // drops half of the unsafe loot: gold, materials, and the weaker half of the gear you are not wearing
 function holLose(){const r=S.hrun,out=[],g=Math.min(S.gold,Math.floor((r.gold||0)/2));if(g>0){S.gold-=g;out.push(g+' gold')}
   for(const k in S.bag){const n=Math.floor(S.bag[k]/2);if(n>0){S.bag[k]-=n;out.push(n+' '+MATS[k])}}
-  const L=(r.items||[]).map(id=>S.inv.find(i=>i.id===id)).filter(Boolean).sort((a,b)=>(a.set?1:0)-(b.set?1:0)||a.r-b.r||scoreOf(a)-scoreOf(b)),n=Math.floor(L.length/2);
-  for(const it of L.slice(0,n))S.inv.splice(S.inv.indexOf(it),1);if(n)out.push(n+(n>1?' pieces':' piece')+' of gear');return out}
+  const L=(r.items||[]).map(id=>[...S.inv,...boxOf()].find(i=>i.id===id)).filter(Boolean).sort((a,b)=>(a.set?1:0)-(b.set?1:0)||a.r-b.r||scoreOf(a)-scoreOf(b)),n=Math.floor(L.length/2);
+  for(const it of L.slice(0,n)){const q=S.inv.includes(it)?S.inv:boxOf();q.splice(q.indexOf(it),1)}if(n)out.push(n+(n>1?' pieces':' piece')+' of gear');return out}
 async function holHome(how){const r=S.hrun||{},d=HFL||r.floor||1,lines=[];let lost=[];if(how!=='leave')lost=holLose();
   const got=Object.keys(MATS).filter(k=>S.bag[k]).map(k=>S.bag[k]+' '+MATS[k]);for(const k in S.bag){S.mats[k]=(S.mats[k]||0)+S.bag[k];S.bag[k]=0}
   S.hrun=null;TFX=null;HFL=0;S.meal=null;S.sparred=false;busy=false;H.flash=0;const t=st();S.hp=t.mhp;S.mp=t.mmp;enterVillage(false);holHud();hud();save();
@@ -4888,7 +4888,7 @@ function holGate(){resetInput();holInit();
 let hStart=0;
 function holNodes(redraw){const h=holInit(),r=S.hrun,out=[el('h3',{text:'The Endless Hollow'})];
   if(S.lv<25||!pathId()){out.push(el('p',{className:'blurb',text:'A sealed stair waits in the first hall of the Gloamhollow Crypts. It opens at level 25, once you have chosen a Hero Path.'}));return out}
-  if(!h.found){out.push(el('p',{className:'blurb',text:'There is a sealed stair in the first hall of the Gloamhollow Crypts. Find it, and it will open for you.'}));return out}
+  if(!h.found){out.push(el('p',{className:'blurb',text:'There is a sealed stair in the first hall of the Gloamhollow Crypts. Find it, on a normal or a Heroic run, and it will open for you.'}));return out}
   if(h.best)out.push(el('div',{className:'chips'},[el('span',{className:'chip',text:'Deepest floor: '+h.best}),h.boss?el('span',{className:'chip ok',text:'Deepest boss: '+h.boss}):null]));
   if(r){out.push(el('p',{className:'blurb',text:'You have a run waiting on floor '+r.floor+', with '+Object.values(r.boons).reduce((a,b)=>a+b,0)+' boons.'}),opt('Continue on floor '+r.floor,'The floor is built again from the start.',()=>{closePanel();holFloor(r.floor)}),opt('Give up this run','You lose half of the loot you found since the last boss.',()=>{closePanel();holHome('climb')}));return out}
   const mx=holMax(),top=Math.floor((mx-1)/5)*5+1;if(!hStart||hStart>top)hStart=top;const L=Math.round(hLvl(hStart)),n=Math.min(8,(hStart-1)/5);
@@ -4910,7 +4910,7 @@ function drawStair(cx,cy,now){const s=W.stair;if(!s)return;if(W.hol&&hBossF(HFL)
 
 // a full bag never costs you a set piece, and in the Hollow the weakest find of the run makes room first
 gainItem=(orig=>function(it){if(HFL&&S.inv.length>=BAGMAX){const run=(S.hrun&&S.hrun.items)||[],L=S.inv.filter(i=>run.includes(i.id)&&!i.set&&!isBetter(i)&&(it.set||scoreOf(i)<scoreOf(it))).sort((a,b)=>a.r-b.r||scoreOf(a)-scoreOf(b)),w=L[0];
-    if(w){const m=salvage(w,true);logLine('Bag full: '+w.n+' became '+costLine(m))}else if(it.set){S.inv.push(it);logLine('Found '+RARITY[it.r].n+' '+it.n,RARITY[it.r].c);lootFanfare(it);if(isBetter(it))offerWear(it);hud();return}}return orig(it)})(gainItem);
+    if(w){const m=salvage(w,true);logLine('Bag full: '+w.n+' became '+costLine(m))}}return orig(it)})(gainItem);
 /* ===================== v18: OPENING, SMOOTHER AND REDRAWN =====================
    Every layer of a moving shot is drawn in its own fixed place and slid as one piece, in steps as
    fine as the screen allows. Nothing inside a layer can wobble against the rest of it. */
@@ -5805,8 +5805,8 @@ const TSPR={};function townSpr(k,a,ph){const id=k+'|'+(a==null?'':a)+'|'+(ph||0)
   const d=x.getImageData(0,0,300,230).data;let x0=300,y0=230,x1=0,y1=0;for(let j=0;j<230;j++)for(let i=0;i<300;i++)if(d[(j*300+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
   const[q,z]=mk(x1-x0+1,y1-y0+1);CanvasRenderingContext2D.prototype.drawImage.call(z,c,-x0,-y0);try{q._hd=hdify(q)}catch(e){q._hd=null}return TSPR[id]={c:q,dx:x0-90,dy:y0-180,w:q.width,h:q.height}}
 function townObjs(){const p=townP(),O=[],R=[],o=(k,x,y,s,a,anim)=>{O.push({k,x,y,s,a,anim});for(const[l,u,r,d]of(TCOL[k]?TCOL[k](a):[]))R.push([x+l,y-u,x+r,y+d])};
-  for(const[k,tx,ty,n,a]of TOBJ){const x=Math.round(tx*16),y=Math.round(ty*16);if(tOn(n,p))o(k,x,y,townSpr(k,a),a,k==='mill'?4:k==='wind'?6:0);else if(['home','tall','guild','bakery','bath','green'].includes(k)){const w=k==='guild'?3:k==='bakery'||k==='bath'||k==='green'?2:1;O.push({k:'ruin',x,y,s:townSpr('ruin',w)});R.push([x+2,y-18,x+w*30,y])}}
-  for(const q of W.props||[])O.push(q);W.objs=O;W.rects=R;W.folk=TFOLK.filter(f=>tOn(f[5],p)&&!INTRO)}
+  for(const[k,tx,ty,n,a]of TOBJ){const x=Math.round(tx*16),y=Math.round(ty*16);if(tOn(n,p))o(k,x,y,townSpr(k,k==='statue'&&S&&S.vale?'gold':a),a,k==='mill'?4:k==='wind'?6:0);else if(['home','tall','guild','bakery','bath','green'].includes(k)){const w=k==='guild'?3:k==='bakery'||k==='bath'||k==='green'?2:1;O.push({k:'ruin',x,y,s:townSpr('ruin',w)});R.push([x+2,y-18,x+w*30,y])}}
+  for(const q of W.props||[])O.push(q);O.push(boxObj());R.push([BOXAT[0]+1,BOXAT[1]-8,BOXAT[0]+15,BOXAT[1]]);W.objs=O;W.rects=R;W.folk=TFOLK.filter(f=>tOn(f[5],p)&&!INTRO)}
 function townGrid(){const w=TOWN.w,h=TOWN.h,m=[...Array(h)].map(()=>Array(w).fill('.')),hh=(a,b)=>hash(a*7+3,b*13+5),R=(c,x,y,a,b)=>{for(let j=y;j<y+b;j++)for(let i=x;i<x+a;i++)if(m[j]&&m[j][i]!=null)m[j][i]=c},disc=(c,x,y,r,ry)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(((i-x)/r)**2+((j-y)/(ry||r))**2<=1)m[j][i]=c};
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const e=Math.min(i,j,w-1-i,h-1-j);if(e<1||(e<2&&hh(i,j)<.75)||(e<3&&hh(i,j)<.25))m[j][i]='T';else if(hh(i+9,j)<.02)m[j][i]='*'}
   for(let j=0;j<h;j++){const a=43+Math.round(Math.sin(j/5)*2);R('w',a,j,6,1)}disc('w',46,31,10,5);for(let i=36;i<60;i++)if(m[36][i]!=='w')m[36][i]='T';
@@ -6895,6 +6895,59 @@ confirmReplace=(o=>function(ns,isUndo,ft){const cur=S||storedHero();if(!cur||isU
 setTimeout(()=>{if(mode==='title'){S=loadSave();titleSync()}},60);
 titleRescue=(o=>function(){if(!BROKEN)return o();const old=$('resb');if(old)old.remove();SNAP.idle().then(SNAP.list).then(L=>{const have=new Set(roster().map(h=>h.s.hid)),bad=(/"hid":"([^"]+)"/.exec(LG(SKEY+'-damaged')||'')||[])[1],c=L.find(q=>q.hid===bad&&!have.has(q.hid))||L.find(q=>!have.has(q.hid)&&q.why!=='deleted'&&!L.some(d=>d.hid===q.hid&&d.why==='deleted'));if(!c||$('resb')||$('title').hidden)return;const b=el('button',{className:'ghost small',text:'Bring back '+c.name+', level '+c.lv,on:()=>copiesMenu(true)});b.id='resb';$('title').querySelector('.trow').prepend(b)})})(titleRescue);
 setTimeout(()=>titleRescue(),700);
+/* ===================== v41: THE BOX IN TOWN, HEROIC LANDS =====================
+   When your bag is full, anything worth keeping goes to a box by the signpost in Oakhollow.
+   Everything else is salvaged on the spot, as before. */
+const BOXMAX=24,boxOf=()=>S.box=S.box||[];
+// worth keeping: stronger than what you wear (even if it would break a set bonus), Legendary, or a set piece you do not already own as good a copy of
+const boxWorth=it=>isBetter(it)||fits(it)&&bestCmp(it).gain>.002||it.r>=4||!!it.set&&fits(it)&&![...Object.values(S.gear),...S.inv,...boxOf()].some(i=>i&&i!==it&&i.set===it.set&&i.slot===it.slot&&i.lvl>=it.lvl);
+const boxRank=it=>(isBetter(it)?4:0)+(fits(it)&&bestCmp(it).gain>.002?3:0)+(it.r>=4?2:0)+(it.set?1:0);
+function boxPut(it){const b=boxOf();b.push(it);if(b.length>BOXMAX){const w=b.slice().sort((x,y)=>boxRank(x)-boxRank(y)||scoreOf(x)-scoreOf(y))[0];b.splice(b.indexOf(w),1);const m=salvage(w,W&&W.kind==='zone');logLine('Your box is full: '+w.n+' became '+costLine(m));if(w===it)return false}return true}
+function boxTake(it){if(!boxWorth(it))return false;if(boxPut(it)){const up=isBetter(it);logLine('Bag full: '+it.n+' was sent to your box in Oakhollow.',RARITY[it.r].c);if(it.r>=2)lootFanfare(it);if(up)offerWear(it);hud()}return true}
+// wearing something straight from the box: what you take off goes into the bag, or into the box if the bag is full
+function boxWear(it){const b=boxOf(),i=b.indexOf(it);if(i<0)return false;b.splice(i,1);const had=new Set(S.inv);S.inv.push(it);equip(it,null,true);if(S.inv.length>BAGMAX){const old=S.inv.find(q=>!had.has(q)&&q!==it);if(old){S.inv.splice(S.inv.indexOf(old),1);b.push(old);logLine(old.n+' was sent to your box in Oakhollow.')}}hud();save();return true}
+quickWear=(o=>function(){const it=qwearIt;if(it&&S&&boxOf().includes(it)){hideWear();if(isBetter(it)&&boxWear(it))toast('Now wearing '+it.n);return}return o()})(quickWear);
+let boxSel=null,boxArm=false;
+function boxMenu(sel,back){if(sel!==undefined)boxSel=sel;const b=boxOf(),it=b.find(i=>i.id===boxSel)||b[0]||null;boxSel=it?it.id:null;const room=BAGMAX-S.inv.length,again=()=>boxMenu(undefined,back);
+  const grid=el('div',{className:'bag'});b.forEach(i=>{const c=el('button',{className:'cell'+(i===it?' sel':''),on:()=>{boxArm=false;boxMenu(i.id,back)}},[iconEl(i,30)]);c.style.borderColor=RARITY[i.r].c;if(i.up)c.append(el('i',{className:'lv',text:'+'+i.up}));if(isBetter(i))c.append(el('i',{className:'better',text:'\u25B2'}));c.setAttribute('aria-label',itemName(i));grid.append(c)});
+  for(let k=b.length;k<BOXMAX;k++)grid.append(el('div',{className:'cell blank'}));
+  let det;if(it){const nm=el('b',{text:itemName(it)});nm.style.color=RARITY[it.r].c;const acts=el('div',{className:'acts'});
+    if(isBetter(it))acts.append(el('button',{className:'pri',text:'Wear it',on:()=>{boxWear(it);toast('Now wearing '+it.n);again()}}));
+    acts.append(el('button',{className:isBetter(it)?'':'pri',text:room>0?'Move to bag':'Bag is full',disabled:room<1,on:()=>{b.splice(b.indexOf(it),1);S.inv.push(it);hud();save();again()}}));
+    acts.append(el('button',{text:boxArm?'Tap again to salvage':'Salvage',on:()=>{if(!boxArm){boxArm=true;return again()}boxArm=false;b.splice(b.indexOf(it),1);toast('Salvaged for '+costLine(salvage(it,false)));SFX.build();hud();save();again()}}));
+    det=el('div',{className:'det sdet'},[nm,el('div',{text:RARITY[it.r].n+' '+KINDN[it.slot]+(it.lvl?', level '+it.lvl:'')+'. '+statText(it)}),isBetter(it)?el('small',{className:'gain',text:'\u25B2 Better than what you wear.'}):null,acts])}
+  else det=el('div',{className:'det sdet empty',text:'Your box is empty. When your bag is full, upgrades, Legendary gear and new set pieces are sent here. The rest is salvaged.'});
+  const n=Math.min(room,b.length),all=opt('Move all to bag',!b.length?'Nothing to move.':room<1?'Your bag is full. Sell or salvage something first.':n<b.length?'There is room for '+n+' of '+b.length+'.':'Takes all '+b.length+'.',()=>{b.sort((x,y)=>boxRank(y)-boxRank(x)||scoreOf(y)-scoreOf(x));S.inv.push(...b.splice(0,n));boxArm=false;hud();save();again()},!n);
+  showPanel([el('h3',{text:'Your box'}),el('p',{className:'sub',text:'Finds worth keeping wait here when your bag is full.'}),
+    el('div',{className:'bagv sellv'},[el('div',null,[el('div',{className:'lbl',text:'Box ('+b.length+' of '+BOXMAX+'). Bag ('+S.inv.length+' of '+BAGMAX+').'}),grid]),el('div',{className:'scol'},[det,all,opt('Close',null,()=>{boxArm=false;back?back():closePanel()})])])],true,true)}
+// one line in the Bag tab, and a button while you are in town
+const boxLine=()=>!boxOf().length?null:W&&W.kind==='village'?opt('Open your box',boxOf().length+' find'+(boxOf().length>1?'s':'')+' waiting.',()=>boxMenu(null,()=>heroMenu())):el('p',{className:'hint',text:boxOf().length+' find'+(boxOf().length>1?'s are':' is')+' waiting in your box in Oakhollow.'});
+const BOXAT=[27*16+9,24*16+8];
+const boxObj=()=>{const c=zoneBit('C','forest').c||zoneBit('C','forest');return{k:'box',x:BOXAT[0],y:BOXAT[1],s:{c,dx:-2,dy:-22,w:20,h:24}}};
+drawTownObj=(o=>function(q,cx,cy,now){o(q,cx,cy,now);if(q.k==='box'&&S&&mode==='world'&&boxOf().length){const x=Math.round(q.x+8-cx),y=Math.round(q.y-27-cy+Math.sin(now/260)*1.5);g.fillStyle='#1c1014';g.fillRect(x-4,y-1,8,3);g.fillRect(x-3,y+2,6,1);g.fillRect(x-2,y+3,4,1);g.fillRect(x-1,y+4,2,1);g.fillStyle='#ffc45a';g.fillRect(x-3,y,6,1);g.fillRect(x-2,y+1,4,1);g.fillRect(x-1,y+2,2,1)}
+  if(q.k==='statue'&&S&&S.vale&&R()<.06)FX.push({x:q.x+ri(1,17),y:q.y-ri(8,38),vx:0,vy:-5,life:.8,age:0,c:pick(['#fff0a0','#ffc45a']),g:0})})(drawTownObj);
+findUse=(o=>function(){const b=o();if(!W||!W.town||b&&b.kind!=='tile'&&b.kind!=='look')return b;const d=dist(BOXAT[0]+8,BOXAT[1]+4,H.x,H.y);return d<18?{kind:'box',label:'Open'}:b})(findUse);
+use=(o=>function(u){if(u.kind==='box'){SFX.door();return boxMenu(null)}return o(u)})(use);
+
+/* ----- every land on a Heroic run: a feat, a title, a glow, a golden statue and a gift ----- */
+const heroN=()=>ZONES.filter(z=>!z.locked&&S.hclr&&S.hclr[z.id]).length,heroAll=()=>ZONES.filter(z=>!z.locked).length;
+AURAS.vale={n:'Light of the Vale',c:[255,214,120]};
+FEATS.splice(FEATS.findIndex(f=>f.id==='zones')+1,0,{id:'vale',n:'Peace in the Vale',d:'Beat the boss of every land on a Heroic run.',goal:heroAll(),p:heroN,r:{title:'Hero of the Vale',aura:'vale'}});
+heroicWin=(o=>function(e){const id=W.zone.id,r=W.heroic,h=S.hclr=S.hclr||{},first=!h[id];h[id]=Math.max(h[id]||0,r);o(e);
+  if(first){const n=heroN(),t=heroAll();setTimeout(()=>logLine(n<t?'Heroic lands cleared: '+n+' of '+t+'.':'Every Heroic land is cleared. They are waiting for you in Oakhollow.','#ffd27a'),1500);if(n>=t&&!S.vale){S.valeDue=1;save()}}checkFeats()})(heroicWin);
+drawAura=(o=>function(x,y,now){o(x,y,now);if(!S||!S.ach||S.ach.aura!=='vale')return;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const a=now/1400+i*1.047,px=x+Math.cos(a)*13,py=y+Math.sin(a)*6;g.fillStyle=i%2?'#ffc45a':'#fff0a0';g.fillRect(Math.round(px*2)/2,Math.round(py*2)/2-1,1,2)}g.restore();if(R()<.08)FX.push({x:H.x+ri(-9,9),y:H.y-ri(0,4),vx:0,vy:-16,life:.9,age:0,c:pick(['#fff0a0','#ffc45a']),g:0})})(drawAura);
+// the golden statue is the player's own hero, in what they wear, cast in four golds
+let GSTAT=null;function goldStatue(){const k=[S.race,S.cls,S.path,JSON.stringify(tmogGear()).length,S.gear.weapon&&S.gear.weapon.id].join();if(GSTAT&&GSTAT.k===k)return GSTAT;
+  const t=document.createElement('canvas');HEROA.thumb(t,S.race,S.cls,{...tmogGear(),_me:0},S.path||'');const x=t.getContext('2d'),im=x.getImageData(0,0,60,60),d=im.data,G=[[106,58,32],[208,120,44],[255,196,90],[255,240,160]];let lo=60,y0=60;const L=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>127){const l=(d[i]*.3+d[i+1]*.55+d[i+2]*.15)/255;if(l>=.09)L.push(l)}L.sort((a,b)=>a-b);const qt=f=>L[Math.floor(L.length*f)]||.5,Q=[qt(.22),qt(.5),qt(.82)];
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<128){d[i+3]=0;continue}d[i+3]=255;const y=i/4/60|0;if(y<y0)y0=y;const l=(d[i]*.3+d[i+1]*.55+d[i+2]*.15)/255;if(l<.09){d[i]=28;d[i+1]=16;d[i+2]=20;lo=y;continue}lo=y;const c=G[l<Q[0]?0:l<Q[1]?1:l<Q[2]?2:3];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}x.putImageData(im,0,0);
+  const h=lo-y0+1,W2=120,H2=h*2+26,c=document.createElement('canvas');c.width=60;c.height=H2/2;const q=document.createElement('canvas');q.width=W2;q.height=H2;const z=q.getContext('2d');z.imageSmoothingEnabled=false;const P=(f,a,b,w,e)=>{z.fillStyle=f;z.fillRect(a,b,w,e)},Y=H2-26;
+  P('#1c1014',30,Y,60,26);P('#3a2a30',32,Y+2,56,22);P('#5a4446',32,Y+4,56,12);P('#ffc45a',30,Y,60,4);P('#fff0a0',32,Y,56,2);P('#b87a24',30,Y+20,60,4);P('#1c1014',46,Y+7,28,10);P('#ffc45a',48,Y+8,24,8);P('#b87a24',51,Y+10,18,1);P('#b87a24',51,Y+13,18,1);
+  CanvasRenderingContext2D.prototype.drawImage.call(z,t,0,y0,60,h,0,2,120,h*2);c._hd=q;return GSTAT={k,c,dx:-21,dy:-c.height,w:60,h:c.height}}
+townSpr=(o=>function(k,a,ph){if(k==='statue'&&a==='gold')try{return goldStatue()}catch(e){}return o(k,a,ph)})(townSpr);
+{const q=TSPOT.find(q=>q[0]==='statue'),l=q[3];Object.defineProperty(q,3,{get:()=>S&&S.vale?['A golden statue of you. The plate reads: "Hero of the Vale. All ten lands, twice over."']:l})}
+enterVillage=(o=>function(first){if(S&&S.valeDue)S.vale=1;const r=o(first);if(S&&S.valeDue)valeFest(0);else if(S&&boxOf().length&&!first)setTimeout(()=>{if(S&&boxOf().length)logLine(boxOf().length+' find'+(boxOf().length>1?'s are':' is')+' waiting in your box by the signpost.','#ffd27a')},1500);return r})(enterVillage);
+function valeFest(k){setTimeout(()=>{if(!S||!S.valeDue||mode!=='world'||!W||!W.town)return;if(busy||!$('panel').hidden)return k<60?valeFest(k+1):null;delete S.valeDue;const it=makeItem('weapon',Math.min(95,52+2*Math.max(1,S.hr||1)),4);S.gold+=2000;
+  talk(['Wren: Ten lands, and you have been through every one of them twice. The roads are quiet, all the way out to the Rift. I did not think I would live to say that.','Wren: The masons swore me to secrecy, so look surprised. They have covered your statue in gold.','Wren: And this was put aside for whoever finished the work. Take it. There are 2000 gold in the wrapping.']).then(()=>{gainItem(it);checkFeats();S.ach.title='Hero of the Vale';S.ach.aura='vale';toast('You are now Hero of the Vale');hud();save();SFX.level()});save()},900)}
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
