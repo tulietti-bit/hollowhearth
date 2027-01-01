@@ -1026,7 +1026,7 @@ function tabBar(on){
     const b=el('button',{className:'tab'+(on===k?' on':''),on:fn},[cv,el('span',{text:label})]);if(badge)b.append(el('i',{className:'bdg',text:badge}));b.setAttribute('aria-label',label);return b};
   const x=el('button',{className:'tab x',text:'✕',on:closePanel});x.setAttribute('aria-label','Close');
   return el('div',{className:'tabs'},[t('gear','Hero',()=>{heroTab='gear';heroMenu()}),t('bag','Bag',()=>{heroTab='bag';heroMenu()},hasUpgrade()?'▲':''),
-    t('tal','Talents',()=>talentMenu(),S.tp?String(S.tp):''),t('story','Journal',()=>journalMenu()),t('ach','Feats',()=>featsMenu()),t('set','Settings',()=>settingsMenu()),x])}
+    t('tal','Talents',()=>talentMenu(),(syncTp(),S.tp)?String(S.tp):''),t('story','Journal',()=>journalMenu()),t('ach','Feats',()=>featsMenu()),t('set','Settings',()=>settingsMenu()),x])}
 function heroMenu(sel){matCtx=false;if(heroTab==='tal')return talentMenu();if(heroTab==='story')return journalMenu();if(heroTab==='set')return settingsMenu();if(heroTab==='ach')return featsMenu();
   const keep=!$('panel').hidden&&$('card').dataset.v==='hero'+heroTab;
   if(sel!==undefined){const it=sel&&findItem(sel);
@@ -5825,8 +5825,8 @@ findUse=(o=>function(){let b=o();if(!W||!W.town)return b;let bd=b?(b.kind==='til
   for(const f of W.folk)t(f[2]*16,f[3]*16,{kind:'look',lines:f[6],label:'Talk'});t(28*16+4,26*16+20,{kind:'travel',label:'Travel'});for(const[x,y]of[[660,476],[840,428]])t(x,y,{kind:'tile',ch:'D',label:'Fish'});
   for(const[k,x,y,l]of TSPOT){const q=TOBJ.find(q=>q[0]===k&&Math.abs(q[1]-x)<5&&Math.abs(q[2]-y)<3);if(q&&tOn(q[3],p))t(x*16,y*16,{kind:'look',lines:l,label:'Look'})}return b})(findUse);
 use=(o=>function(u){if(u.kind==='look')return talk([pick(u.lines)]);if(u.kind==='travel')return zoneMenu();return o(u)})(use);
-enterVillage=(o=>function(first){const r=o(first);if(first)placeHero(30,28,'d');else placeHero(29,23,'d');const p=townP();if(S.tp==null)S.tp=first?p:0;if(p>S.tp){const n=TOBJ.filter(q=>TNEW[q[0]]&&tOn(q[3],p)&&!tOn(q[3],S.tp)).map(q=>TNEW[q[0]]);S.tp=p;save();n.slice(-3).forEach((t,i)=>setTimeout(()=>logLine(t,'#ffd27a'),1200+i*900))}return r})(enterVillage);
-finishProj=(o=>function(id){const r=o(id);S.tp=Math.max(S.tp||0,0);villageLights();return r})(finishProj);
+enterVillage=(o=>function(first){const r=o(first);if(first)placeHero(30,28,'d');else placeHero(29,23,'d');const p=townP();syncTp();if(S.townP==null)S.townP=p;if(p>S.townP){const n=TOBJ.filter(q=>TNEW[q[0]]&&tOn(q[3],p)&&!tOn(q[3],S.townP)).map(q=>TNEW[q[0]]);S.townP=p;save();n.slice(-3).forEach((t,i)=>setTimeout(()=>logLine(t,'#ffd27a'),1200+i*900))}return r})(enterVillage);
+finishProj=(o=>function(id){const r=o(id);villageLights();return r})(finishProj);
 // windows glow after dark
 const TWIN={home:[17,-9,22],tall:[16,-18,27],bakery:[24,-10,28],library:[30,-18,34],guild:[42,-20,40],chapel:[22,-12,28],tower:[15,-30,28],bath:[27,-8,30],treehouse:[22,-38,26],watch:[12,-41,24],mill:[28,-12,22],green:[28,-12,28],stage:[38,-26,40]};
 villageLights=(o=>function(){const r=o();if(W&&W.objs)for(const q of W.objs){const t=TWIN[q.k];if(t)W.lights.push({x:q.x+t[0],y:q.y+t[1],r:t[2],b:1})}return r})(villageLights);
