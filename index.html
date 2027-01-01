@@ -3613,8 +3613,8 @@ addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 function hold(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('on');if(sayRes){adv();return}down()});
   const u=()=>{b.classList.remove('on');up&&up()};['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,u))}
 hold('b-atk',()=>{atkHeld=true;mainButton()},()=>{atkHeld=false});
-hold('b-sk',skill);hold('b-dg',()=>dodge());hold('b-p2',skill2,skill2Up);
-try{const fl=(c1,c2)=>{const[c,x]=mk(14,14),P=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};P('#8a6a40',5,0,4,2);P('#d8e4ec',5,2,4,2);P('#d8e4ec',3,4,8,8);P('#d8e4ec',2,6,10,5);P(c1,3,7,8,5);P(c1,4,6,6,1);P(c2,8,7,2,5);P('#ffffff',4,5,1,2);P('rgba(255,255,255,.6)',4,8,1,2);outline(c,'#1e1512');return c.toDataURL()};$('potb').querySelector('i').style.backgroundImage='url('+fl('#e05050','#a02c2c')+')';$('tonb').querySelector('i').style.backgroundImage='url('+fl('#4a8ae0','#2a5aa8')+')'}catch(e){}hold('potb',usePotion);hold('tonb',useTonic);
+hold('b-sk',()=>skill());hold('b-dg',()=>dodge());hold('b-p2',()=>skill2(),()=>skill2Up());
+try{const fl=(c1,c2)=>{const[c,x]=mk(14,14),P=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};P('#8a6a40',5,0,4,2);P('#d8e4ec',5,2,4,2);P('#d8e4ec',3,4,8,8);P('#d8e4ec',2,6,10,5);P(c1,3,7,8,5);P(c1,4,6,6,1);P(c2,8,7,2,5);P('#ffffff',4,5,1,2);P('rgba(255,255,255,.6)',4,8,1,2);outline(c,'#1e1512');return c.toDataURL()};$('potb').querySelector('i').style.backgroundImage='url('+fl('#e05050','#a02c2c')+')';$('tonb').querySelector('i').style.backgroundImage='url('+fl('#4a8ae0','#2a5aa8')+')'}catch(e){}hold('potb',()=>usePotion());hold('tonb',()=>useTonic());
 $('bagb').addEventListener('click',()=>{if(mode==='world'&&!busy){heroTab='gear';heroMenu()}});
 $('qstb').addEventListener('click',()=>{if(mode==='world'&&!busy)questLog()});
 $('qwear').addEventListener('click',()=>{if(mode==='world'&&!busy)quickWear()});
@@ -6422,12 +6422,12 @@ function roadTip(){let b=$('rtip');if(!b){b=el('div',{id:'rtip',className:'ui'})
   const o=isRoad(),T=roadTouch(),q=o?W.road:null,k=$('rskip');k.hidden=!o;for(const id of['b-atk','b-dg','b-sk','potb'])$(id).classList.remove('pulse');if(!o){b.hidden=true;return}
   const side=CTL.lefty?'right':'left',sk=CLASSES[S.cls].skill.n,low=S.hp<st().mhp*.6&&S.pots>0&&!q.drank&&q.step>1;
   let L=[['Walk',T?'Touch the '+side+' side of the screen and drag.':'Use the W, A, S and D keys.'],
-    ['Attack',T?'Get close, then hold the gold button.':'Get close, then hold Space.','b-atk'],
-    ['Dodge',q.dodge?'Good. Now finish him off.':!q.live?(T?'Tap Dodge to roll.':'Press L to roll.')+' It gets you out of the way of a hit.':'A red flash means a hit is coming. '+(T?'Tap Dodge to roll away.':'Press L to roll away.'),q.dodge?'':'b-dg'],
-    ['Your skill',!q.live&&!q.skill?(T?'Tap the '+sk+' button':'Press K')+' to try your class skill.':q.skill?'Strong, but it uses blue MP. Finish them off.':sk+' hits hard. '+(T?'Tap the '+sk+' button near them.':'Press K near them.'),q.skill?'':'b-sk'],
-    ['Loot',!q.log&&!q.box?'Open the chest and gather the logs. Stand close and '+(T?'tap the gold button.':'press Space.'):!q.box?'Now open the chest.':!q.log?'Now gather the logs. Oakhollow needs timber to rebuild.':qwearIt?'Tap Wear to put on what you found, then head on.':'Good. Follow the road.','b-atk'],
+    ['Attack',T?'Get close, then hold the gold button.':'Get close, then hold Space or the gold button.','b-atk'],
+    ['Dodge',q.dodge?'Good. Now finish him off.':!q.live?(T?'Tap Dodge to roll.':'Press L or click Dodge to roll.')+' It gets you out of the way of a hit.':'A red flash means a hit is coming. '+(T?'Tap Dodge to roll away.':'Press L or click Dodge to roll away.'),q.dodge?'':'b-dg'],
+    ['Your skill',!q.live&&!q.skill?(T?'Tap the '+sk+' button':'Press K or click the '+sk+' button')+' to try your class skill.':q.skill?'Strong, but it uses blue MP. Finish them off.':sk+' hits hard. '+(T?'Tap the '+sk+' button near them.':'Press K or click the '+sk+' button near them.'),q.skill?'':'b-sk'],
+    ['Loot',!q.log&&!q.box?'Open the chest and gather the logs. Stand close and '+(T?'tap the gold button.':'press Space or click the gold button.'):!q.box?'Now open the chest.':!q.log?'Now gather the logs. Oakhollow needs timber to rebuild.':qwearIt?'Tap Wear to put on what you found, then head on.':'Good. Follow the road.','b-atk'],
     ['The Ashen Hand','One of them stayed to guard the road. Use everything you learned.'],['The road is clear',qwearIt?'Tap Wear to put on what he dropped. Oakhollow is just ahead.':'Oakhollow is just ahead. Follow the road.']][q.step];
-  if(low)L=['Heal',T?'You are hurt. Tap the red bottle to drink a Potion.':'You are hurt. Press P to drink a Potion.','potb'];
+  if(low)L=['Heal',T?'You are hurt. Tap the red bottle to drink a Potion.':'You are hurt. Press P or click the red bottle to drink a Potion.','potb'];
   const s=L[0]+'|'+L[1];if(b.dataset.k!==s){b.dataset.k=s;b.replaceChildren(el('b',{text:L[0]}),el('span',{text:L[1]}))}b.hidden=false;if(L[2])$(L[2]).classList.add('pulse')}
 function roadOpen(i){const x=RGATE[i];for(let y=6;y<9;y++){W.grid[y][x]='.';burst(x*16+8,y*16+8,10,['#8a5a2b','#5b3a1e','#e0b070'],50,.6)}SFX.build();shake(3)}
 function roadUpd(dt){if(!isRoad())return;{const lim=[22,22,35,48,59,99,99][W.road.step]*16;for(const e of W.ents){if(e.hx0==null){e.hx0=e.x;e.hy0=e.y}if(!e.dead&&e.hx0>lim){e.x=e.hx0;e.y=e.hy0;e.st='idle'}}}const q=W.road,alive=(a,b)=>W.ents.some(e=>!e.dead&&e.x>a*16&&e.x<b*16),tx=H.x/16,go=(n,g,cp)=>{q.step=n;if(g!=null)roadOpen(g);if(cp)q.cp=cp;SFX.pick();save()};
