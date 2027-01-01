@@ -623,7 +623,7 @@ body{color:var(--ink)}
 @keyframes ecard{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){#endcard{animation:none}}
 @media (orientation:landscape){#title{align-items:flex-start;text-align:left;padding-left:max(28px,env(safe-area-inset-left),5vw);background:linear-gradient(90deg,rgba(18,10,12,.88),rgba(18,10,12,.66) 38%,rgba(18,10,12,0) 66%)}#title h1{max-width:7.2em;font-size:clamp(46px,15.5vh,84px);line-height:.92}#title p{font-size:17px}#title .trow{justify-content:flex-start;align-items:flex-start}#title>.big,#title .trow>.big{text-align:center}#contb{min-width:min(310px,42vw)}}
 @media (max-height:360px){.fishcv{max-width:310px;margin:2px auto}#card[data-v="fish"] .hint{margin:3px 0}}
-.bkst{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-column:1/-1}.bkst>div{background:var(--well);border:2px solid #5a7a3c;border-radius:6px;padding:8px 11px}.bkst .warn{border-color:#c8742a}.bkst b{display:block;font-size:15px;color:#fff0d0}.bkst small{font-size:13.5px;line-height:1.35;color:var(--mute)}
+.bkst{display:grid;gap:8px;grid-column:1/-1}.bkst>div{background:var(--well);border:2px solid #5a7a3c;border-radius:6px;padding:8px 11px}.bkst .warn{border-color:#c8742a}.bkst b{display:block;font-size:15px;color:#fff0d0}.bkst small{font-size:13.5px;line-height:1.35;color:var(--mute)}
 .opt.it.hcopy canvas{width:48px;height:48px;padding:1px}#card[data-v="copies"] .lbl{grid-column:1/-1}#resb{border-color:#c8933a!important}
 </style>
 </head>
@@ -3645,7 +3645,7 @@ function resize(){const w=innerWidth,h=innerHeight;if(w>=h){VH=160;VW=clamp(Math
   {const dp=window.devicePixelRatio||1,dm=Math.min(w,h)*dp,vm=Math.min(VW,VH);RS=dm/vm>=3.5?4:2}cv.width=VW*RS;cv.height=VH*RS;g.setTransform(RS,0,0,RS,0,0);g.imageSmoothingEnabled=false;$('rot').hidden=!(h>w*1.05&&!rotDismissed)}
 addEventListener('resize',resize);resize();setSound(A.on);applyCtl();
 $('newb').addEventListener('click',()=>{music('village');newGameAsk()});
-$('loadb').textContent='Load a backup';$('loadb').addEventListener('click',()=>loadCodeMenu(true));
+$('loadb').addEventListener('click',()=>loadCodeMenu(true));
 $('contb').addEventListener('click',()=>{S=loadSave()||S;if(S)enterVillage(false)});
 function start(data){
   const s=(data&&data.S&&data.S.v===1)?fixSave(data.S):loadSave();
@@ -3686,8 +3686,8 @@ function backupMenu(){heroTab='set';const ta=el('textarea',{className:'code',rea
 function hasUndo(){try{return!!localStorage.getItem(UNDOKEY)}catch(e){return false}}
 function undoHero(){try{return heroLine(JSON.parse(localStorage.getItem(UNDOKEY)))}catch(e){return'your earlier hero'}}
 function loadCodeMenu(fromTitle){const ta=el('textarea',{className:'code',placeholder:'Paste your save code here'});ta.setAttribute('aria-label','Paste a save code');
-  const msg=el('p',{className:'hint',text:'Choose a backup file, or paste a save code and check it.'});
-  const nodes=[el('h3',{text:'Load a backup'}),ta,msg,
+  const msg=el('p',{className:'hint',text:'Paste the whole code, starting with HH1.'});
+  const nodes=[el('h3',{text:'Load a save code'}),ta,msg,
     opt('Check this code',null,async()=>{const r=await readSaveCode(ta.value);if(r.err){msg.textContent=r.err;msg.className='hint bad';fitCard();return}confirmReplace(r.s,false,fromTitle)}),
     opt('Back',null,fromTitle?closePanel:backupMenu)];
   if(!fromTitle&&S)nodes.unshift(tabBar('set'));showPanel(nodes)}
@@ -6743,26 +6743,16 @@ async function copiesMenu(fromTitle){const L=await SNAP.list(),cur=S||storedHero
       const o=opt(agoT(c.at),'Level '+c.lv+' '+RACES[c.race].n+' '+(PATHS[c.path]?PATHS[c.path].n:CLASSES[c.cls].n)+', '+c.gold+' gold, '+c.done+' of '+STORYORDER.length+' places cleared.',()=>{let s=null;try{s=JSON.parse(c.s)}catch(e){}if(!SNAP.good(s))return toast('That copy could not be read');s=fixSave(s);if(S&&!S.road)SNAP.put(S,'replaced');if(!cur)return applyLoad(s,false);showPanel([el('h3',{text:'Go back to this copy?'}),el('p',{text:'You will play '+heroLine(s)+', from '+agoT(c.at).toLowerCase()+'.'}),el('p',{className:'hint',text:heroLine(cur)+' will be kept in Earlier copies.'}),opt('Yes, load '+s.name,null,()=>applyLoad(s,true)),opt('Cancel',null,()=>copiesMenu(fromTitle))])});let gs={};try{gs=JSON.parse(c.s)}catch(e){}
       const t=heroThumb(gs),d=el('div');d.append(...o.childNodes);o.append(t,d);o.classList.add('it','pico','hcopy');nodes.push(o)}}
   nodes.push(opt('Back',null,fromTitle?closePanel:backupMenu));showPanel(nodes,true);$('card').dataset.v='copies'}
-// ---- a copy off the phone, as a small file
-const bkName=s=>'Oakhollow '+s.name.replace(/[^\p{L}\p{N} ]/gu,'')+' level '+s.lv+'.txt';
-const bkText=(s,code)=>'Ashes of Oakhollow save backup\n'+heroLine(s)+'\nSaved '+sDate(Date.now())+'\n\nTo use it, open the game, choose Load a backup, then Choose a backup file.\nYou can also copy everything below and paste it there.\n\n'+code+'\n';
-function keepOff(code,done){if(!code)return toast('One moment, still getting your copy ready');const ok=()=>{S.backedUp=Date.now();S.backLv=S.lv;save();done&&done(true)};const s=S,txt=bkText(s,code);let f=null;try{f=new File([txt],bkName(s),{type:'text/plain'})}catch(e){}
-  const dl=()=>{try{const a=el('a'),u=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.href=u;a.download=bkName(s);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);toast('Backup file saved to your downloads');ok()}catch(e){toast('This browser could not save the file. Copy the code instead.')}};
-  const coarse=matchMedia('(pointer:coarse)').matches;if(f&&coarse&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Ashes of Oakhollow save'}).then(()=>{toast('Backup copy made');ok()},e=>{if(e&&e.name!=='AbortError')dl()});else dl()}
 readSaveCode=(o=>function(t){const m=/HH1[ZJ]-[A-Za-z0-9+/=]+-[0-9a-f]{8}/.exec(String(t||'').replace(/\s+/g,''));return o(m?m[0]:t)})(readSaveCode);
-function filePick(msg,cb){const i=el('input',{type:'file',accept:'.txt,text/plain'});i.style.display='none';i.onchange=async()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;if(f.size>3e6)return msg('That file is too big to be a save backup.');let t='';try{t=await f.text()}catch(e){return msg('That file could not be opened.')}const r=await readSaveCode(t);r.err?msg(r.err.replace('That does not look like an Ashes of Oakhollow save code. Copy the whole code, from HH1 to the end.','That file is not an Ashes of Oakhollow backup.')):cb(r.s)};document.body.append(i);i.click()}
+// ---- one page: what the game does by itself, and a code for moving a hero to another phone
 const codeMenu=backupMenu;
-backupMenu=function(){heroTab='set';let code='';makeSaveCode().then(c=>code=c);const off=S.backedUp,nodes=[tabBar('set'),el('h3',{text:'Save backup'}),el('div',{className:'bkst'},[el('div',null,[el('b',{text:'On this phone: automatic'}),el('small',{id:'bk1',text:'Checking...'})]),el('div',{className:off&&Date.now()-off<14*864e5?'':'warn'},[el('b',{text:'Off this phone: one tap'}),el('small',{text:off?'Last copy '+sDate(off)+(S.backLv?', at level '+S.backLv:'')+'.':'No copy yet. Without one, a lost phone means a lost hero.'})])])];
-  const k=opt('Save a copy off this phone','Makes a small file. Keep it in your cloud files or send it to yourself.',()=>keepOff(code,()=>backupMenu()));k.classList.add('go');nodes.push(k,opt('Earlier copies','Go back to a copy the game made by itself.',()=>copiesMenu(false)),opt('Load a backup','From a file or a save code. You will be asked first.',()=>loadCodeMenu(false)),opt('Use a save code','Your hero as text to copy and paste.',()=>codeMenu()));
+backupMenu=function(){heroTab='set';let code='';makeSaveCode().then(c=>code=c);const nodes=[tabBar('set'),el('h3',{text:'Save backup'}),el('div',{className:'bkst'},[el('div',null,[el('b',{text:'Automatic'}),el('small',{id:'bk1',text:'Checking...'})])]),
+  opt('Earlier copies','Go back to a copy the game made by itself.',()=>copiesMenu(false)),
+  opt('Copy save code','For moving '+S.name+' to another phone.',()=>{if(!code)return toast('One moment, still making your code');const ok=()=>{S.backedUp=Date.now();save();toast('Save code copied')};try{navigator.clipboard.writeText(code).then(ok,()=>codeMenu())}catch(e){codeMenu()}}),
+  opt('Load a save code','You will be asked before anything is replaced.',()=>loadCodeMenu(false))];
   if(hasUndo())nodes.push(opt('Undo the last load','Brings back '+undoHero()+'.',()=>confirmReplace(JSON.parse(localStorage.getItem(UNDOKEY)),true)));nodes.push(opt('Back',null,settingsMenu));showPanel(nodes);$('card').dataset.v='backup';
-  SNAP.idle().then(SNAP.list).then(L=>{const b=$('bk1');if(!b||!S)return;const q=L.filter(c=>c.hid===SNAP.hid(S));b.textContent=q.length?'Last copy: '+agoT(q[0].at).replace(/^(Just|Today|Yest)/,m=>m.toLowerCase())+'. '+q.length+' kept for '+S.name+'.':'The first copy is made after a few minutes of play.'})};
-loadCodeMenu=(o=>function(ft){o(ft);const c=document.querySelector('#card .cbody');if(!c)return;const h=c.querySelector('.hint'),say2=t=>{if(h&&h.isConnected){h.textContent=t;h.className='hint bad';fitCard()}else toast(t)},first=[...c.querySelectorAll('.opt')].find(b=>/^Check this code/.test(b.textContent)),f=opt('Choose a backup file','Opens your files.',()=>filePick(say2,s=>confirmReplace(s,false,ft)));if(first)first.after(f);else c.append(f);
-  if(ft)SNAP.list().then(L=>{if(L.length&&f.isConnected){f.after(opt('Earlier copies on this phone',L.length+' kept by the game.',()=>copiesMenu(true)));fitCard()}});fitCard()})(loadCodeMenu);
-// ---- a gentle reminder in town, at most once a week, when there is no recent copy off the phone
-let bkT=0;
-function bkNudge(left){clearTimeout(bkT);if(!S||!W||W.kind!=='village'||S.lv<8||CTL.noBk)return;if(mode!=='world'||busy||H.moving||!$('panel').hidden||!$('dlg').hidden){if(left>0)bkT=setTimeout(()=>bkNudge(left-1),2500);return}const wk=7*864e5,n=Date.now();if(n-(S.backedUp||0)<wk||n-(S.bkAsk||0)<wk)return;S.bkAsk=n;save();let code='';makeSaveCode().then(c=>code=c);
-  const k=opt('Save a copy',null,()=>keepOff(code,()=>closePanel()));k.classList.add('go');showPanel([el('h3',{text:'Keep '+S.name+' safe?'}),el('p',{text:S.backedUp?'Your last copy off this phone was on '+sDate(S.backedUp)+'.':S.name+' lives only on this phone. If the phone is lost, so is your hero.'}),el('p',{className:'hint',text:'One tap makes a small file you can keep in your cloud files or send to yourself.'}),k,opt('Not now',null,closePanel),opt('Do not remind me again','You can still do this from Settings, Save backup.',()=>{CTL.noBk=true;saveCtl();closePanel()})])}
-enterVillage=(o=>function(f){const r=o(f);clearTimeout(bkT);if(!f)bkT=setTimeout(()=>bkNudge(40),1400);return r})(enterVillage);
+  SNAP.idle().then(SNAP.list).then(L=>{const b=$('bk1');if(!b||!S)return;const q=L.filter(c=>c.hid===SNAP.hid(S));b.textContent='The game keeps copies of your hero on this phone as you play. '+(q.length?'Last copy: '+agoT(q[0].at).replace(/^(Just|Today|Yest)/,m=>m.toLowerCase())+'.':'The first one is made after a few minutes.')})};
+loadCodeMenu=(o=>function(ft){o(ft);if(!ft)return;const c=document.querySelector('#card .cbody'),f=c&&[...c.querySelectorAll('.opt')].find(b=>/^Check this code/.test(b.textContent));if(f)SNAP.list().then(L=>{if(L.length&&f.isConnected){f.after(opt('Earlier copies on this phone',L.length+' kept by the game.',()=>copiesMenu(true)));fitCard()}})})(loadCodeMenu);
 // ---- nothing to continue, but the phone still holds copies: offer the newest on the title screen
 function titleRescue(){const old=$('resb');if(old)old.remove();if(S||storedHero())return;SNAP.idle().then(SNAP.list).then(L=>{if(!L.length||S||$('resb')||$('title').hidden)return;const c=L[0],b=el('button',{className:'ghost small',text:'Bring back '+c.name+', level '+c.lv,on:()=>copiesMenu(true)});b.id='resb';$('title').querySelector('.trow').prepend(b)})}
 setTimeout(titleRescue,500);
