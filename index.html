@@ -3875,7 +3875,7 @@ function introLines(){const rc=RACES[S.race].n,cl=CLASSES[S.cls].n;return[
   ['ash','By morning, half the village was ash.'],
   ['field','Strangely, the pumpkin farm just outside the village was left untouched.'],
   ['hill','On a far hill, a lone figure watched the fires burn. Then it turned away and was gone.'],
-  ['hero','Days later, a '+rc+' '+cl+' named '+S.name+' came down the road to Oakhollow, answering a call for help.']]}
+  ['hero','Days later, a '+rc+' '+cl+' named '+S.name+' took the old forest road to Oakhollow, answering a call for help.']]}
 function introWorlds(){const keepW=W,kb=S.built,kbs=S.bstage;
   S.built={};for(const k in BUILDINGS)S.built[k]=true;W=makeVillage();villageLights();renderMapImage();INTRO.wA=W;
   S.built={};S.bstage={};W=makeVillage();villageLights();renderMapImage();INTRO.wB=W;
@@ -3888,7 +3888,7 @@ async function playIntro(done){INTRO={i:0,t0:performance.now(),skip:false,smoke:
   sk.style.cssText='position:absolute;top:10px;right:12px;z-index:6;width:auto;min-width:0;padding:6px 14px';$('game').append(sk);
   const L=introLines();
   for(let i=0;i<L.length&&!INTRO.skip;i++){INTRO.i=i;INTRO.k=L[i][0];INTRO.t0=performance.now();INTRO.smoke=[];
-    if(INTRO.k==='raid')music('boss');if(INTRO.k==='hero')music('village');await say(L[i][1])}
+    if(INTRO.k==='raid')music('boss');if(INTRO.k==='hero')music('forest');await say(L[i][1])}
   sk.remove();$('dlg').hidden=true;S.introSeen=true;Object.assign(H,keepH);INTRO=null;mode=keepMode==='intro'?'world':keepMode;busy=false;music('village');
   if(done)done();else{if(W){renderMapImage();mode='world';showGameUI(true);setCtl()}}}
 function introBase(Wv,ox,oy,now){const keep=W;W=Wv;g.fillStyle='#000';g.fillRect(-1,-1,VW+2,VH+2);g.drawImage(Wv.img,-ox-PAD*16,-oy-PAD*16);
@@ -3922,9 +3922,7 @@ function drawIntro(now){if(!INTRO||!INTRO.wA)return;const t=(now-INTRO.t0)/1000,
     if(R()<.5)INTRO.smoke.push({x:ox+VW*(.1+R()*.8),y:oy+VH*(.3+R()*.3),a:0});drawSmoke(ox,oy,'rgba(90,86,84,')}
   else if(k==='field'){introFarm(t,now)}
   else if(k==='hill')introHill(t,now);
-  else{const oy=Math.round(27*16-VH*.6),ox=Math.round(cxT),keep=W;introBase(B,ox,oy,now);introTint('rgb(250,220,190)');
-    W=B;const hy=Math.max(26*16,31*16+20-t*30);H.x=30*16;H.y=hy;H.dir=hy>26*16?'u':'d';H.moving=hy>26*16;H.walk=(H.walk||0)+1;H.inv=H.roll=H.dash=H.swing=H.spin=0;
-    try{drawHero(ox,oy,now)}catch(e){}W=keep}
+  else introRoad(t,now);
   const V=vigSpr();if(V)g.drawImage(V,0,0)}
 function introFarm(t,now){const pan=t*2.2,P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   const hz=Math.round(VH*.44);
@@ -6405,15 +6403,19 @@ function roadMap(){const m=[...Array(ROADH)].map(()=>Array(ROADW).fill('#')),R2=
   for(const[x,y]of[[12,4],[20,10],[24,10],[33,4],[37,3],[46,11],[46,3],[58,4],[50,10],[61,11],[70,3]])m[y][x]='#';
   m[9][56]='C';m[7][76]='>';return m}
 function roadFoe(type,tx,ty,hits,atk,o){const e=mkEnemy(type,tx*16+8,ty*16+12,0);e.hp=e.mhp=Math.max(3,Math.round(st().atk*hits));e.atk=atk;e.def=0;e.xp=3;e.D={...ENEMIES[type],drop:0,steal:false,...(o||{})};return e}
+const ROADX=12;
+function roadWorld(){const z={...zoneById('forest'),n:'The Old Road',floors:[{n:'The Old Road',foes:['cutpurse']}],intro:null};
+  return{kind:'zone',arena:null,heroic:0,nodes:[{x:52*16+8,y:9*16+12,m:'timber',left:1}],blasts:[],theme:'forest',zone:z,fi:0,floor:z.floors[0],grid:roadMap(),w:ROADW,h:ROADH,ents:[],seen:[...Array(ROADH)].map(()=>Array(ROADW).fill(false)),boss:null,stair:null,road:{step:0,t:0,moved:0,dodge:0,skill:0,ls:-1,px:0,py:0,cp:ROADX}}}
+// the road is painted running off to the west, but you cannot walk back that way
+function roadPaint(){for(let y=6;y<9;y++)W.grid[y][0]=W.grid[y][1]='.';renderMapImage();for(let y=6;y<9;y++)W.grid[y][0]=W.grid[y][1]='#'}
 function startRoad(){HEROIC=0;HFL=0;TFX=null;S.road=1;S.seenTip=false;heroLook();const t=st();S.hp=t.mhp;S.mp=t.mmp;S.pots=Math.max(2,S.pots);S.bag=emptyMats();
-  const z={...zoneById('forest'),n:'The Old Road',floors:[{n:'The Old Road',foes:['cutpurse']}],intro:null};
-  W={kind:'zone',arena:null,heroic:0,nodes:[{x:52*16+8,y:9*16+12,m:'timber',left:1}],blasts:[],theme:'forest',zone:z,fi:0,floor:z.floors[0],grid:roadMap(),w:ROADW,h:ROADH,ents:[],seen:[...Array(ROADH)].map(()=>Array(ROADW).fill(false)),boss:null,stair:null,road:{step:0,t:0,moved:0,dodge:0,skill:0,ls:-1,px:0,py:0,cp:4}};
-  W.ents=[roadFoe('rat',17,7,3,2,{spd:30,wind:.6}),
+  W=roadWorld();
+  W.ents=[roadFoe('rat',20,7,3,2,{spd:30,wind:.6}),
     roadFoe('cutpurse',30,7,5,3,{wind:.95,cd:1.5,spd:28}),
     roadFoe('cutpurse',42,5,2.6,3,{wind:.7,spd:30}),roadFoe('cutpurse',44,7,2.6,3,{wind:.8,spd:30}),roadFoe('cutpurse',42,9,2.6,3,{wind:.75,spd:30}),
     roadFoe('raider',67,7,11,5,{n:'Ashen Lookout',wind:.8,cd:1.3,spd:32})];W.road.boss=W.ents[5];if(S.lv===1)W.road.boss.xp=Math.max(3,XPNEED(1)-S.xp-9);
-  wxInit(null);clearWorld();renderMapImage();for(const x of RGATE)for(let y=6;y<9;y++)W.grid[y][x]='X';
-  W.road.px=4*16+8;W.road.py=7*16+12;placeHero(4,7,'r');mode='world';busy=false;$('title').hidden=true;showGameUI(true);setCtl();reveal();hud();save();music('forest');logLine('The Old Road','#ffd27a');roadTip()}
+  wxInit(null);clearWorld();roadPaint();for(const x of RGATE)for(let y=6;y<9;y++)W.grid[y][x]='X';
+  W.road.px=ROADX*16+8;W.road.py=7*16+12;placeHero(ROADX,7,'r');mode='world';busy=false;$('title').hidden=true;showGameUI(true);setCtl();reveal();hud();save();music('forest');logLine('The Old Road','#ffd27a');roadTip()}
 BLOCKZ.add('X');
 // the card at the top of the screen, and a pulse on the button it talks about
 function roadTip(){let b=$('rtip');if(!b){b=el('div',{id:'rtip',className:'ui'});b.hidden=true;$('game').append(b);const k=el('button',{id:'rskip',className:'opt mini ui',text:'Skip to town',on:()=>{if(isRoad()&&!busy)roadEnd(true)}});k.hidden=true;$('game').append(k)}
@@ -6428,7 +6430,7 @@ function roadTip(){let b=$('rtip');if(!b){b=el('div',{id:'rtip',className:'ui'})
   if(low)L=['Heal',T?'You are hurt. Tap the red bottle to drink a Potion.':'You are hurt. Press P to drink a Potion.','potb'];
   const s=L[0]+'|'+L[1];if(b.dataset.k!==s){b.dataset.k=s;b.replaceChildren(el('b',{text:L[0]}),el('span',{text:L[1]}))}b.hidden=false;if(L[2])$(L[2]).classList.add('pulse')}
 function roadOpen(i){const x=RGATE[i];for(let y=6;y<9;y++){W.grid[y][x]='.';burst(x*16+8,y*16+8,10,['#8a5a2b','#5b3a1e','#e0b070'],50,.6)}SFX.build();shake(3)}
-function roadUpd(dt){if(!isRoad())return;const q=W.road,alive=(a,b)=>W.ents.some(e=>!e.dead&&e.x>a*16&&e.x<b*16),tx=H.x/16,go=(n,g,cp)=>{q.step=n;if(g!=null)roadOpen(g);if(cp)q.cp=cp;SFX.pick();save()};
+function roadUpd(dt){if(!isRoad())return;{const lim=[22,22,35,48,59,99,99][W.road.step]*16;for(const e of W.ents){if(e.hx0==null){e.hx0=e.x;e.hy0=e.y}if(!e.dead&&e.hx0>lim){e.x=e.hx0;e.y=e.hy0;e.st='idle'}}}const q=W.road,alive=(a,b)=>W.ents.some(e=>!e.dead&&e.x>a*16&&e.x<b*16),tx=H.x/16,go=(n,g,cp)=>{q.step=n;if(g!=null)roadOpen(g);if(cp)q.cp=cp;SFX.pick();save()};
   q.live=alive(0,q.step===2?RGATE[1]:RGATE[2]);
   if(q.step===0){q.moved+=Math.hypot(H.x-q.px,H.y-q.py);q.px=H.x;q.py=H.y;if(q.moved>70)go(1)}
   else if(q.step===1){if(!alive(0,RGATE[0]))go(2,0,20)}
@@ -6453,6 +6455,13 @@ die=(o=>async function(){if(!isRoad())return o();busy=true;resetInput();SFX.lose
 // a rough barricade of stakes
 const RBAR=(()=>{const[c,x]=mk(20,26);px(x,'rgba(0,0,0,.28)',2,22,16,3);for(const[a,h]of[[2,18],[7,21],[12,19],[16,17]]){px(x,'#3a2414',a-1,25-h,5,h-1);px(x,'#7a4a28',a,26-h,3,h-2);px(x,'#a8703c',a,26-h,1,h-2);px(x,'#e0b070',a+1,25-h,1,2)}px(x,'#3a2414',0,11,20,5);px(x,'#8a5a2b',0,12,20,3);px(x,'#c08a4a',0,12,20,1);px(x,'#a8341c',5,11,3,6);px(x,'#e0472a',5,11,1,6);return c})();
 drawPathGround=(o=>function(cx,cy,now){o(cx,cy,now);if(!isRoad())return;for(const x of RGATE)for(let y=6;y<9;y++)if(W.grid[y][x]==='X')g.drawImage(RBAR,x*16-cx-2,y*16-cy-9)})(drawPathGround);
+
+// last shot of the opening: the hero walks this same road and stops where you take over
+introWorlds=(o=>function(){o();const keep=W;W=roadWorld();try{roadPaint();INTRO.wR=W}finally{W=keep;if(W)renderMapImage()}})(introWorlds);
+function introRoad(t,now){const w=INTRO.wR;if(!w)return;const ex=ROADX*16+8,ey=7*16+12,ox=Math.round(ex-VW/2),oy=Math.round(ey-6-VH/2),x0=ox-12,hx=Math.min(ex,x0+t*42),keep=W;W=w;
+  g.fillStyle='#000';g.fillRect(-1,-1,VW+2,VH+2);g.drawImage(w.img,-ox-PAD*16,-oy-PAD*16);
+  H.x=hx;H.y=ey;H.dir='r';H.moving=hx<ex;if(H.moving)H.walk=(H.walk||0)+1;H.inv=H.roll=H.dash=H.swing=H.spin=0;try{drawHero(ox,oy,now)}catch(e){}W=keep;
+  if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))for(let i=0;i<9;i++){const q=(t*(9+i%4*3)+i*41)%(VH+20)-10,lx=(i*67+t*(6+i%3*4)+Math.sin(t*1.6+i)*7)%(VW+20)-10;g.fillStyle=['#f0742a','#ffc45a','#8aa84a'][i%3];g.fillRect(Math.round(lx),Math.round(q),2,1)}}
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
