@@ -662,6 +662,14 @@ body{color:var(--ink)}
 #log .lt{display:flex;align-items:center;gap:5px;width:max-content}#log .lt canvas{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){#qwear.leg{animation:none}}
 #log{align-items:flex-start}
+
+/* v44: big messages wrap instead of covering the health panel; loot lines make room for talking */
+#toast{white-space:normal;text-wrap:balance;line-height:1}#toast.long{font-size:22px}
+body:has(#dlg:not([hidden])) #log div:not(:nth-last-child(-n+2)){display:none}
+.mstyle .wnote.hasgo .wminfo{-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),#0000);mask-image:linear-gradient(#000 calc(100% - 18px),#0000)}
+
+/* the smallest phones */
+@media (max-width:720px){.mstyle .wtabs:not(.ctabs) .wtab{font-size:14.5px;padding:2px 1px;min-width:0}.mstyle .wminfo .chip{font-size:11.5px;padding:1px 6px}.gfil button{font-size:12px;padding:0 3px;min-width:0;white-space:nowrap}.pseal b,.pseal span{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -2157,7 +2165,9 @@ function hud(){if(!S)return;glHud();const t=st();S.hp=clamp(S.hp,0,t.mhp);S.mp=c
   $('potn').textContent=S.pots;$('tonn').textContent=S.tonics;{const hp=S.hp/t.mhp,mp=S.mp/t.mmp,pb=$('potb'),tb=$('tonb');pb.style.setProperty('--p',Math.round(hp*100));tb.style.setProperty('--p',Math.round(mp*100));pb.classList.toggle('low',hp<.35&&S.pots>0);tb.classList.toggle('low',mp<.2&&S.tonics>0);pb.classList.toggle('empty',!S.pots);tb.classList.toggle('empty',!S.tonics)}
   const k=CLASSES[S.cls].skill;$('skn').textContent=k.n;$('skc').textContent=skillCost()+' MP';$('bagb').classList.toggle('dot',hasUpgrade());try{$('qstb').classList.toggle('dot',questReady())}catch(er){}checkFeats()}
 function showGameUI(on){$('hud').hidden=!on;$('topr').hidden=!on}
-let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,1800)}
+let toastT=0;// big messages stay between the health panel and the buttons, on two lines if they have to
+function toastFit(e){const h=$('hud'),r=h&&!h.hidden?h.getBoundingClientRect():null,w=Math.round(innerWidth-2*((r&&r.width?r.right:10)+10));e.style.maxWidth=Math.max(200,w)+'px';e.classList.toggle('long',e.textContent.length>26||e.textContent.length*12.5>w)}
+function toast(t){const e=$('toast');e.textContent=t;toastFit(e);e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,1800)}
 function logLine(t,col){const e=document.createElement('div');e.textContent=t;if(col)e.style.color=col;const L=$('log');L.append(e);while(L.children.length>5)L.firstChild.remove();setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),600)},2200)}
 
 /* ===================== DIALOG ===================== */
@@ -2641,7 +2651,7 @@ Object.assign(STORY.dunes,{ch:'Scarlet Sal',goal:'Defeat Scarlet Sal, the Ashen 
 Object.assign(STORY.peaks,{ch:'Captain Gale',goal:'Get past Captain Gale, the last bandit captain, in Stormcrown Peaks.',
   wren:['Wren: Ruin the Fair Grounds. All of this, for something that happened at a Fair?','Wren: The last captain of the Ashen Hand, Captain Gale, keeps watch from Stormcrown Peaks on a thunder bird. Horace\'s farm must lie beyond.'],
   boss:['Captain Gale: You are too late. The farmer dug so deep beneath his fields that he cracked the world open.','Captain Gale: The Hollow Rift is his now. Fly, Roc!'],
-  win:['The Thunder Roc falls from the sky. Captain Gale drops her weapons and surrenders.'],
+  win:['The Thunder Roc falls from the sky. Captain Gale drops his weapons and surrenders.'],
   clue:{n:'Gale\'s Spyglass',d:'Through it, past the Hollow Rift, you can see a lone farmhouse. In its field, something huge waits under a canvas sheet.'}});
 Object.assign(STORY.rift,{ch:'The Hole Horace Dug',goal:'Close the Hollow Rift before it swallows Horace\'s farm, and Oakhollow with it.',
   wren:['Wren: He tore open the world itself. Whatever he is growing out there, it cannot be good.','Wren: Close that Rift before it swallows his farm and us with it. Then we face Horace.'],
@@ -3131,7 +3141,7 @@ function killEnemy(e){e.dead=true;try{pathKill(e)}catch(er){console.error(er)}if
     drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel()+1,Math.max(3,rollRarity(2))));if(zoneSetId()&&R()<(W.heroic?1:.35))drop(e.x,e.y,'item',1,setDrop(zoneSetId()));drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel()+1,Math.max(2,rollRarity(1))));
     if(!S.cleared[W.zone.id]&&SETS[W.zone.id]){drop(e.x,e.y,'item',1,setDrop(W.zone.id));const sn=SETS[W.zone.id].n;setTimeout(()=>{logLine('Your first win over this boss dropped a piece of the '+sn+' set!');pop('SET PIECE',H.x,H.y-40,'#b89aff')},400)}
     if(!HFL)S.cleared[W.zone.id]=true;save();const tx=e.x/16|0,ty=(e.y-4)/16|0;if(HFL)W.grid[ty][tx]='>';else openPortal();renderMapImage();$('bossui').hidden=true;W.boss=null;music(W.zone.music);
-    if(HFL)holBoss(e);else{const zz=W.zone;S.clues=S.clues||{};S.clues[zz.id]=true;save();if(W.heroic)heroicWin(e);else setTimeout(()=>storyWin(zz),900)}}
+    if(HFL)holBoss(e);else{const zz=W.zone;S.clues=S.clues||{};S.clues[zz.id]=true;save();if(W.heroic)heroicWin(e);else{const w=W;w.tale=1;setTimeout(function tell(){if(W!==w)return;if(busy||!$('panel').hidden)return setTimeout(tell,300);storyWin(zz);w.tale=0},900)}}}
   else{if(R()<(HFL?.025:.06))drop(e.x,e.y,'pots',1);if(e.champ){drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel()+1,Math.max(1,rollRarity(1+W.fi*.3))));if(zoneSetId()&&R()<(.04+.01*W.fi)*(W.heroic?2:1))drop(e.x,e.y,'item',1,setDrop(zoneSetId()));if(R()<.4+.1*(e.aff?e.aff.length:0))drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel()+1,Math.max(2,rollRarity(1.5+W.fi*.3))));for(let i=0;i<2+(e.aff?e.aff.length:0);i++)drop(e.x,e.y,rollMat(),1);for(let i=0;i<3;i++)drop(e.x,e.y,'gold',Math.max(1,Math.round(gold/2)))}
     else if(R()<(D.drop!=null?D.drop:.03))drop(e.x,e.y,'item',1,makeItem(randSlot(),lootLevel(),rollRarity(W.fi*.3)))}
   featKill(e);gainXP(e.xp)}
@@ -3292,7 +3302,8 @@ function update(dt){
     if(tc!==H.lastTile){H.lastTile=tc;
       if(tc==='<'&&HFL)return holClimb();if(tc==='Z')return holGate();if(tc==='>'&&HFL)return holStep();
       if(tc==='<'&&!homeCalm()){H.lastTile='';if(!(H.hcT>performance.now())){H.hcT=performance.now()+2500;pop('ENEMIES TOO CLOSE',H.x,H.y-34,'#ffc9a0')}}
-      else if(tc==='<'){resetInput();showPanel([el('h3',{text:'Head home?'}),el('p',{text:'Return to Oakhollow with everything in your bag.'}),opt('Go home',bagSummary(),()=>{closePanel();goHome(false)}),opt('Keep exploring',null,closePanel)])}
+      else if(tc==='<'&&(W.tale||H.noAsk>performance.now())){}
+      else if(tc==='<'){resetInput();showPanel([el('h3',{text:'Head home?'}),el('p',{text:'Return to Oakhollow with everything in your bag.'}),opt('Go home',bagSummary(),()=>{closePanel();goHome(false)}),opt('Keep exploring',null,()=>{H.noAsk=performance.now()+20000;closePanel()})])}
       if(tc==='>'){resetInput();enterZone(W.zone,W.fi+1)}}
   }
 }
@@ -3532,10 +3543,10 @@ function drawWorld(now){g.setTransform(RS,0,0,RS,0,0);
     g.restore();
   }
   if(W.kind==='zone'){
-    drawFog(cx,cy,now);
     if(W.theme==='forest'){g.fillStyle='rgba(255,240,170,.05)';for(let i=0;i<3;i++){const sx=((i*137-cx*.3)%(VW+80)+VW+80)%(VW+80)-40;g.beginPath();g.moveTo(sx,0);g.lineTo(sx+18,0);g.lineTo(sx-30,VH);g.lineTo(sx-48,VH);g.fill()}}
     else if(W.theme==='marsh'){for(let i=0;i<4;i++){const yy=((i*71+now/90)%(VH+40))-20,xx=((now/40+i*163-cx*.4)%(VW+160)+VW+160)%(VW+160)-160;g.fillStyle='rgba(200,220,200,.06)';g.fillRect(xx,yy,160,10);g.fillRect(xx+20,yy+4,120,10)}}
     else if(W.theme==='mines'){g.fillStyle='rgba(120,200,255,.05)';g.fillRect(-1,-1,VW+2,VH+2)}else zoneOverlay2(g,now,cx);
+    drawFog(cx,cy,now);
   }
   if(vil)drawMood(cx,cy,now);
   try{drawQuestMarks(cx,cy,now)}catch(er){}
@@ -4643,7 +4654,7 @@ function pathRow(){const id=pathId(),o=opt(id?'Path of the '+PATHS[id].n:'Hero P
 let pathWait=0,pathScn=false;
 async function pathScene(){pathScn=true;S.pathAsk=1;save();await talk(['Wren is waiting for you when you come home. She looks at you for a long moment before she speaks.','Wren: You came down that road a stranger. This village is standing because you stayed.',PINTRO[S.cls],'Wren: There are two roads ahead of you now. Take the one that is yours.']);pathScn=false;if(pathHome())pathMenu()}
 function pathVillage(dt){if(pathScn||!pathHome()||S.lv<PTIER[0]||pathId()||S.pathAsk)return;pathWait+=dt;if(pathWait>1){pathWait=0;pathScene()}}
-function pathLevel(){const lv=S.lv;if(lv===PTIER[0]&&!pathId()){setTimeout(()=>{toast('A Hero Path is open to you');logLine('Return to Oakhollow to choose your path.','#ffd27a')},900)}
+function pathLevel(){const lv=S.lv;if(lv===PTIER[0]&&!pathId()){setTimeout(()=>{toast('A Hero Path is open to you');logLine(W&&W.kind==='village'?'Open Talents on the Hero page to choose your path.':'Return to Oakhollow to choose your path.','#ffd27a')},900)}
   else if(pathId()&&PTIER.includes(lv)){const T=PATHS[pathId()].t[PTIER.indexOf(lv)];setTimeout(()=>{toast(T[0]);logLine('New path power: '+T[0],PATHS[pathId()].a)},900)}}
 let p2key='';
 function pathBtn(){const b=$('b-p2'),id=W&&W.kind==='zone'?pathId():null,k=[id,Math.ceil(H.p2cd||0),S?S.mp<(id?PATHS[id].cost:0):0,H.bul>0,!!(W&&W.keg),id==='gravecaller'&&skels().length>=3,H.asc>0].join();if(k===p2key)return;p2key=k;b.hidden=!id;if(!id)return;const P=PATHS[id],cd=H.p2cd>0;
@@ -5322,12 +5333,12 @@ const SIGNX=c=>c==='>';
 function openPortal(){const A=W&&W.arena;if(!A||HFL)return;W.portal={x:(A.x+6)*16,y:(A.y+4.5)*16+4,t:performance.now(),off:dist((A.x+6)*16,(A.y+4.5)*16+4,H.x,H.y)<20}}
 const portalD=()=>W&&W.kind==='zone'&&W.portal?dist(W.portal.x,W.portal.y,H.x,H.y):1e9;
 function signNear(){if(!W||W.kind!=='zone'||HFL||threatNear(70))return null;if(portalD()<26)return{kind:'home',label:'Go home'};const tx=H.x/16|0,ty=(H.y-4)/16|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(tileAt(tx+i,ty+j)==='<'&&dist((tx+i)*16+8,(ty+j)*16+8,H.x,H.y-4)<22)return{kind:'home',label:'Go home'};return null}
-function askHome(){resetInput();showPanel([el('h3',{text:'Head home?'}),el('p',{text:'Return to Oakhollow with everything in your bag.'}),opt('Go home',bagSummary(),()=>{closePanel();goHome(false)}),opt('Keep exploring',null,closePanel)])}
+function askHome(){resetInput();showPanel([el('h3',{text:'Head home?'}),el('p',{text:'Return to Oakhollow with everything in your bag.'}),opt('Go home',bagSummary(),()=>{closePanel();goHome(false)}),opt('Keep exploring',null,()=>{H.noAsk=performance.now()+20000;closePanel()})])}
 findUse=(o=>function(){return o()||signNear()})(findUse);
 use=(o=>function(u){return u.kind==='home'?askHome():o(u)})(use);
 // going home is only offered when nothing awake is close by
 function homeCalm(){return!W.ents.some(e=>!e.dead&&!e.asleep&&!(e.stun>20)&&e.hp>0&&e.hp!==undefined&&dist(e.x,e.y,H.x,H.y)<72&&losClear(e.x,e.y,H.x,H.y))}
-function portalStep(){const p=W.portal;if(!p)return false;const d=portalD();if(p.off){if(d>24)p.off=false;return false}if(d<13&&!W.boss&&homeCalm()){p.off=true;askHome();return true}return false}
+function portalStep(){const p=W.portal;if(!p)return false;const d=portalD();if(p.off){if(d>24)p.off=false;return false}if(d<13&&!W.boss&&!W.tale&&homeCalm()&&!(H.noAsk>performance.now())){p.off=true;askHome();return true}return false}
 function drawSignTiles(x){const A=W.arena;for(let j=0;j<A.h;j++)for(let i=0;i<A.w;i++){const ch=(W.grid[A.y+j]||[])[A.x+i];if(!SIGNX(ch))continue;const ox=(A.x+i+PAD)*16,oy=(A.y+j+PAD)*16;px(x,'rgba(0,0,0,.35)',ox+1,oy+13,14,3);drawSign(x,ch,ox,oy,W.theme)}}
 function drawPortal(cx,cy,now){const p=W.portal,x=Math.round(p.x-cx),y=Math.round(p.y-cy),k=Math.min(1,(now-p.t)/700),R0=26*k,t=now/1000;if(x<-60||x>VW+60||y<-60||y>VH+60)return;
   const E=(c,r)=>{g.fillStyle=c;for(let j=-r;j<=r;j+=2){const w=Math.round(Math.sqrt(Math.max(0,r*r-j*j))/2)*2;if(w>0)g.fillRect(x-w,y+Math.round(j*.55),w*2,2)}};
@@ -6967,7 +6978,7 @@ function valeFest(k){setTimeout(()=>{if(!S||!S.valeDue||mode!=='world'||!W||!W.t
 /* ----- v43: new gear is one line under your health bars, with a small Wear button for upgrades ----- */
 let qwearQ=[];
 // 'Sturdy Barkhide Hammer of Embers' reads as 'Barkhide Hammer' where space is tight
-const shortN=it=>{if(it.n.length<=20)return it.n;const w=it.n.replace(/ of .*/,'').split(' ');return(w.length>2&&!it.set?w.slice(1):w).join(' ')};
+const shortN=it=>{if(it.n.length<=(innerWidth<760?14:20))return it.n;const w=it.n.replace(/ of .*/,'').split(' ');return(w.length>2&&!it.set?w.slice(1):w).join(' ')};
 const wearable=it=>!!it&&S&&(S.inv.includes(it)||boxOf().includes(it))&&isBetter(it);
 lootFanfare=function(it){burst(H.x,H.y-8,16+it.r*8,[itCol(it),'#ffffff','#ffd27a'],70,.9);lootSting(it)};
 function lootLine(it,note){logLine((note?shortN(it):it.n)+(note||''),itCol(it));const e=$('log').lastChild;if(!e)return;const c=iconEl(it,18);if(EMBER.on())emberCanvas(c);e.classList.add('lt');e.prepend(c)}
