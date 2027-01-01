@@ -609,6 +609,14 @@ body{color:var(--ink)}
 @media (orientation:portrait){.made{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:1fr 1fr!important}.mrow .opt:first-child{grid-column:1/-1}}
 @media (max-height:400px) and (orientation:landscape){.mrow{grid-template-columns:2fr 1.15fr .7fr;padding:6px 0 3px;gap:6px}.mrow .opt{min-height:42px;padding:4px 8px}.mrow .cost{flex-wrap:nowrap;margin-top:2px;gap:3px}.mrow .cost i{padding:0 5px;font-size:11.5px;white-space:nowrap}.mrow .opt small{font-size:11.5px}.made .hint{display:none}.mtop{margin:0 0 7px 3px}}
 .nrow{display:flex;gap:6px}.nrow input{flex:1 1 0;min-width:0}.nrow .dice{flex:none;min-height:42px;padding:4px 11px;border-radius:6px;border:2px solid var(--line);background:var(--btn);color:inherit;font-size:14px;font-weight:600}
+#rtip{top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;max-width:min(430px,52%);padding:6px 16px 8px;background:rgba(24,16,14,.94);border:2px solid var(--gold);border-radius:6px;text-align:center;pointer-events:none;color:var(--ink)}
+#rtip[hidden],#rskip[hidden]{display:none}#rtip b{font:22px/1.05 'Jersey 20',system-ui;color:var(--gold)}#rtip span{font-size:15px;line-height:1.3}
+#rskip{position:absolute;top:calc(66px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:auto;min-width:0;min-height:44px;padding:6px 14px;margin:0;z-index:3}
+#game:has(#dlg:not([hidden])) #rtip,#game:has(#dlg:not([hidden])) #rskip{visibility:hidden}
+.pulse{animation:rpulse 1s ease-in-out infinite}@keyframes rpulse{50%{box-shadow:0 0 0 7px rgba(255,230,150,.75)}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;outline:4px solid #ffe696}}
+.vsl{display:flex;align-items:center;gap:10px}.vsl input{flex:1;height:44px;margin:0;accent-color:var(--gold);touch-action:pan-y}.vsl b{width:30px;text-align:right;font-size:15px}
+@media(max-width:780px){#rtip{left:55%;max-width:46%;padding:5px 10px 7px}#rtip span{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1253,10 +1261,11 @@ function applyCtl(){const gm=$('game');gm.classList.toggle('lefty',!!CTL.lefty);
   const s=$('stick'),d=CTL.joy*2+16;s.style.width=s.style.height=d+'px';s.style.margin=(-d/2)+'px 0 0 '+(-d/2)+'px';$('joyhint').textContent='Touch and drag here to move'}
 function controlsMenu(){settingsMenu()}
 function settingsMenu(){heroTab='set';const row=(label,items,cur,set)=>el('div',{className:'srow'},[el('div',{className:'lbl',text:label}),el('div',{className:'seg'},items.map(([v,n])=>{const b=opt(n,null,()=>{set(v);saveCtl();settingsMenu()});b.classList.add('mini');if(cur===v)b.classList.add('sel');return b}))]);
+  const vol=(n,k)=>{const o=el('b',{text:String(CTL[k]==null?80:CTL[k])}),i=el('input',{type:'range',min:0,max:100,step:5,id:'vol-'+k});i.value=CTL[k]==null?80:CTL[k];i.setAttribute('aria-label',n+' volume');i.oninput=()=>{CTL[k]=+i.value;o.textContent=i.value;setVol()};i.onchange=()=>{unlock();if(k==='sv')SFX.coin()};return el('div',{className:'srow vrow'},[el('div',{className:'lbl',text:n}),el('div',{className:'vsl'},[i,o])])};
   const keep=!$('panel').hidden&&$('card').dataset.v==='set';
   const act=(n,s,f)=>{const o=opt(n,s,f);o.classList.add('mini');return o};
   showPanel([tabBar('set'),el('h3',{text:'Settings'}),el('div',{className:'sgrid'},[row('Sound',[[true,'On'],[false,'Off']],A.on,v=>{setSound(v);if(v){unlock();if(A.want&&!A.cur)music(A.want)}}),
-    row('Vibration',[[true,'On'],[false,'Off']],CTL.vib,v=>CTL.vib=v),
+    vol('Music','mv'),vol('Effects','sv'),row('Vibration',[[true,'On'],[false,'Off']],CTL.vib,v=>CTL.vib=v),
     row('Joystick',[[32,'Small'],[40,'Medium'],[52,'Large']],CTL.joy,v=>CTL.joy=v),
     row('Stick side',[[false,'Left'],[true,'Right']],CTL.lefty,v=>CTL.lefty=v),
     row('Buttons',[[false,'Normal'],[true,'Large']],CTL.big,v=>CTL.big=v),
@@ -1271,7 +1280,7 @@ try{A.on=localStorage.getItem('hollowhearth-sound')!=='off'}catch(e){}
 const NF=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n);if(!m)return 0;const b={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,(b+(+m[3]+1)*12-69)/12)};
 function aInit(){if(A.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{const c=new AC();A.ctx=c;A.out=c.createGain();A.out.gain.value=A.on?.55:0;const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.2;A.out.connect(cp);cp.connect(c.destination);
-    A.mus=c.createGain();A.mus.gain.value=.3;A.mus.connect(A.out);{const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),wet=c.createGain();dl.delayTime.value=.27;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.24;A.mus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(A.out)}A.fx=c.createGain();A.fx.gain.value=.75;A.fx.connect(A.out);
+    A.mus=c.createGain();A.mus.gain.value=.3*volF(CTL.mv);A.mus.connect(A.out);{const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),wet=c.createGain();dl.delayTime.value=.27;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.24;A.mus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(A.out)}A.fx=c.createGain();A.fx.gain.value=.75*volF(CTL.sv);A.fx.connect(A.out);
     const len=c.sampleRate*.5|0,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;A.noise=buf;
   }catch(e){A.ctx=null}}
 function unlock(){aInit();const c=A.ctx;if(!c)return;if(c.state!=='running'){const p=c.resume();if(p&&p.then)p.then(()=>{if(A.want&&!A.cur)music(A.want)}).catch(()=>{})}else if(A.want&&!A.cur)music(A.want)}
@@ -1388,6 +1397,8 @@ function sched(){const c=A.ctx,s=A.song;if(!c||!s||c.state!=='running')return;co
     for(const p of s.parts){const ev=p.at[i%p.len];if(ev)tone(ev.f,ev.len*sd*.92,p.w,p.v*.35,A.next,A.mus)}
     const d=s.dr[i%s.dr.length];if(d==='k')tone(120,.12,'sine',.55,A.next,A.mus,40);if(d==='s')noise(.1,.22,A.next,1600,'highpass',A.mus);if(d==='h')noise(.03,.07,A.next,7000,'highpass',A.mus);
     A.next+=sd;A.step++}}
+const volF=v=>Math.pow((v==null?80:v)/80,1.6);
+function setVol(){if(A.mus)A.mus.gain.value=.3*volF(CTL.mv);if(A.fx)A.fx.gain.value=.75*volF(CTL.sv);try{localStorage.setItem('hollowhearth-ctl',JSON.stringify(CTL))}catch(e){}}
 function setSound(on){A.on=on;try{localStorage.setItem('hollowhearth-sound',on?'on':'off')}catch(e){}if(A.out)A.out.gain.value=on?.55:0;$('sndb').textContent=on?'Sound on':'Sound off'}
 function buzz(ms){if(!CTL.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 
@@ -2156,7 +2167,7 @@ function creation(){
     [...rrow.children].forEach(b=>b.classList.toggle('sel',b.dataset.k===race));[...crow.children].forEach(b=>b.classList.toggle('sel',b.dataset.k===cls))}
   for(const k in RACES){const b=opt(RACES[k].n,null,()=>{if(race!==k&&!typed)nm.value=randName(k);race=k;draw()});b.dataset.k=k;rrow.append(b)}
   for(const k in CLASSES){const b=opt(CLASSES[k].n,null,()=>{cls=k;draw()});b.dataset.k=k;crow.append(b)}
-  const go=el('button',{className:'big',text:'Begin adventure',on:()=>{const name=(nm.value||'').trim().slice(0,12)||randName(race);newGame(name,race,cls);closePanel();playIntro(()=>enterVillage(true))}});
+  const go=el('button',{className:'big',text:'Begin adventure',on:()=>{const name=(nm.value||'').trim().slice(0,12)||randName(race);newGame(name,race,cls);closePanel();playIntro(()=>startRoad())}});
   go.style.marginTop='12px';go.style.width='100%';
   showPanel([el('h3',{text:'Create your hero'}),el('div',{className:'crt'},[
     el('div',null,[el('div',{className:'lbl',text:'Name'}),el('div',{className:'nrow'},[nm,dice]),el('div',{className:'lbl',text:'Race'}),rrow,el('div',{className:'lbl',text:'Class'}),crow]),
@@ -2466,7 +2477,7 @@ function placeHero(tx,ty,dir){H.x=tx*16+8;H.y=ty*16+12;H.dir=dir;H.fx=0;H.fy=dir
 function enterVillage(first){HEROIC=0;HFL=0;TFX=null;
   W=makeVillage();placeNPCs();wxInit(rollWeather('village'));villageLights();clearWorld();renderMapImage();heroLook();
   placeHero(15,first?16:2,first?'u':'d');mode='world';$('title').hidden=true;showGameUI(true);setCtl();hud();save();music('village');
-  if(first)talk(['You reach Oakhollow days after the raid. Smoke still rises from the ruins. An old woman waves you over from the campfire by the pond.','Drag on the '+(CTL.lefty?'right':'left')+' side of the screen to walk. Use the gold button to talk and interact.']);
+  if(first)talk(['You reach Oakhollow days after the raid. Smoke still rises from the ruins. An old woman waves you over from the campfire by the pond.',(S.roadOk?'':'Drag on the '+(CTL.lefty?'right':'left')+' side of the screen to walk. ')+'Use the gold button to talk and interact.']);
   else toast('Oakhollow');
   if(S.refund){delete S.refund;save();setTimeout(()=>logLine('The village defenses were taken down. Their materials are back in your stores.','#ffd27a'),900)}
   lifeHome();
@@ -3002,7 +3013,7 @@ function enterZone(z,fi){if(!z.hollow)HFL=0;
   wxInit(z.theme==='forest'&&!z.hollow?(fi===0||!W0wx?rollWeather('forest'):W0wx):null);clearWorld();renderMapImage();placeHero(s.cx+1,s.cy,'d');if(f.boss&&!z.hollow&&!W.ents.some(q=>q.boss))openPortal();mode='world';setCtl();reveal();
   S.deepest[z.id]=Math.max(S.deepest[z.id]||1,fi+1);save();music(z.music);SFX.stairs();glHud();holHud();if(z.hollow)return;toast(HEROIC?f.n+' · Heroic '+HEROIC:f.n);
   S.intro=S.intro||{};S.sparred=false;if(S.meal&&fi===0)logLine(MEALS[S.meal].n+': '+MEALS[S.meal].d,'#ffd27a');
-  if(fi===0&&!S.seenTip){S.seenTip=true;talk(['Beasts roam these woods. Use Attack, your class skill and Dodge to fight them. A red flash means an enemy is about to strike.','Tap Gather next to logs, rocks and herbs to collect materials. Monsters drop gold and gear.','If you fall, you lose the materials you carry. Walk onto the trail sign to bring them home safely.'])}
+  if(fi===0&&!S.seenTip){S.seenTip=true;talk(['Beasts roam these woods. Use Attack, your class skill and Dodge to fight them. A red flash means an enemy is about to strike.','Tap Gather next to logs, rocks and herbs to collect materials. Monsters drop gold and gear.','If you fall, you lose the materials you carry. Walk onto the trail sign to bring them home safely.'].slice(S.roadOk?2:0))}
   else if(fi===0&&z.intro&&!S.intro[z.id]){S.intro[z.id]=true;save();talk(z.intro)}
   else if(f.boss&&!S.cleared[z.id])talk([z.bossHint]);
   else if(HEROIC&&fi===0)logLine('Heroic rank '+HEROIC+': enemies hit much harder, the boss has returned, and loot is end-game quality.','#ff9a6a');
@@ -5930,7 +5941,7 @@ const ZA=(()=>{const mkc=PA.mkc,K='#140c12',I={};
   const[c0,x0]=mkc(N,M),im=x0.createImageData(N,M),d=new Uint32Array(im.data.buffer),dn=new Uint8Array(N*M),up=new Uint8Array(N*M),F=T.fh,dk=c=>((c&255)*.62|0)|((c>>8&255)*.62|0)<<8|((c>>16&255)*.66|0)<<16|255<<24,md=c=>((c&255)*.82|0)|((c>>8&255)*.82|0)<<8|((c>>16&255)*.86|0)<<16|255<<24,ol=C('#0c0810');
   for(let y=M-1;y>=0;y--)for(let x=0;x<N;x++){const p=y*N+x;if(mask[p])dn[p]=y===M-1?250:Math.min(250,dn[p+N]+1)}for(let y=0;y<M;y++)for(let x=0;x<N;x++){const p=y*N+x;if(!mask[p])up[p]=y===0?250:Math.min(250,up[p-N]+1)}
   for(let y=0;y<M;y++)for(let x=0;x<N;x++){const p=y*N+x,r=hs(x,y);if(mask[p]){const e=dn[p],L=x>0&&!mask[p-1],Rr=x<N-1&&!mask[p+1],U=y>0&&!mask[p-N];if(L||Rr||U||e===1){d[p]=ol;continue}if(e<=F+1){let c=C(T.face(x,y,e-1,r,m[p],n[p]));if((x>1&&!mask[p-2])||(x<N-2&&!mask[p+2]))c=dk(c);d[p]=c}else{let c=C(T.top(x,y,n[p],m[p],r));if(e<=F+2)c=dk(c);d[p]=c}}
-   else{let v=0;if(T.line&&x<N-16&&y<M-16){const a=q[p]>.5,t=k=>(q[p+k]>.5)!==a||(q[p+k*N]>.5)!==a;v=t(1)?1:t(2)?2:t(4)?3:T===LOOK.forest?(t(9)?4:t(11)?5:0):0}let c=C(T.floor(x,y,n[p],m[p],r,q[p],v));const s=up[p],k=x>2&&(mask[p-1]||mask[p-3]&&(x+y)%2);if(s<=4||(s<=6&&(x+y)%2))c=dk(c);else if(s<=9||(s<=11&&(x+y)%2)||k)c=md(c);d[p]=c}}
+   else{let v=0;if(W.road){const k=Math.abs(y-(PAD+7)*16-9-Math.sin(x/64)*6)+(m[p]-.5)*7;v=k<11?4:k<13?5:0}else if(T.line&&x<N-16&&y<M-16){const a=q[p]>.5,t=k=>(q[p+k]>.5)!==a||(q[p+k*N]>.5)!==a;v=t(1)?1:t(2)?2:t(4)?3:T===LOOK.forest?(t(9)?4:t(11)?5:0):0}let c=C(T.floor(x,y,n[p],m[p],r,q[p],v));const s=up[p],k=x>2&&(mask[p-1]||mask[p-3]&&(x+y)%2);if(s<=4||(s<=6&&(x+y)%2))c=dk(c);else if(s<=9||(s<=11&&(x+y)%2)||k)c=md(c);d[p]=c}}
   x0.putImageData(im,0,0);const big=s2x(c0),x=big.getContext('2d');
   // the boss room keeps its own stone floor
   if(A)try{const[a,z]=mk(A.w*16+32,A.h*16+48);z.translate(-(A.x+PAD)*16+16,-(A.y+PAD)*16+32);drawArena(z,A,W.zone.look||W.zone.id,PAD);di.call(x,hdify(a,true),((A.x+PAD)*16-16)*2,((A.y+PAD)*16-32)*2)}catch(e){console.error(e)}
@@ -6384,6 +6395,64 @@ const HPIC=(()=>{const Q=.5,W=Math.round(160*Q),H=Math.round(232*Q),PI=Math.PI,K
   let n=0,seen=0,blink=9;const tick=()=>{if(!c.isConnected){if(seen||++n>40)return;return void setTimeout(tick,120)}seen=1;for(let k=1;k<5;k++)if(!e.f[k]){e.f[k]=frame(e.L,k);return void setTimeout(tick,60)}n++;const seq=[0,1,2,2,3,0],k=seq[n%6];if(--blink<=0){blink=9+Math.floor(Math.random()*9);show(4);return void setTimeout(tick,130)}show(k);setTimeout(tick,k===0?420:300)};setTimeout(tick,200);return c}
  return{draw,get,live,frame,W,H}})();
 drawPortrait=look=>HPIC.live(look);
+/* ===================== v31: the Old Road, a short playable opening ===================== */
+// one straight road, taught one button at a time. Barricades open when each lesson is done.
+const ROADW=80,ROADH=15,RGATE=[22,35,48,72];
+const isRoad=()=>!!(W&&W.kind==='zone'&&W.road);
+const roadTouch=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return true}};
+function roadMap(){const m=[...Array(ROADH)].map(()=>Array(ROADW).fill('#')),R2=(x,y,a,b)=>{for(let j=y;j<y+b;j++)for(let i=x;i<x+a;i++)if(j>0&&j<ROADH-1&&i>0&&i<ROADW-1)m[j][i]='.'};
+  R2(2,6,76,3);for(const[x,y,a,b]of[[2,5,8,5],[12,4,9,7],[15,3,4,9],[24,4,10,7],[27,3,5,9],[37,3,10,9],[50,4,9,7],[61,3,10,9],[74,5,4,5]])R2(x,y,a,b);
+  for(const[x,y]of[[12,4],[20,10],[24,10],[33,4],[37,3],[46,11],[46,3],[58,4],[50,10],[61,11],[70,3]])m[y][x]='#';
+  m[9][56]='C';m[7][76]='>';return m}
+function roadFoe(type,tx,ty,hits,atk,o){const e=mkEnemy(type,tx*16+8,ty*16+12,0);e.hp=e.mhp=Math.max(3,Math.round(st().atk*hits));e.atk=atk;e.def=0;e.xp=3;e.D={...ENEMIES[type],drop:0,steal:false,...(o||{})};return e}
+function startRoad(){HEROIC=0;HFL=0;TFX=null;S.road=1;S.seenTip=false;heroLook();const t=st();S.hp=t.mhp;S.mp=t.mmp;S.pots=Math.max(2,S.pots);S.bag=emptyMats();
+  const z={...zoneById('forest'),n:'The Old Road',floors:[{n:'The Old Road',foes:['cutpurse']}],intro:null};
+  W={kind:'zone',arena:null,heroic:0,nodes:[{x:52*16+8,y:9*16+12,m:'timber',left:1}],blasts:[],theme:'forest',zone:z,fi:0,floor:z.floors[0],grid:roadMap(),w:ROADW,h:ROADH,ents:[],seen:[...Array(ROADH)].map(()=>Array(ROADW).fill(false)),boss:null,stair:null,road:{step:0,t:0,moved:0,dodge:0,skill:0,ls:-1,px:0,py:0,cp:4}};
+  W.ents=[roadFoe('rat',17,7,3,2,{spd:30,wind:.6}),
+    roadFoe('cutpurse',30,7,5,3,{wind:.95,cd:1.5,spd:28}),
+    roadFoe('cutpurse',42,5,2.6,3,{wind:.7,spd:30}),roadFoe('cutpurse',44,7,2.6,3,{wind:.8,spd:30}),roadFoe('cutpurse',42,9,2.6,3,{wind:.75,spd:30}),
+    roadFoe('raider',67,7,11,5,{n:'Ashen Lookout',wind:.8,cd:1.3,spd:32})];W.road.boss=W.ents[5];if(S.lv===1)W.road.boss.xp=Math.max(3,XPNEED(1)-S.xp-9);
+  wxInit(null);clearWorld();renderMapImage();for(const x of RGATE)for(let y=6;y<9;y++)W.grid[y][x]='X';
+  W.road.px=4*16+8;W.road.py=7*16+12;placeHero(4,7,'r');mode='world';busy=false;$('title').hidden=true;showGameUI(true);setCtl();reveal();hud();save();music('forest');logLine('The Old Road','#ffd27a');roadTip()}
+BLOCKZ.add('X');
+// the card at the top of the screen, and a pulse on the button it talks about
+function roadTip(){let b=$('rtip');if(!b){b=el('div',{id:'rtip',className:'ui'});b.hidden=true;$('game').append(b);const k=el('button',{id:'rskip',className:'opt mini ui',text:'Skip to town',on:()=>{if(isRoad()&&!busy)roadEnd(true)}});k.hidden=true;$('game').append(k)}
+  const o=isRoad(),T=roadTouch(),q=o?W.road:null,k=$('rskip');k.hidden=!o;for(const id of['b-atk','b-dg','b-sk','potb'])$(id).classList.remove('pulse');if(!o){b.hidden=true;return}
+  const side=CTL.lefty?'right':'left',sk=CLASSES[S.cls].skill.n,low=S.hp<st().mhp*.6&&S.pots>0&&!q.drank&&q.step>1;
+  let L=[['Walk',T?'Touch the '+side+' side of the screen and drag.':'Use the W, A, S and D keys.'],
+    ['Attack',T?'Get close, then hold the gold button.':'Get close, then hold Space.','b-atk'],
+    ['Dodge',q.dodge?'Good. Now finish him off.':!q.live?(T?'Tap Dodge to roll.':'Press L to roll.')+' It gets you out of the way of a hit.':'A red flash means a hit is coming. '+(T?'Tap Dodge to roll away.':'Press L to roll away.'),q.dodge?'':'b-dg'],
+    ['Your skill',!q.live&&!q.skill?(T?'Tap the '+sk+' button':'Press K')+' to try your class skill.':q.skill?'Strong, but it uses blue MP. Finish them off.':sk+' hits hard. '+(T?'Tap the '+sk+' button near them.':'Press K near them.'),q.skill?'':'b-sk'],
+    ['Loot',!q.log&&!q.box?'Open the chest and gather the logs. Stand close and '+(T?'tap the gold button.':'press Space.'):!q.box?'Now open the chest.':!q.log?'Now gather the logs. Oakhollow needs timber to rebuild.':qwearIt?'Tap Wear to put on what you found, then head on.':'Good. Follow the road.','b-atk'],
+    ['The Ashen Hand','One of them stayed to guard the road. Use everything you learned.'],['The road is clear',qwearIt?'Tap Wear to put on what he dropped. Oakhollow is just ahead.':'Oakhollow is just ahead. Follow the road.']][q.step];
+  if(low)L=['Heal',T?'You are hurt. Tap the red bottle to drink a Potion.':'You are hurt. Press P to drink a Potion.','potb'];
+  const s=L[0]+'|'+L[1];if(b.dataset.k!==s){b.dataset.k=s;b.replaceChildren(el('b',{text:L[0]}),el('span',{text:L[1]}))}b.hidden=false;if(L[2])$(L[2]).classList.add('pulse')}
+function roadOpen(i){const x=RGATE[i];for(let y=6;y<9;y++){W.grid[y][x]='.';burst(x*16+8,y*16+8,10,['#8a5a2b','#5b3a1e','#e0b070'],50,.6)}SFX.build();shake(3)}
+function roadUpd(dt){if(!isRoad())return;const q=W.road,alive=(a,b)=>W.ents.some(e=>!e.dead&&e.x>a*16&&e.x<b*16),tx=H.x/16,go=(n,g,cp)=>{q.step=n;if(g!=null)roadOpen(g);if(cp)q.cp=cp;SFX.pick();save()};
+  q.live=alive(0,q.step===2?RGATE[1]:RGATE[2]);
+  if(q.step===0){q.moved+=Math.hypot(H.x-q.px,H.y-q.py);q.px=H.x;q.py=H.y;if(q.moved>70)go(1)}
+  else if(q.step===1){if(!alive(0,RGATE[0]))go(2,0,20)}
+  else if(q.step===2){if(!alive(0,RGATE[1])&&q.dodge)go(3,1,33)}
+  else if(q.step===3){if(S.mp<skillCost()&&!q.skill)S.mp=st().mmp;if(!alive(0,RGATE[2])&&q.skill)go(4,2,46)}
+  else if(q.step===4){if(q.log&&q.box&&tx>59||tx>62)go(5,null,59)}
+  else if(q.step===5){if(!q.said&&tx>60.5){q.said=1;q.step=5;roadTip();talk(['Ashen Lookout: Turn around, hero. There is nothing left in Oakhollow worth saving.']);return}if(q.boss.dead)go(6,3,71)}
+  q.t-=dt;if(q.t<=0){q.t=.15;roadTip()}}
+function roadEnd(skip){if(!isRoad())return;resetInput();for(const k in S.bag)S.mats[k]=(S.mats[k]||0)+S.bag[k];S.bag=emptyMats();delete S.road;S.roadOk=skip?0:1;const t=st();S.hp=t.mhp;S.mp=t.mmp;S.pots=Math.max(2,S.pots);W=null;roadTip();enterVillage(true)}
+pathUpd=(o=>function(dt){o(dt);roadUpd(dt)})(pathUpd);
+enterZone=(o=>function(z,fi){return isRoad()?roadEnd():o(z,fi)})(enterZone);
+// closing the game halfway picks up at the start of the road
+enterVillage=(o=>function(first){if(S&&S.road){return startRoad()}const r=o(first);if($('rtip'))roadTip();return r})(enterVillage);
+dodge=(o=>function(){const a=H.roll;const r=o();if(isRoad()&&!(a>0)&&H.roll>0)W.road.dodge=1;return r})(dodge);
+skill=(o=>function(){const a=H.scd||0,m=S?S.mp:0;const r=o();if(isRoad()&&((H.scd||0)>a||S.mp<m||H.chg))W.road.skill=1;return r})(skill);
+usePotion=(o=>function(){const n=S?S.pots:0,r=o();if(isRoad()&&S.pots<n)W.road.drank=1;return r})(usePotion);
+gather=(o=>function(n){const r=o(n);if(isRoad())W.road.log=1;return r})(gather);
+openChest=(o=>function(tx,ty){if(!isRoad())return o(tx,ty);W.road.box=1;W.grid[ty][tx]='c';SFX.chest();const x=tx*16+8,y=ty*16+20;drop(x,y,'item',1,makeItem('feet',1,1));for(let i=0;i<3;i++)drop(x,y,'gold',3);drop(x,y,'pots',1);burst(x,y-12,12,['#ffd27a','#f3ead2'],50,.5)})(openChest);
+killEnemy=(o=>function(e){const b=isRoad()&&e===W.road.boss,r=o(e);if(b){drop(e.x,e.y,'item',1,makeItem('head',1,1));shake(6)}return r})(killEnemy);
+// nobody loses anything here: you get back up where the lesson began
+die=(o=>async function(){if(!isRoad())return o();busy=true;resetInput();SFX.lose();H.flash=1;await sleep(600);await talk(['You catch your breath and get back up.']);const t=st();S.hp=t.mhp;S.mp=t.mmp;S.pots=Math.max(1,S.pots);busy=false;H.flash=0;for(const e of W.ents){e.hp=e.mhp;e.st='idle';e.cd=1}placeHero(W.road.cp,7,'r');PROJ.length=0;hud()})(die);
+// a rough barricade of stakes
+const RBAR=(()=>{const[c,x]=mk(20,26);px(x,'rgba(0,0,0,.28)',2,22,16,3);for(const[a,h]of[[2,18],[7,21],[12,19],[16,17]]){px(x,'#3a2414',a-1,25-h,5,h-1);px(x,'#7a4a28',a,26-h,3,h-2);px(x,'#a8703c',a,26-h,1,h-2);px(x,'#e0b070',a+1,25-h,1,2)}px(x,'#3a2414',0,11,20,5);px(x,'#8a5a2b',0,12,20,3);px(x,'#c08a4a',0,12,20,1);px(x,'#a8341c',5,11,3,6);px(x,'#e0472a',5,11,1,6);return c})();
+drawPathGround=(o=>function(cx,cy,now){o(cx,cy,now);if(!isRoad())return;for(const x of RGATE)for(let y=6;y<9;y++)if(W.grid[y][x]==='X')g.drawImage(RBAR,x*16-cx-2,y*16-cy-9)})(drawPathGround);
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
