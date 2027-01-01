@@ -651,6 +651,17 @@ body{color:var(--ink)}
 
 /* a small mark on set pieces, so they stand out in the bag too */
 .cell{position:relative}.cell:has(.isset)::after{content:'';position:absolute;left:3px;bottom:3px;width:6px;height:6px;background:#3fe0cf;box-shadow:0 0 0 1px #120c12}
+
+/* new gear: one line under the health bars, only the Wear button takes taps */
+#qwear{left:calc(10px + env(safe-area-inset-left));top:132px;bottom:auto;transform:none;max-width:min(43%,330px);min-height:0;height:34px;padding:0 4px 0 6px;gap:7px;font-size:14px;font-weight:600;border:0;border-left:3px solid;border-radius:4px;background:rgba(24,16,14,.9);box-shadow:none;pointer-events:none}
+#qwear[hidden]{display:none}#hud:has(#hflr:not([hidden]))~#qwear{top:156px}body:has(#qwear:not([hidden])) #log{margin-top:38px}
+#qwear em{font-size:13px}#qwear small{color:#c9b595;font-size:12px;padding-right:4px}
+#qwear button{position:relative;pointer-events:auto;flex:none;height:26px;padding:0 11px;border:0;border-radius:4px;background:linear-gradient(#ffcf72,#f0a53c);color:#2a1a0c;font:700 13px/26px inherit;font-family:inherit}
+#qwear button::after{content:'';position:absolute;inset:-9px -8px}
+#qwear.leg{animation:qleg .5s 4 alternate}@keyframes qleg{to{background:rgba(120,70,20,.95)}}
+#log .lt{display:flex;align-items:center;gap:5px;width:max-content}#log .lt canvas{image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){#qwear.leg{animation:none}}
+#log{align-items:flex-start}
 </style>
 </head>
 <body>
@@ -673,7 +684,7 @@ body{color:var(--ink)}
   <div id="log" class="ui"></div>
   <div id="toast" class="ui"></div>
   <div id="banner" class="ui"></div>
-  <button id="qwear" class="ui" hidden></button>
+  <div id="qwear" class="ui" hidden></div>
   <div id="bossui" class="ui" hidden><span id="bossn"></span><div class="bar"><i id="bossb"></i></div></div>
   <div id="stick" class="ui" hidden><i id="knob"></i></div>
   <div id="joyhint" class="ui" hidden>Touch and drag here to move</div>
@@ -1008,8 +1019,8 @@ const sellValue=it=>Math.round((5+it.lvl*2)*(1+it.r*1.2)+it.up*8);
 function upGain(it){const u=upStep(it);if(it.slot==='ring')return fmtStat(it.k,u);return({weapon:'+'+u+' Attack',head:'+'+u+' Defense',body:'+'+u+' Defense and +'+(3+Math.floor((it.lvl||1)/5))+' HP',feet:'+'+u+' Speed'})[it.slot]}
 function salvageMats(it){const m={},t=tierOf(it);if(t>=4)m[ZMAT[t-4]]=1+(it.r>>1);if(it.slot==='ring'){m.ore=1+it.r;if(it.r)m.stone=it.r;return m}m[it.slot==='feet'?'timber':'ore']=1+it.r;if(it.r>=2)m.stone=it.r-1;return m}
 function salvage(it,carried){const i=S.inv.indexOf(it);if(i>=0)S.inv.splice(i,1);const m=salvageMats(it),to=carried?S.bag:S.mats;for(const k in m)to[k]=(to[k]||0)+m[k];return m}
-function gainItem(it){try{if(S.life&&lookSeen(it))setTimeout(()=>logLine('New armor look for your wardrobe: '+lookName(lookOf(it)),'#c8b0ff'),250)}catch(er){}if(S.inv.length>=BAGMAX){if(boxTake(it))return;const m=salvage(it,W&&W.kind==='zone');logLine('Bag full: '+it.n+' became '+costLine(m));return}
-  S.inv.push(it);logLine('Found '+RARITY[it.r].n+' '+it.n,itCol(it));
+function gainItem(it){try{if(S.life&&lookSeen(it))setTimeout(()=>logLine('New wardrobe look: '+lookName(lookOf(it)),'#c8b0ff'),250)}catch(er){}if(S.inv.length>=BAGMAX){if(boxTake(it))return;const m=salvage(it,W&&W.kind==='zone');logLine('Bag full: '+it.n+' became '+costLine(m));return}
+  S.inv.push(it);if(!isBetter(it))lootLine(it);
   if(it.r>=2)lootFanfare(it);else if(it.r===1)arp(['E5','A5','C#6'],.06,'triangle',.12);
   if(isBetter(it))offerWear(it);hud()}
 // a big, happy moment for Rare and better finds
@@ -1026,7 +1037,7 @@ function lootSting(it){if(!live())return;
 let qwearIt=null,qwearT=0;
 function offerWear(it){qwearIt=it;const b=$('qwear');b.replaceChildren(iconEl(it,24),el('span',{text:'Wear '+it.n}));b.style.borderColor=itCol(it);b.hidden=false;clearTimeout(qwearT);qwearT=setTimeout(hideWear,7000)}
 function hideWear(){qwearIt=null;$('qwear').hidden=true}
-function quickWear(){const it=qwearIt;hideWear();if(!it||!S.inv.includes(it)||!isBetter(it))return;equip(it,null,true);toast('Now wearing '+it.n)}
+function quickWear(){const it=qwearIt;hideWear();if(!it||!S.inv.includes(it)||!isBetter(it))return;equip(it,null,true);logLine('Now wearing '+it.n,itCol(it))}
 function lootLevel(){if(HFL)return Math.max(1,Math.min(95,Math.round(hLvl(HFL))+ri(-1,1)));if(HEROIC)return 50+2*HEROIC+ri(-1,1);const z=W&&W.zone,base=(z&&z.ilv||1)+(W&&W.fi||0);return Math.max(1,Math.max(base,Math.min(Math.round(PLV()),base+2))+ri(-1,1))}
 function iconEl(it,size){const c=el('canvas');c.width=c.height=32;const cx2=c.getContext('2d');cx2.imageSmoothingEnabled=false;cx2.drawImage(hdOf(itemIcon(it)),0,0,32,32);c.className='ico'+(it.set?' isset':'');c.style.width=c.style.height=(size||32)+'px';return c}
 function itemOpt(it,label,sub,fn,dis){const s=el('span',{text:label});s.style.color=itCol(it);return el('button',{className:'opt it',disabled:!!dis,on:fn},[iconEl(it,32),el('div',null,[s,sub?el('small',{text:sub}):null])])}
@@ -6907,10 +6918,10 @@ const BOXMAX=24,boxOf=()=>S.box=S.box||[];
 const boxWorth=it=>isBetter(it)||fits(it)&&bestCmp(it).gain>.002||it.r>=4||!!it.set&&fits(it)&&![...Object.values(S.gear),...S.inv,...boxOf()].some(i=>i&&i!==it&&i.set===it.set&&i.slot===it.slot&&i.lvl>=it.lvl);
 const boxRank=it=>(isBetter(it)?4:0)+(fits(it)&&bestCmp(it).gain>.002?3:0)+(it.r>=4?2:0)+(it.set?1:0);
 function boxPut(it){const b=boxOf();b.push(it);if(b.length>BOXMAX){const w=b.slice().sort((x,y)=>boxRank(x)-boxRank(y)||scoreOf(x)-scoreOf(y))[0];b.splice(b.indexOf(w),1);const m=salvage(w,W&&W.kind==='zone');logLine('Your box is full: '+w.n+' became '+costLine(m));if(w===it)return false}return true}
-function boxTake(it){if(!boxWorth(it))return false;if(boxPut(it)){const up=isBetter(it);logLine('Bag full: '+it.n+' was sent to your box in Oakhollow.',itCol(it));if(it.r>=2)lootFanfare(it);if(up)offerWear(it);hud()}return true}
+function boxTake(it){if(!boxWorth(it))return false;if(boxPut(it)){const up=isBetter(it);lootLine(it,', sent to your box');if(it.r>=2)lootFanfare(it);if(up)offerWear(it);hud()}return true}
 // wearing something straight from the box: what you take off goes into the bag, or into the box if the bag is full
-function boxWear(it){const b=boxOf(),i=b.indexOf(it);if(i<0)return false;b.splice(i,1);const had=new Set(S.inv);S.inv.push(it);equip(it,null,true);if(S.inv.length>BAGMAX){const old=S.inv.find(q=>!had.has(q)&&q!==it);if(old){S.inv.splice(S.inv.indexOf(old),1);b.push(old);logLine(old.n+' was sent to your box in Oakhollow.')}}hud();save();return true}
-quickWear=(o=>function(){const it=qwearIt;if(it&&S&&boxOf().includes(it)){hideWear();if(isBetter(it)&&boxWear(it))toast('Now wearing '+it.n);return}return o()})(quickWear);
+function boxWear(it){const b=boxOf(),i=b.indexOf(it);if(i<0)return false;b.splice(i,1);const had=new Set(S.inv);S.inv.push(it);equip(it,null,true);if(S.inv.length>BAGMAX){const old=S.inv.find(q=>!had.has(q)&&q!==it);if(old){S.inv.splice(S.inv.indexOf(old),1);b.push(old);lootLine(old,', sent to your box')}}hud();save();return true}
+quickWear=(o=>function(){const it=qwearIt;if(it&&S&&boxOf().includes(it)){hideWear();if(isBetter(it)&&boxWear(it))logLine('Now wearing '+it.n,itCol(it));return}return o()})(quickWear);
 let boxSel=null,boxArm=false;
 function boxMenu(sel,back){if(sel!==undefined)boxSel=sel;const b=boxOf(),it=b.find(i=>i.id===boxSel)||b[0]||null;boxSel=it?it.id:null;const room=BAGMAX-S.inv.length,again=()=>boxMenu(undefined,back);
   const grid=el('div',{className:'bag'});b.forEach(i=>{const c=el('button',{className:'cell'+(i===it?' sel':''),on:()=>{boxArm=false;boxMenu(i.id,back)}},[iconEl(i,30)]);c.style.borderColor=RARITY[i.r].c;if(i.up)c.append(el('i',{className:'lv',text:'+'+i.up}));if(isBetter(i))c.append(el('i',{className:'better',text:'\u25B2'}));c.setAttribute('aria-label',itemName(i));grid.append(c)});
@@ -6952,6 +6963,20 @@ townSpr=(o=>function(k,a,ph){if(k==='statue'&&a==='gold')try{return goldStatue()
 enterVillage=(o=>function(first){if(S&&S.valeDue)S.vale=1;const r=o(first);if(S&&S.valeDue)valeFest(0);else if(S&&boxOf().length&&!first)setTimeout(()=>{if(S&&boxOf().length)logLine(boxOf().length+' find'+(boxOf().length>1?'s are':' is')+' waiting in your box by the signpost.','#ffd27a')},1500);return r})(enterVillage);
 function valeFest(k){setTimeout(()=>{if(!S||!S.valeDue||mode!=='world'||!W||!W.town)return;if(busy||!$('panel').hidden)return k<60?valeFest(k+1):null;delete S.valeDue;const it=makeItem('weapon',Math.min(95,52+2*Math.max(1,S.hr||1)),4);S.gold+=2000;
   talk(['Wren: Ten lands, and you have been through every one of them twice. The roads are quiet, all the way out to the Rift. I did not think I would live to say that.','Wren: The masons swore me to secrecy, so look surprised. They have covered your statue in gold.','Wren: And this was put aside for whoever finished the work. Take it. There are 2000 gold in the wrapping.']).then(()=>{gainItem(it);checkFeats();S.ach.title='Hero of the Vale';S.ach.aura='vale';toast('You are now Hero of the Vale');hud();save();SFX.level()});save()},900)}
+
+/* ----- v43: new gear is one line under your health bars, with a small Wear button for upgrades ----- */
+let qwearQ=[];
+// 'Sturdy Barkhide Hammer of Embers' reads as 'Barkhide Hammer' where space is tight
+const shortN=it=>{if(it.n.length<=20)return it.n;const w=it.n.replace(/ of .*/,'').split(' ');return(w.length>2&&!it.set?w.slice(1):w).join(' ')};
+const wearable=it=>!!it&&S&&(S.inv.includes(it)||boxOf().includes(it))&&isBetter(it);
+lootFanfare=function(it){burst(H.x,H.y-8,16+it.r*8,[itCol(it),'#ffffff','#ffd27a'],70,.9);lootSting(it)};
+function lootLine(it,note){logLine((note?shortN(it):it.n)+(note||''),itCol(it));const e=$('log').lastChild;if(!e)return;const c=iconEl(it,18);if(EMBER.on())emberCanvas(c);e.classList.add('lt');e.prepend(c)}
+function showWear(it){qwearIt=it;const q=$('qwear'),c=iconEl(it,24),n=el('span',{text:shortN(it)}),b=el('button',{text:'Wear'}),k=qwearQ.length;n.style.color=itCol(it);b.setAttribute('aria-label','Wear '+it.n);if(EMBER.on())emberCanvas(c);
+  q.replaceChildren(c,n,el('em',{text:'\u25B2 '+pc1(bestCmp(it).gain)}),b);if(k)q.append(el('small',{text:'+'+k}));q.style.borderColor=itCol(it);q.classList.toggle('leg',it.r>=4);q.hidden=false;clearTimeout(qwearT);qwearT=setTimeout(hideWear,8000)}
+offerWear=function(it){if(qwearIt&&qwearIt!==it&&wearable(qwearIt))qwearQ.push(qwearIt);qwearQ=qwearQ.filter(i=>i!==it&&wearable(i)).slice(-4);showWear(it)};
+// wearing one, or letting it time out, brings up the next upgrade that is still worth it
+hideWear=function(){clearTimeout(qwearT);qwearIt=null;$('qwear').hidden=true;let n;while((n=qwearQ.pop())&&!wearable(n));if(n&&mode==='world'&&!CRAFTING)showWear(n);else qwearQ=[]};
+toTitle=(o=>function(){qwearQ=[];return o()})(toTitle);
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
