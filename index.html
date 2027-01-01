@@ -670,6 +670,16 @@ body:has(#dlg:not([hidden])) #log div:not(:nth-last-child(-n+2)){display:none}
 
 /* the smallest phones */
 @media (max-width:720px){.mstyle .wtabs:not(.ctabs) .wtab{font-size:14.5px;padding:2px 1px;min-width:0}.mstyle .wminfo .chip{font-size:11.5px;padding:1px 6px}.gfil button{font-size:12px;padding:0 3px;min-width:0;white-space:nowrap}.pseal b,.pseal span{font-size:11.5px}}
+
+/* v46: rebuilding and improving the shops */
+.brow{display:grid;grid-template-columns:minmax(150px,264px) 1fr;gap:14px;align-items:start}.bl{display:grid;gap:7px;justify-items:stretch}.bl small{color:#c9b595;text-align:center}
+.bpic{width:100%;height:auto;image-rendering:pixelated;border:2px solid #7a5a3a;border-radius:4px;display:block}
+.pips{display:flex;gap:6px}.pips i{flex:1;height:9px;border-radius:2px;background:#33261f;border:1px solid #5a4434}.pips i.on{background:#8ac05a}.pips i.nx{background:#ffc45a}
+.br h4{margin:0 0 4px;font:400 23px/1.05 "Jersey 20",sans-serif;color:#ffc45a}.br p{margin:0 0 8px!important}.br .cost{margin:0 0 8px}.br .opt{margin:0}.br .gain{color:#8fd05a;font-weight:600}.br .need{color:#ffb060;font-weight:600}
+.pks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.perks{display:grid;gap:3px;color:#8fd05a!important;font-weight:600}
+.opt.shopup{border-color:#c98a2c;grid-column:1/-1}
+body.bshow .ui:not(#panel),body.bshow #qwear{visibility:hidden}
+@media (max-width:720px){.brow{grid-template-columns:132px 1fr;gap:10px}.br h4{font-size:20px}.br p{font-size:13.5px}.pks .opt{padding:6px 7px}}
 </style>
 </head>
 <body>
@@ -937,12 +947,12 @@ const BUILDINGS={
   smithy:{n:'Smithy',ch:'S',d:'Upgrade the weapon and armor you wear, and salvage gear you do not need.',cost:{timber:5,stone:4},at:[6,3]},
   store:{n:'General Store',ch:'G',d:'Buy potions and tonics, and sell gear.',cost:{timber:6,stone:2,ore:2},at:[22,3]},
   hall:{n:'Training Hall',ch:'K',d:'Reset your talents, and train to earn a little experience.',cost:{timber:10,stone:8,ore:2},at:[26,6]},
-  apoth:{n:'Apothecary',ch:'A',d:'Brew stronger potions and buy Elixirs that restore everything.',cost:{timber:8,stone:6,ore:3},at:[3,6]},
+  apoth:{n:'Apothecary',ch:'A',d:'Brew stronger Potions and Tonics.',cost:{timber:8,stone:6,ore:3},at:[3,6]},
   jewel:{n:'Jeweler',ch:'J',d:'Upgrade your rings and have new rings made.',cost:{stone:8,ore:8,crystal:4},at:[8,9],hint:'Frost Crystal is found in Frostpeak Mines.'},
   tavern:{n:'Hearth & Kettle Tavern',ch:'V',d:'Order a hot meal that helps on your next trip out.',cost:{timber:14,stone:6,herb:5},at:[20,14],hint:'Marsh Herbs grow in Mirefen Marsh.'}
 };
 const BID={};for(const k in BUILDINGS)BID[BUILDINGS[k].ch]=k;
-const POTMAX=5;const SHOP=[{id:'pots',n:'Potion',d:'Restores part of your HP.',price:12},{id:'tonics',n:'Tonic',d:'Restores part of your MP.',price:15}];
+const SHOP=[{id:'pots',n:'Potion',d:'Restores part of your HP.',price:12},{id:'tonics',n:'Tonic',d:'Restores part of your MP.',price:15}];
 const XPNEED=lv=>48+43*lv+Math.max(0,lv-14)**2*6,LVCAP=50,GROWM=1.75;
 // power level: what the old faster curve would have reached, used where damage or loot scales with level
 const PLV=()=>1+(S.lv-1)*GROWM;
@@ -981,7 +991,7 @@ const slotKeys=it=>it.slot==='ring'?['ring1','ring2']:[it.slot];
 const wornKey=it=>Object.keys(S.gear).find(k=>S.gear[k]===it)||null;
 // the worn item a new item would replace: an empty ring slot first, otherwise the weaker ring
 function swapKey(it){const ks=slotKeys(it);if(ks.length===1)return ks[0];const e=ks.find(k=>!S.gear[k]);if(e)return e;return scoreOf(S.gear[ks[0]])<=scoreOf(S.gear[ks[1]])?ks[0]:ks[1]}
-function rollRarity(bonus){bonus=(bonus||0)+(HEROIC?1+.15*HEROIC:0)+(HFL?Math.min(3,.3+HFL*.05)+tf('luck')*.8:0);const w=RARITY.map((r,i)=>i?r.w*(1+(bonus||0)*i):r.w),tot=w.reduce((a,b)=>a+b,0);let x=R()*tot;for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return 0}
+function rollRarity(bonus){bonus=(bonus||0)+(perk('luck')?.25:0)+(HEROIC?1+.15*HEROIC:0)+(HFL?Math.min(3,.3+HFL*.05)+tf('luck')*.8:0);const w=RARITY.map((r,i)=>i?r.w*(1+(bonus||0)*i):r.w),tot=w.reduce((a,b)=>a+b,0);let x=R()*tot;for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return 0}
 function randSlot(){const k=Object.keys(GEARBASE),tot=k.reduce((a,s)=>a+GEARBASE[s].w,0);let x=R()*tot;for(const s of k){x-=GEARBASE[s].w;if(x<0)return s}return'weapon'}
 const r2=v=>Math.round(v*100)/100;
 // v13: every zone's gear has its own look. True sets (from SETS) have their own looks on top.
@@ -1015,7 +1025,7 @@ function itemStats(it){const s={...it.st};if(it.up){const u=upStep(it);
     if(it.slot==='ring')s[it.k]=r2((s[it.k]||0)+u*it.up);
     else if(it.slot==='weapon')s.atk=(s.atk||0)+u*it.up;else{const B=GEARBASE[it.slot];s[B.main]=(s[B.main]||0)+u*it.up}
     if(it.slot==='body')s.hp=(s.hp||0)+(3+Math.floor((it.lvl||1)/5))*it.up}return s}
-function gearTotals(){const t={};for(const k in S.gear){const it=S.gear[k];if(!it)continue;const s=itemStats(it);for(const q in s)t[q]=(t[q]||0)+s[q]}return t}
+function gearTotals(){const t={};for(const k in S.gear){const it=S.gear[k];if(!it)continue;const s=itemStats(it),m=it.slot==='ring'&&perk('tune')?1.15:1;for(const q in s)t[q]=(t[q]||0)+s[q]*m}return t}
 let itemName=it=>it.n+(it.up?' +'+it.up:'');
 function fmtStat(k,v){return(v<0?'-':'+')+(k==='cr'||k==='ev'?Math.round(Math.abs(v)*100)+'% ':Math.round(Math.abs(v))+' ')+STATN[k]}
 function statText(it){const s=itemStats(it);return Object.keys(STATN).filter(k=>s[k]).map(k=>fmtStat(k,s[k])).join(', ')}
@@ -1023,7 +1033,7 @@ function scoreOf(it){if(!it)return-1;const s=itemStats(it);return(s.atk||0)*2+(s
 const fits=it=>it.cls===S.cls||it.cls==='any';
 let isBetter=it=>fits(it)&&scoreOf(it)>scoreOf(S.gear[swapKey(it)])+.01;
 const hasUpgrade=()=>!!(S&&S.inv&&S.inv.some(isBetter));
-const sellValue=it=>Math.round((5+it.lvl*2)*(1+it.r*1.2)+it.up*8);
+const sellValue=it=>Math.round(((5+it.lvl*2)*(1+it.r*1.2)+it.up*8)*(perk('fair')?1.3:1));
 function upGain(it){const u=upStep(it);if(it.slot==='ring')return fmtStat(it.k,u);return({weapon:'+'+u+' Attack',head:'+'+u+' Defense',body:'+'+u+' Defense and +'+(3+Math.floor((it.lvl||1)/5))+' HP',feet:'+'+u+' Speed'})[it.slot]}
 function salvageMats(it){const m={},t=tierOf(it);if(t>=4)m[ZMAT[t-4]]=1+(it.r>>1);if(it.slot==='ring'){m.ore=1+it.r;if(it.r)m.stone=it.r;return m}m[it.slot==='feet'?'timber':'ore']=1+it.r;if(it.r>=2)m.stone=it.r-1;return m}
 function salvage(it,carried){const i=S.inv.indexOf(it);if(i>=0)S.inv.splice(i,1);const m=salvageMats(it),to=carried?S.bag:S.mats;for(const k in m)to[k]=(to[k]||0)+m[k];return m}
@@ -1095,14 +1105,14 @@ function heroMenu(sel){matCtx=false;if(heroTab==='tal')return talentMenu();if(he
     body=el('div',{className:'doll'},[el('div',{className:'dcol'},['head','body','feet'].map(slot)),pc,el('div',{className:'dcol'},['weapon','ring1','ring2'].map(slot)),
       el('div',{className:'dside'},[el('h3',{text:S.name}),el('p',{className:'sub',text:(featTitle()?featTitle()+'. ':'')+'Level '+S.lv+' '+RACES[S.race].n+' '+c.n}),
         el('div',{className:'xpl'},[el('div',{className:'xpbar'},[xb]),el('small',{text:'XP '+S.xp+' of '+need})]),stats,glnote,
-        worn?detailBox(selIt):el('p',{className:'hint',text:'Tap a slot to see what you wear. Skill: '+c.skill.n+' ('+skillCost()+' MP). Potions: '+S.pots+' of '+POTMAX+'. Tonics: '+S.tonics+' of '+POTMAX+'.'})])])}
+        worn?detailBox(selIt):el('p',{className:'hint',text:'Tap a slot to see what you wear. Skill: '+c.skill.n+' ('+skillCost()+' MP). Potions: '+S.pots+' of '+potMax()+'. Tonics: '+S.tonics+' of '+potMax()+'.'})])])}
   else{
     const bag=el('div',{className:'bag'});
     S.inv.forEach(it=>{const b=cell(it,'',()=>heroMenu(it.id));if(isBetter(it))b.append(el('i',{className:'better',text:'▲'}));if(!fits(it))b.classList.add('nofit');bag.append(b)});
     for(let i=S.inv.length;i<BAGMAX;i++)bag.append(el('div',{className:'cell blank'}));
     const mats=el('div',{className:'mats'},Object.keys(MATS).filter(k=>S.mats[k]||S.bag[k]||k==='timber'||k==='stone'||k==='ore').map(k=>el('div',null,[el('b',{text:S.mats[k]||0}),el('small',{text:MATS[k]+(S.bag[k]?' (+'+S.bag[k]+' carried)':'')})])));
     body=el('div',{className:'bagv'},[el('div',null,[el('div',{className:'lbl',text:'Bag ('+S.inv.length+' of '+BAGMAX+')'+(hasUpgrade()?'. ▲ is an upgrade.':'')}),boxLine(),gearFilter(),gearList(bag),
-        el('div',{className:'lbl',text:'Materials in the village'}),mats,el('p',{className:'hint',text:'Potions: '+S.pots+' of '+POTMAX+'. Tonics: '+S.tonics+' of '+POTMAX+'.'})]),
+        el('div',{className:'lbl',text:'Materials in the village'}),mats,el('p',{className:'hint',text:'Potions: '+S.pots+' of '+potMax()+'. Tonics: '+S.tonics+' of '+potMax()+'.'})]),
       el('div',null,[detailBox(selIt)])])}
   showPanel([tabBar(heroTab),body],true,keep);$('card').dataset.v='hero'+heroTab}
 function startOver(){showPanel([el('h3',{text:'Start over?'}),el('p',{text:'You start again with a new hero and a burned village. '+S.name+' will be kept in Earlier copies, in case you change your mind.'}),
@@ -1265,10 +1275,10 @@ function talentMenu(){heroTab='tal';syncTp();const L=TALENTS[S.cls],sp=spentPts(
    nodes.push(el('div',{className:'tdet'+(t.cap?' cap':'')},[el('div',{className:'tdt'},[el('b',{text:t.n+' · '+TKIND[t.k]}),el('small',{text:t.d()+(open?'':' Opens at level '+ROWLV[t.row]+'.')})]),
      el('button',{className:'opt tlearn',disabled:!can,on:()=>{S.tal[t.id]=1;delete S.talNote;TFX=null;syncTp();SFX.level();if(t.cap)shake(4);hud();save();talentMenu()}},[el('span',{text:has?'Chosen':pk?'Row taken':!open?'Locked':'Choose'})])]))}
   nodes.push(el('div',{className:'tgrid'},TR));
-  if(sp)nodes.push(hall&&inV?opt('Reset talents for '+resetCost()+' gold','Clear all '+sp+' picks and choose again.',()=>{S.gold-=resetCost();S.tal={};TFX=null;syncTp();SFX.build();hud();save();talentMenu()},S.gold<resetCost())
+  if(sp)nodes.push(hall&&inV?opt((resetCost()?'Reset talents for '+resetCost()+' gold':'Reset talents for free'),'Clear all '+sp+' picks and choose again.',()=>{S.gold-=resetCost();S.tal={};TFX=null;syncTp();SFX.build();hud();save();talentMenu()},S.gold<resetCost())
     :opt('Reset talents',hall?'Visit the Training Hall in Oakhollow to reset.':'Rebuild the Training Hall in Oakhollow to reset your talents.',null,true));
   const keep=!$('panel').hidden&&$('card').dataset.v==='tal';showPanel(nodes,true,keep);$('card').dataset.v='tal'}
-const resetCost=()=>10+S.lv*8;
+const resetCost=()=>perk('open')?0:10+S.lv*8;
 
 const MEALS={
   stew:{n:'Hearty Stew',d:'+20% max HP',fx:{hpP:.2},cost:{gold:30}},
@@ -1276,33 +1286,33 @@ const MEALS={
   tea:{n:'Bogleaf Tea',d:'+5% Critical and +6 Speed',fx:{cr:.05,spd:6},cost:{gold:35,herb:1}},
   broth:{n:'Iron Broth',d:'Take 10% less damage',fx:{dmgTaken:.1},cost:{gold:45,herb:2}}};
 function mealFx(){return(S&&S.meal&&MEALS[S.meal])?MEALS[S.meal].fx:{}}
-const potPct=()=>40+((S&&S.up&&S.up.pot)||0)*5,tonPct=()=>50+((S&&S.up&&S.up.ton)||0)*5,potHeal=()=>Math.ceil(st().mhp*potPct()/100),tonHeal=()=>Math.ceil(st().mmp*tonPct()/100);
+const potPct=()=>40+((S&&S.up&&S.up.pot)||0)*5+(perk('strong')?10:0),tonPct=()=>50+((S&&S.up&&S.up.ton)||0)*5+(perk('strong')?10:0),potHeal=()=>Math.ceil(st().mhp*potPct()/100),tonHeal=()=>Math.ceil(st().mmp*tonPct()/100);
 const shopDesc=it=>(it.id==='pots'?'Restores '+potPct()+'% of your HP.':'Restores '+tonPct()+'% of your MP.');
 const BREW=[{gold:40},{gold:90,herb:2},{gold:160,herb:4,crystal:1}];
-function hallMenu(){matCtx=true;const lvl=S.lv,cost={gold:15+lvl*10},xp=Math.round(XPNEED(lvl)*.3);
+function hallMenu(){matCtx=true;const lvl=S.lv,free=perk('ring'),cost={gold:free?0:15+lvl*10},xp=Math.round(XPNEED(lvl)*(free?.6:.3));
   showPanel([el('h3',{text:'Training Hall'}),el('p',{text:'The instructor can reset your talents, or spar with you once each time you come home.'}),
-    opt('Talents',(S.tp?S.tp+' choice'+(S.tp>1?'s':'')+' to make. ':'')+'You can reset them here for '+resetCost()+' gold.',()=>talentMenu()),
-    opt('Hero Path',pathId()?'You walk the path of the '+PATHS[pathId()].n+'. Changing costs '+pathCost()+' gold.':S.lv>=25?'Choose your path.':'Opens at level 25.',()=>pathMenu()),
-    opt(S.sparred?'You already sparred today':'Spar for '+cost.gold+' gold',S.sparred?'Come back after your next trip.':'Gain '+xp+' experience.',()=>{pay(cost);S.sparred=true;closePanel();gainXP(xp);SFX.swing();toast('+'+xp+' XP')},S.sparred||!canPay(cost)),
+    opt('Talents',(S.tp?S.tp+' choice'+(S.tp>1?'s':'')+' to make. ':'')+'You can reset them here for '+(resetCost()?resetCost()+' gold':'free')+'.',()=>talentMenu()),
+    opt('Hero Path',pathId()?'You walk the path of the '+PATHS[pathId()].n+'. Changing costs '+(pathCost()?pathCost()+' gold':'nothing')+'.':S.lv>=25?'Choose your path.':'Opens at level 25.',()=>pathMenu()),
+    opt(S.sparred?'You already sparred today':free?'Spar, on the house':'Spar for '+cost.gold+' gold',S.sparred?'Come back after your next trip.':'Gain '+xp+' experience.',()=>{pay(cost);S.sparred=true;closePanel();gainXP(xp);SFX.swing();toast('+'+xp+' XP')},S.sparred||!canPay(cost)),
     opt('Close',null,closePanel)])}
 function apothMenu(){matCtx=true;const u=S.up,nodes=[el('h3',{text:'Apothecary'}),el('p',{text:'Brew stronger Potions and Tonics. Every one you carry gets the new recipe. You have '+S.gold+' gold'+(S.mats.herb?', '+S.mats.herb+' Marsh Herb':'')+(S.mats.crystal?', '+S.mats.crystal+' Frost Crystal':'')+'.'})];
   const row=(k,name,cur,next)=>{const lv=u[k]||0;if(lv>=BREW.length){nodes.push(opt(name+' is fully improved','Restores '+cur+'.',null,true));return}
     const c=BREW[lv];nodes.push(opt('Improve '+name+' ('+(lv+1)+'/3)','Restores '+cur+' now, '+next+' after. Costs '+costLine(c)+'.',()=>{pay(c);u[k]=lv+1;SFX.build();hud();save();apothMenu()},!canPay(c)))};
   row('pot','Potions',potPct()+'% of your HP',(potPct()+5)+'%');row('ton','Tonics',tonPct()+'% of your MP',(tonPct()+5)+'%');
-  SHOP.forEach(it=>nodes.push(opt('Buy a '+it.n+' for '+it.price+' gold',(S[it.id]>=POTMAX?'You are carrying the most you can: '+POTMAX+'.':shopDesc(it)+' You have '+S[it.id]+' of '+POTMAX+'.'),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();apothMenu()},S.gold<it.price||S[it.id]>=POTMAX)));
+  SHOP.forEach(it=>nodes.push(opt('Buy a '+it.n+' for '+it.price+' gold',(S[it.id]>=potMax()?'You are carrying the most you can: '+potMax()+'.':shopDesc(it)+' You have '+S[it.id]+' of '+potMax()+'.'),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();apothMenu()},S.gold<it.price||S[it.id]>=potMax())));
   nodes.push(opt('Close',null,closePanel));showPanel(nodes,false,true)}
 function jewelMenu(){matCtx=true;const nodes=[el('h3',{text:'Jeweler'}),el('p',{text:'Upgrade the rings you wear, or have a new ring made with the gem of your choice. You have '+S.gold+' gold and '+(S.mats.crystal||0)+' Frost Crystal.'})];
   for(const key of['ring1','ring2']){const it=S.gear[key];if(!it){nodes.push(opt('Ring: nothing worn',null,null,true));continue}
-    if(it.up>=5){nodes.push(itemOpt(it,itemName(it)+' is fully upgraded',null,null,true));continue}
+    if(it.up>=upMax(it)){nodes.push(itemOpt(it,itemName(it)+' is fully upgraded',null,null,true));continue}
     const cost=upCost(it);nodes.push(itemOpt(it,'Upgrade '+itemName(it)+' to +'+(it.up+1),costLine(cost)+'. Adds '+upGain(it)+'.',()=>{pay(cost);it.up++;SFX.build();hud();jewelMenu()},!canPay(cost)))}
-  const mc=ringCost();nodes.push(opt('Craft a set ring',SETORDER.some(id=>S.cleared[id])?'The ring that completes a set.':'Beat a zone boss to learn a set.',()=>craftMenu('jewel')));nodes.push(opt('Have a new ring made',costLine(mc)+'. Always Uncommon or better.',ringMenu,!canPay(mc)));
+  const mc=ringCost();nodes.push(opt('Craft a set ring',SETORDER.some(id=>S.cleared[id])?'The ring that completes a set.':'Beat a zone boss to learn a set.',()=>craftMenu('jewel')));nodes.push(opt('Have a new ring made',costLine(mc)+'. Always '+(perk('fine')?'Rare':'Uncommon')+' or better.',ringMenu,!canPay(mc)));
   nodes.push(opt('Close',null,closePanel));showPanel(nodes,false,true)}
 const ringCost=()=>({gold:50+S.lv*10,crystal:3});
 function ringMenu(){const nodes=[el('h3',{text:'Choose a gem'}),el('p',{text:'Each gem gives a different bonus.'})];
   for(const k in RINGK){const R0=RINGK[k];nodes.push(opt(R0.gem,'Adds '+({atk:'Attack',def:'Defense',hp:'HP',mp:'MP',cr:'Critical',ev:'Dodge'})[k]+'.',()=>craftRing(k)))}
   nodes.push(opt('Back',null,jewelMenu));showPanel(nodes)}
-function tavernMenu(){matCtx=true;const nodes=[el('h3',{text:'Hearth & Kettle Tavern'}),el('p',{text:(S.meal?'You already ate the '+MEALS[S.meal].n+'. It lasts until you come home. ':'A hot meal lasts until you come home from your next trip. ')+'You have '+S.gold+' gold'+(S.mats.herb?' and '+S.mats.herb+' Marsh Herb':'')+'.'})];
-  for(const k in MEALS){const m=MEALS[k];nodes.push(opt(m.n+(S.meal===k?' (eaten)':''),m.d+'. Costs '+costLine(m.cost)+'.',()=>{pay(m.cost);S.meal=k;const t=st();S.hp=t.mhp;SFX.heal();hud();save();tavernMenu()},!!S.meal||!canPay(m.cost)))}
+function tavernMenu(){matCtx=true;const nodes=[el('h3',{text:'Hearth & Kettle Tavern'}),el('p',{text:(S.meal?'You already ate the '+MEALS[S.meal].n+'. '+(perk('seconds')&&!S.meal2?'It lasts for two trips. ':'It lasts until you come home. '):perk('seconds')?'A hot meal lasts for your next two trips. ':'A hot meal lasts until you come home from your next trip. ')+'You have '+S.gold+' gold'+(S.mats.herb?' and '+S.mats.herb+' Marsh Herb':'')+'.'})];
+  for(const k in MEALS){const m=MEALS[k];nodes.push(opt(m.n+(S.meal===k?' (eaten)':''),mealText(k)+'. Costs '+costLine(m.cost)+'.',()=>{pay(m.cost);S.meal=k;const t=st();S.hp=t.mhp;SFX.heal();hud();save();tavernMenu()},!!S.meal||!canPay(m.cost)))}
   nodes.push(opt('Companions',S.pet?PETS[S.pet].n+' is with you, level '+petData().lv+'.':'Hire a fox, an owl or a sword for hire to fight beside you.',petMenu));
   nodes.push(opt('Close',null,closePanel));showPanel(nodes,false,true)}
 
@@ -2115,7 +2125,7 @@ function textPx(t,x,y,col){t=String(t);const w=t.length*4-1;let ox=Math.round(x-
 let S=null,mode='title',W=null,HS=null,busy=false,last=0;
 const H={x:0,y:0,fx:0,fy:1,dir:'d',walk:0,moving:false,inv:0,spin2:0,aveng:0,holy:0,drainR:0,vq:null,guard:0,shadow:0,acd:0,scd:0,dcd:0,roll:0,rx:0,ry:0,swing:0,spin:0,dash:0,dhit:null,kx:0,ky:0,mpT:0,flash:0,lastTile:''};
 const FX=[],POPS=[],PROJ=[],PICK=[],AMB=[];
-function st(){const r=RACES[S.race],c=CLASSES[S.cls],G=gearTotals(),T=talentFx(),M=mealFx();return{mhp:Math.round((S.b.hp+(G.hp||0)+(T.hpF||0))*(1+(M.hpP||0)+(T.hpP||0))),mmp:Math.round(S.b.mp+(G.mp||0)+(T.mp||0)),atk:Math.round((S.b.atk+(G.atk||0))*(1+(T.atkP||0)+(M.atkP||0))),def:Math.round(S.b.def+(G.def||0)+(T.def||0)),ev:Math.min(.5,BASE.ev+r.ev+c.ev+(G.ev||0)+(T.ev||0)),cr:Math.min(.6,BASE.cr+r.cr+c.cr+(G.cr||0)+(T.cr||0)+(M.cr||0)),spd:BASE.spd+(r.spd||0)+(c.spd||0)+(G.spd||0)+(T.spd||0)+(M.spd||0)}}
+function st(){const r=RACES[S.race],c=CLASSES[S.cls],G=gearTotals(),T=talentFx(),M=mealFx();return{mhp:Math.round((S.b.hp+(G.hp||0)+(T.hpF||0))*(1+(M.hpP||0)+(T.hpP||0)+(perk('rest')?.05:0))),mmp:Math.round(S.b.mp+(G.mp||0)+(T.mp||0)),atk:Math.round((S.b.atk+(G.atk||0))*(1+(T.atkP||0)+(M.atkP||0)+(perk('edge')?.04:0))),def:Math.round(S.b.def+(G.def||0)+(T.def||0)),ev:Math.min(.5,BASE.ev+r.ev+c.ev+(G.ev||0)+(T.ev||0)),cr:Math.min(.6,BASE.cr+r.cr+c.cr+(G.cr||0)+(T.cr||0)+(M.cr||0)+(perk('aim')?.04:0)),spd:BASE.spd+(r.spd||0)+(c.spd||0)+(G.spd||0)+(T.spd||0)+(M.spd||0)}}
 function newGame(name,race,cls){const r=RACES[race],c=CLASSES[cls];
   S={v:1,rt:9,bstage:{},up:{pot:0,ton:0},name,race,cls,lv:1,xp:0,tp:0,b:{hp:BASE.hp+r.hp+c.hp,mp:Math.max(4,BASE.mp+r.mp+c.mp),atk:BASE.atk+r.atk+c.atk,def:BASE.def+r.def+c.def},
      gold:20,pots:2,tonics:1,mats:emptyMats(),bag:emptyMats(),built:{},deepest:{forest:1},cleared:{},metWren:false,inv:[],nid:0,tal:{},gear:{weapon:null,head:null,body:null,feet:null,ring1:null,ring2:null}};
@@ -2760,10 +2770,10 @@ const costLine=c=>Object.entries(c).map(([k,v])=>v+' '+(k==='gold'?'gold':MATS[k
 function upCost(it){const u=it.up,t=tierOf(it),zm=t>=4?ZMAT[t-4]:null,c={ore:1+u,gold:10+u*15};if(it.slot==='ring'){const r={gold:15+u*20,crystal:1+(u>>1)};if(zm)r[zm]=1+(u>>1);return r}if(it.slot==='body'||it.slot==='head')c.stone=1+u;if(it.slot==='feet')c.timber=1+u;if(zm)c[zm]=1+(u>>1);return c}
 let salvArmAll=false;
 function smithyMenu(){matCtx=true;
-  const nodes=[el('h3',{text:'Smithy'}),el('p',{text:'Upgrade the weapon and armor you are wearing, up to +5 each. Rings are upgraded at the Jeweler. You have '+S.mats.ore+' Iron Ore, '+S.mats.stone+' Stone, '+S.mats.timber+' Timber and '+S.gold+' gold.'})];
+  const nodes=[el('h3',{text:'Smithy'}),el('p',{text:'Upgrade the weapon and armor you are wearing, up to +'+upMax({slot:'weapon'})+' each. Rings are upgraded at the Jeweler. You have '+S.mats.ore+' Iron Ore, '+S.mats.stone+' Stone, '+S.mats.timber+' Timber and '+S.gold+' gold.'})];
   for(const slot in SLOTS){if(slot.startsWith('ring'))continue;const it=S.gear[slot];
     if(!it){nodes.push(opt(SLOTS[slot]+': nothing equipped',null,null,true));continue}
-    if(it.up>=5){nodes.push(itemOpt(it,itemName(it)+' is fully upgraded',null,null,true));continue}
+    if(it.up>=upMax(it)){nodes.push(itemOpt(it,itemName(it)+' is fully upgraded',null,null,true));continue}
     const cost=upCost(it);nodes.push(itemOpt(it,'Upgrade '+itemName(it)+' to +'+(it.up+1),costLine(cost)+'. Adds '+upGain(it)+'.',()=>{pay(cost);it.up++;SFX.build();hud();smithyMenu()},!canPay(cost)))}
   const junk=S.inv.filter(i=>i.r===0);
   nodes.push(opt('Craft set gear',SETORDER.some(id=>S.cleared[id])?'Make matching gear from zone materials.':'Beat a zone boss to learn a set.',()=>craftMenu('smithy')));
@@ -2776,7 +2786,7 @@ function smithyMenu(){matCtx=true;
   nodes.push(opt('Close',null,()=>{salvArmAll=false;closePanel()}));showPanel(nodes)}
 function storeMenu(){matCtx=true;
   const nodes=[el('h3',{text:'General Store'}),el('p',{text:'You have '+S.gold+' gold, '+S.pots+' Potion'+(S.pots===1?'':'s')+' and '+S.tonics+' Tonic'+(S.tonics===1?'':'s')+'.'})];
-  SHOP.forEach(it=>nodes.push(opt('Buy '+it.n+' for '+it.price+' gold',(S[it.id]>=POTMAX?'You are carrying the most you can: '+POTMAX+'.':shopDesc(it)),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();storeMenu()},S.gold<it.price||S[it.id]>=POTMAX)));
+  SHOP.forEach(it=>nodes.push(opt('Buy '+it.n+' for '+it.price+' gold',(S[it.id]>=potMax()?'You are carrying the most you can: '+potMax()+'.':shopDesc(it)),()=>{S.gold-=it.price;S[it.id]++;SFX.coin();hud();storeMenu()},S.gold<it.price||S[it.id]>=potMax())));
   {const fv=fishValue();if(fv.n)nodes.push(opt('Sell your catch',fv.n+' fish for '+fv.g+' gold.',()=>{S.gold+=fv.g;S.life.fbag={};SFX.coin();hud();save();storeMenu()}))}
   nodes.push(opt('Sell gear from your bag',S.inv.length?S.inv.length+' item'+(S.inv.length>1?'s':'')+' in your bag. You can sell them one at a time or all at once.':'Your bag has no gear.',()=>{sellSel=null;sellArm=false;sellMenu()},!S.inv.length));
   nodes.push(opt('Close',null,closePanel));showPanel(nodes)}
@@ -3068,7 +3078,7 @@ function enterZone(z,fi){if(!z.hollow)HFL=0;
   const W0wx=W&&W.kind==='zone'&&W.wx?W.wx.k:null;W={kind:'zone',arena:f.boss?{x:e.x,y:e.y,w:e.w,h:e.h}:null,heroic:HEROIC,nodes,blasts:[],theme:z.theme,zone:z,fi,floor:f,grid:m,w,h,ents,seen:[...Array(h)].map(()=>Array(w).fill(false)),boss:null,stair:stair0};
   wxInit(z.theme==='forest'&&!z.hollow?(fi===0||!W0wx?rollWeather('forest'):W0wx):null);clearWorld();renderMapImage();placeHero(s.cx+1,s.cy,'d');if(f.boss&&!z.hollow&&!W.ents.some(q=>q.boss))openPortal();mode='world';setCtl();reveal();
   S.deepest[z.id]=Math.max(S.deepest[z.id]||1,fi+1);save();music(z.music);SFX.stairs();glHud();holHud();if(z.hollow)return;toast(HEROIC?f.n+' · Heroic '+HEROIC:f.n);
-  S.intro=S.intro||{};S.sparred=false;if(S.meal&&fi===0)logLine(MEALS[S.meal].n+': '+MEALS[S.meal].d,'#ffd27a');
+  S.intro=S.intro||{};S.sparred=false;if(S.meal&&fi===0)logLine(MEALS[S.meal].n+': '+mealText(S.meal),'#ffd27a');
   if(fi===0&&!S.seenTip){S.seenTip=true;talk(['Beasts roam these woods. Use Attack, your class skill and Dodge to fight them. A red flash means an enemy is about to strike.','Tap Gather next to logs, rocks and herbs to collect materials. Monsters drop gold and gear.','If you fall, you lose the materials you carry. Walk onto the trail sign to bring them home safely.'].slice(S.roadOk?2:0))}
   else if(fi===0&&z.intro&&!S.intro[z.id]){S.intro[z.id]=true;save();talk(z.intro)}
   else if(f.boss&&!S.cleared[z.id])talk([z.bossHint]);
@@ -3118,7 +3128,7 @@ function hurtHero(e,mult,av){
   if(H.inv>0||H.guard>0||H.roll>0||busy||mode!=='world'||S.hp<=0)return false;const t=st();
   if(R()<t.ev){pop('MISS',H.x,H.y-22,'#9fd4e6');SFX.miss();H.inv=.3;return false}
   if(pathChance())return false;
-  let n=Math.max(1,Math.round(dmgIn(e.atk*(e.rage?1.25:1),t.def,mult,e)*(1-tf('dmgTaken'))*(1-(mealFx().dmgTaken||0))*pathTaken(e)));if(av)n=avoidHit(n,av,e,t.mhp,(1-tf('dmgTaken'))*(1-(mealFx().dmgTaken||0)));n=pathSoak(n);if(n<=0){H.inv=.5;H.flash=0;SFX.hit();return false}
+  let n=Math.max(1,Math.round(dmgIn(e.atk*(e.rage?1.25:1),t.def,mult,e)*(1-tf('dmgTaken'))*(1-(mealFx().dmgTaken||0))*pathTaken(e)*(perk('plate')?.96:1)*(skinOn()?.75:1)));if(av)n=avoidHit(n,av,e,t.mhp,(1-tf('dmgTaken'))*(1-(mealFx().dmgTaken||0))*(perk('plate')?.96:1)*(skinOn()?.75:1));n=pathSoak(n);if(n<=0){H.inv=.5;H.flash=0;SFX.hit();return false}
   if(tf('manaShield')){const m=Math.min(Math.floor(S.mp),Math.round(n*.25));S.mp-=m;n-=m;if(m)pop('-'+m,H.x+10,H.y-14,'#9fd4e6')}
   if(W.boss)W.bossHit=1;S.hp-=n;H.inv=.7;H.flash=.25;shake(n>t.mhp*.2?6:3);
   if(tf('hurtRage'))H.nextCrit=1;if(tf('thorns')&&e&&!e.dead&&W.ents.includes(e)&&S.hp>0){hitEnemy(e,tf('thorns'),'phys',0,0);burst(e.x,e.y-8,5,['#ffd27a','#ffffff'],30,.3)}
@@ -3179,7 +3189,7 @@ let ambT=3;function ambSounds(dt){if(W.kind!=='village'||!live())return;ambT-=dt
   if(wx==='rain')return;if(n>.6){R()<.7?SFX.cricket():SFX.owl()}else if(n<.3&&!wx){SFX.bird()}}
 function rollMat(){const L=W.zone.loot;const tot=Object.values(L).reduce((a,b)=>a+b,0);let r=R()*tot;for(const k in L){r-=L[k];if(r<0)return k}return'timber'}
 function drop(x,y,kind,n,it){const a=R()*6.28,s=20+R()*30;PICK.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,z:4,vz:50+R()*30,kind,n,it,age:0})}
-function collect(p){holFound(p);if(p.kind==='qitem'){lifeQItem(p);return}try{lifeCollect(p)}catch(er){}if(p.kind==='item'){SFX.pick();gainItem(p.it);return}if(p.kind==='gold'){S.gold+=p.n;SFX.coin();pop('+'+p.n,H.x,H.y-22,'#ffd27a')}else if(p.kind==='pots'){S.pots=Math.min(POTMAX,S.pots+p.n);SFX.pick();logLine('+1 Potion')}else{S.bag[p.kind]=(S.bag[p.kind]||0)+p.n;SFX.pick();logLine('+'+p.n+' '+MATS[p.kind])}hud()}
+function collect(p){holFound(p);if(p.kind==='qitem'){lifeQItem(p);return}try{lifeCollect(p)}catch(er){}if(p.kind==='item'){SFX.pick();gainItem(p.it);return}if(p.kind==='gold'){S.gold+=p.n;SFX.coin();pop('+'+p.n,H.x,H.y-22,'#ffd27a')}else if(p.kind==='pots'){S.pots=Math.min(potMax(),S.pots+p.n);SFX.pick();logLine('+1 Potion')}else{S.bag[p.kind]=(S.bag[p.kind]||0)+p.n;SFX.pick();logLine('+'+p.n+' '+MATS[p.kind])}hud()}
 function openChest(tx,ty){featChest();W.grid[ty][tx]='c';renderMapImage();SFX.chest();const cx=tx*16+8,cy=ty*16+20,n=ri(2,3)+W.fi;
   for(let i=0;i<n;i++)drop(cx,cy,rollMat(),1);const gold=Math.round(ri(5,10)*(W.fi+1)*RACES[S.race].gold);for(let i=0;i<3;i++)drop(cx,cy,'gold',Math.max(1,Math.round(gold/3)));if(R()<(HFL?.14:.3))drop(cx,cy,'pots',1);if(zoneSetId()&&R()<.02)drop(cx,cy,'item',1,setDrop(zoneSetId()));if(R()<.3)drop(cx,cy,'item',1,makeItem(randSlot(),lootLevel(),Math.max(1,rollRarity(.5+W.fi*.3))));burst(cx,cy-12,12,['#ffd27a','#f3ead2'],50,.5)}
 function engageBoss(e){if(W.boss)return;W.bossHit=0;W.boss=e;e.aggro=true;$('bossui').hidden=false;bossBar();SFX.roar();music(e.type==='horace'?'final':'boss');toast(ENEMIES[e.type].n);buzz(120);const zi=W.zone&&W.zone.id;if(zi&&STORY[zi]){S.bossMet=S.bossMet||{};if(!S.bossMet[zi]){S.bossMet[zi]=true;save();talk(STORY[zi].boss)}}}
@@ -3250,7 +3260,7 @@ function mainButton(){if(sayRes)return adv();if(mode!=='world'||busy)return;cons
 async function goHome(fainted){
   const b={...S.bag},lost=Object.keys(MATS).filter(k=>b[k]).map(k=>b[k]+' '+MATS[k]);let lines;
   if(fainted){for(const k in b)b[k]=0;lines=['You wake up by the campfire. Wren\'s scouts carried you home. '+pick(FAINTQ)]}else lines=['You follow the trail back to Oakhollow.'];
-  const got=Object.keys(MATS).filter(k=>b[k]).map(k=>b[k]+' '+MATS[k]);for(const k in b)S.mats[k]+=b[k];S.bag=emptyMats();S.meal=null;S.sparred=false;
+  const got=Object.keys(MATS).filter(k=>b[k]).map(k=>b[k]+' '+MATS[k]);for(const k in b)S.mats[k]+=b[k];S.bag=emptyMats();S.meal=mealHome();S.sparred=false;
   if(fainted)lines.push(lost.length?'You dropped everything you were carrying: '+lost.join(', ')+'. Your gold and gear are safe.':'You were not carrying any materials, so nothing was lost.');
   else lines.push(got.length?'You brought home '+got.join(', ')+'.':'You came home with no materials this time.');
   const t=st();S.hp=t.mhp;S.mp=t.mmp;busy=false;H.flash=0;enterVillage(false);hud();save();
@@ -3381,7 +3391,7 @@ function updProj(dt){for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];if(!p)con
 const HITK={bolt:1,arrow:1,hex:1,light:1,sun:1,rift:1};
 const PCOL={seed:['#4a8a3a','#ffc060'],ember:['#c4402a','#ffd27a'],bubble:['#4a8cc4','#e8fbff'],shade:['#5a4a7a','#9aff8a'],sand:['#b8803a','#ffe07a'],spark:['#e0b040','#ffffff'],void:['#7a4ab8','#f4d8ff'],thorn:['#2f7a3a','#5fbf5a'],ice:['#4a8cc4','#e8fbff'],spit:['#7a8a2a','#d8e85a'],wisp:['#7a5ac9','#f4ecff'],bolt:['#9fd4ff','#ffffff'],arrow:['#c9c2b6','#ffffff'],hex:['#7a4ab8','#9aff8a'],light:['#ffd27a','#ffffff'],sun:['#ffd27a','#ffffff'],rift:['#35124a','#d07aff']};
 function updPick(dt){for(let i=PICK.length-1;i>=0;i--){const p=PICK[i];p.age+=dt;p.vz-=200*dt;p.z+=p.vz*dt;if(p.z<=0){p.z=0;p.vz=-p.vz*.4;p.vx*=.6;p.vy*=.6;if(Math.abs(p.vz)<10)p.vz=0}
-  const d=dist(p.x,p.y,H.x,H.y)||1;if(p.kind==='pots'&&S.pots>=POTMAX){moveBody(p,p.vx*dt,p.vy*dt,true);if(d<12&&!W.potFull){W.potFull=1;logLine('Potions are full ('+POTMAX+').')}continue}if(p.age>.4&&d<40){p.vx=(H.x-p.x)/d*120;p.vy=(H.y-p.y)/d*120}
+  const d=dist(p.x,p.y,H.x,H.y)||1;if(p.kind==='pots'&&S.pots>=potMax()){moveBody(p,p.vx*dt,p.vy*dt,true);if(d<12&&!W.potFull){W.potFull=1;logLine('Potions are full ('+potMax()+').')}continue}if(p.age>.4&&d<40){p.vx=(H.x-p.x)/d*120;p.vy=(H.y-p.y)/d*120}
   moveBody(p,p.vx*dt,p.vy*dt,true);if(p.age>.4&&d<9){PICK.splice(i,1);collect(p)}}}
 function updAmbient(dt){
   const want=W.kind==='zone'?14:12;while(AMB.length<want)AMB.push(newAmb(true));
@@ -3873,7 +3883,7 @@ const petOn=()=>!!(S&&S.pet&&PETS[S.pet]);
 const petData=()=>{const p=S.pets[S.pet]||(S.pets[S.pet]={lv:1,xp:0});return p};
 function petReset(){if(!petOn()){PET=null;return}PET={x:H.x-14,y:H.y+2,cd:.5,f:1,t:0,moving:false,lunge:0,stuck:0,tg:null}}
 function petXP(n){if(!petOn())return;const p=petData();if(p.lv>=PETCAP)return;p.xp+=n;while(p.lv<PETCAP&&p.xp>=petNeed(p.lv)){p.xp-=petNeed(p.lv);p.lv++;if(PET){pop(PETS[S.pet].n+' LV '+p.lv,PET.x,PET.y-24,'#9fe07a');burst(PET.x,PET.y-8,12,['#9fe07a','#f3ead2'],40,.6)}logLine(PETS[S.pet].n+' reached level '+p.lv+'!','#9fe07a')}}
-function petStrike(e){const P=PETS[S.pet],lv=petData().lv,t=st();let n=dmg(t.atk*P.atk*(1+.04*(lv-1)),e.def,1);const crit=R()<.08;if(crit)n=Math.round(n*1.5);
+function petStrike(e){const P=PETS[S.pet],lv=petData().lv,t=st();let n=dmg(t.atk*P.atk*(1+.04*(lv-1))*(perk('treat')?1.3:1),e.def,1);const crit=R()<.08;if(crit)n=Math.round(n*1.5);
   if(hasAff(e,'armored'))n=Math.max(1,Math.round(n*.7));e.hp-=n;e.flash=.1;
   const dx=e.x-PET.x,dy=e.y-PET.y,d=Math.hypot(dx,dy)||1;if(!e.boss){e.kx=dx/d*40;e.ky=dy/d*40}
   if(P.stun&&!e.boss&&R()<P.stun){e.stun=Math.max(e.stun||0,.7);pop('STUN',e.x,e.y-26,'#ffd27a')}
@@ -4082,7 +4092,7 @@ function daily(){const L=S.life,k=DAYKEY();if(!L.daily||L.daily.day!==k){let h=7
 const dailyReady=()=>{const d=daily();return!d.claimed&&d.g.every(x=>x.p>=x.n)};
 function dailyTick(k,n){if(!S||!S.life)return;const d=daily();for(const q of d.g)if(q.k===k&&q.p<q.n){q.p=Math.min(q.n,q.p+(n||1));if(q.p>=q.n){toast('Daily goal done: '+DGOALS.find(x=>x.k===k).t);if(dailyReady())setTimeout(()=>logLine('All daily goals are done. Your chest waits at the notice board.','#ffd27a'),700)}}}
 function dailyChest(){if(!dailyReady())return null;const d=daily();d.claimed=true;const lv=Math.max(1,Math.round(PLV())),z=bestZone(),gold=40+lv*10,m=topMat(z);
-  S.gold+=gold;S.mats[m]=(S.mats[m]||0)+3;S.pots=Math.min(POTMAX,S.pots+1);const it=makeItem(randSlot(),lv,Math.max(2,rollRarity(1)));gainItem(it);SFX.build();hud();save();return{gold,m,it}}
+  S.gold+=gold;S.mats[m]=(S.mats[m]||0)+3;S.pots=Math.min(potMax(),S.pots+1);const it=makeItem(randSlot(),lv,Math.max(2,rollRarity(1)));gainItem(it);SFX.build();hud();save();return{gold,m,it}}
 /* ----- bounties ----- */
 const FINDS={forest:'a carved wooden flute',mines:'an old smithing hammer',marsh:'a satchel of dried herbs',spire:'a burned trade ledger',grotto:'a silver locket',
   crypt:'a soldier\'s service medal',dunes:'a brass compass',peaks:'a long brass spyglass',rift:'a sealed letter',farm:'a family recipe book'};
@@ -4630,7 +4640,7 @@ function pathPort(P,look,ph){const id=look.path,D=PATHS[id];if(!D)return;const S
   if(id==='gravecaller'){P('#e8e0c4',13,2,14,5);P('#1a1a14',15,4,4,2);P('#1a1a14',21,4,4,2);P(a,17,4,1,1);P(a,22,4,1,1)}}
 /* ----- paths: choosing, switching and the Path page ----- */
 let pathAsk=null;
-const pathCost=()=>50+S.lv*12;
+const pathCost=()=>perk('open')?0:50+S.lv*12;
 const pathHome=()=>!!W&&W.kind==='village';
 function pathPick(id){const first=!S.path||!pathId();if(!first)S.gold-=pathCost();S.path=id;S.pathAsk=1;pathAsk=null;pathClear();heroLook();closePanel();save();hud();SFX.level();burst(H.x,H.y-8,40,[PATHS[id].a,'#ffffff',PATHS[id].m],90,.9);shake(4);toast(PATHS[id].n);
   const P=PATHS[id];talk(first?[P.end,'Wren: '+P.n+'. Yes. That suits you.','You have learned '+P.sk[0]+'. Its button sits above your other skill. Your path grows again at levels 33, 41 and 50.']:['You train until the old habits fade and the new ones hold. You now walk the path of the '+P.n+'.'])}
@@ -4642,9 +4652,9 @@ function pathMenu(back){matCtx=false;const cur=pathId(),open=S.lv>=PTIER[0],home
     else if(!open)b=opt('Opens at level 25',null,null,true);
     else if(!home)b=opt('Choose in Oakhollow','Paths are chosen at home.',null,true);
     else if(cur&&!hall)b=opt('Needs the Training Hall','Rebuild it to change paths.',null,true);
-    else if(cur&&S.gold<pathCost())b=opt('Changing costs '+pathCost()+' gold','You have '+S.gold+'.',null,true);
-    else if(pathAsk===id)b=opt('Tap again to become a '+P.n,cur?'Costs '+pathCost()+' gold.':'You can change later at the Training Hall.',()=>pathPick(id));
-    else b=opt((cur?'Change to ':'Choose ')+P.n,cur?'Costs '+pathCost()+' gold.':null,()=>{pathAsk=id;pathMenu(back)});
+    else if(cur&&S.gold<pathCost())b=opt('Changing costs '+(pathCost()?pathCost()+' gold':'nothing')+'','You have '+S.gold+'.',null,true);
+    else if(pathAsk===id)b=opt('Tap again to become a '+P.n,cur?'Costs '+(pathCost()?pathCost()+' gold':'nothing')+'.':'You can change later at the Training Hall.',()=>pathPick(id));
+    else b=opt((cur?'Change to ':'Choose ')+P.n,cur?'Costs '+(pathCost()?pathCost()+' gold':'nothing')+'.':null,()=>{pathAsk=id;pathMenu(back)});
     b.classList.add('mini','pgo');if(pathAsk===id)b.classList.add('sel');
     const c=el('div',{className:'pcard'+(on?' on':'')},[el('div',{className:'phead'},[cv,el('div',null,[el('b',{text:P.n}),el('span',{text:P.tag}),el('em',{text:P.d})])]),...rows,b]);c.style.setProperty('--pc',P.a);return c};
   const nodes=[tabBar('tal'),el('div',{className:'hd'},[el('h3',{text:cur?'Path of the '+PATHS[cur].n:CLASSES[S.cls].n+' paths'}),el('div',{className:'pbtns'},[cur?el('button',{text:'Path outfit: '+(S.pathLook===false?'off':'on'),on:()=>{S.pathLook=S.pathLook===false;save();heroLook();pathMenu(back)}}):null,el('button',{text:'Talents',on:()=>{pathAsk=null;talentMenu()}})])]),
@@ -4839,7 +4849,7 @@ function holLose(){const r=S.hrun,out=[],g=Math.min(S.gold,Math.floor((r.gold||0
   for(const it of L.slice(0,n)){const q=S.inv.includes(it)?S.inv:boxOf();q.splice(q.indexOf(it),1)}if(n)out.push(n+(n>1?' pieces':' piece')+' of gear');return out}
 async function holHome(how){const r=S.hrun||{},d=HFL||r.floor||1,lines=[];let lost=[];if(how!=='leave')lost=holLose();
   const got=Object.keys(MATS).filter(k=>S.bag[k]).map(k=>S.bag[k]+' '+MATS[k]);for(const k in S.bag){S.mats[k]=(S.mats[k]||0)+S.bag[k];S.bag[k]=0}
-  S.hrun=null;TFX=null;HFL=0;S.meal=null;S.sparred=false;busy=false;H.flash=0;const t=st();S.hp=t.mhp;S.mp=t.mmp;enterVillage(false);holHud();hud();save();
+  S.hrun=null;TFX=null;HFL=0;S.meal=mealHome();S.sparred=false;busy=false;H.flash=0;const t=st();S.hp=t.mhp;S.mp=t.mmp;enterVillage(false);holHud();hud();save();
   lines.push(how==='fall'?'You wake by the campfire. Wren\'s scouts found you at the top of the stair, though none of them saw how you got there.':how==='climb'?'You climb until your legs give out, and then there is daylight.':'You climb back into the light with everything you found.');
   lines.push('You reached floor '+d+(d>=(S.hol.best||0)?', your deepest yet.':'. Your deepest is '+S.hol.best+'.')+(r.k?' You defeated '+r.k+' enemies.':''));
   if(how!=='leave')lines.push(lost.length?'You lost '+lost.join(', ')+'.':'You had nothing unsafe to lose.');if(got.length)lines.push('You brought home '+got.join(', ')+'.');
@@ -5327,8 +5337,8 @@ function hornPort(c,race){const K=BODYMAP.p,m=K[race],fx=v=>m?K.cx+(v-K.cx)*m.he
   outline(o.c,'#120c12');const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(o.c,0,0)}
 let MOTC='';wingHead32=(o=>function(P,view,p){return MOTC==='warrior'?hornHead32(P,view):o(P,view,p)})(wingHead32);
 /* ===================== v20: potion limit, the way home, gear comparison ===================== */
-fixSave=(o=>function(s){s=o(s);if(s&&s.pots>POTMAX){const x=s.pots-POTMAX;s.pots=POTMAX;s.gold=(s.gold||0)+x*6;s.potSold=x}if(s&&s.tonics>POTMAX){const x=s.tonics-POTMAX;s.tonics=POTMAX;s.gold=(s.gold||0)+x*7;s.tonSold=x}return s})(fixSave);
-hud=(o=>function(){if(S&&S.pots>POTMAX)S.pots=POTMAX;if(S&&S.tonics>POTMAX)S.tonics=POTMAX;if(S&&S.tonSold&&mode==='world'&&!busy){const n=S.tonSold;delete S.tonSold;logLine('You can now carry '+POTMAX+' Tonics. '+n+' extra sold for '+n*7+' gold.','#ffd27a')}o();if(S&&S.potSold&&mode==='world'&&!busy){const n=S.potSold;delete S.potSold;logLine('You can now carry '+POTMAX+' Potions. '+n+' extra sold for '+n*6+' gold.','#ffd27a')}})(hud);
+fixSave=(o=>function(s){s=o(s);const pm=s&&s.shop&&(s.shop.store||[])[0]==='packs'?7:5;if(s&&s.pots>pm){const x=s.pots-pm;s.pots=pm;s.gold=(s.gold||0)+x*6;s.potSold=x}if(s&&s.tonics>pm){const x=s.tonics-pm;s.tonics=pm;s.gold=(s.gold||0)+x*7;s.tonSold=x}return s})(fixSave);
+hud=(o=>function(){if(S&&S.pots>potMax())S.pots=potMax();if(S&&S.tonics>potMax())S.tonics=potMax();if(S&&S.tonSold&&mode==='world'&&!busy){const n=S.tonSold;delete S.tonSold;logLine('You can now carry '+potMax()+' Tonics. '+n+' extra sold for '+n*7+' gold.','#ffd27a')}o();if(S&&S.potSold&&mode==='world'&&!busy){const n=S.potSold;delete S.potSold;logLine('You can now carry '+potMax()+' Potions. '+n+' extra sold for '+n*6+' gold.','#ffd27a')}})(hud);
 /* ----- the portal home: the arena's circle opens once the boss falls ----- */
 const SIGNX=c=>c==='>';
 function openPortal(){const A=W&&W.arena;if(!A||HFL)return;W.portal={x:(A.x+6)*16,y:(A.y+4.5)*16+4,t:performance.now(),off:dist((A.x+6)*16,(A.y+4.5)*16+4,H.x,H.y)<20}}
@@ -5355,7 +5365,7 @@ function heroMeasure(){const t=st(),K=DIFF.k0+DIFF.k1*Math.max(1,(ZONES.filter(z
   t.dmg=t.atk*(1+t.cr*(.6+(tf('critDmg')||0)));t.tough=t.mhp*(K+Math.max(0,t.def))/K/(1-t.ev);t.pw=t.dmg*t.tough*(1+t.mmp*.0006+t.spd*.002);t.sets=setCounts();return t}
 function gearTry(key,it){const old=S.gear[key];S.gear[key]=it;try{return heroMeasure()}finally{S.gear[key]=old}}
 let GCM=new Map(),GCS='';
-function gearSig(){let s=S.cls+S.lv+(pathId()||'')+JSON.stringify(S.tal||{})+(S.meal?JSON.stringify(S.meal):'')+(HFL?holSig():'')+Object.keys(S.cleared||{}).length;for(const k in S.gear){const i=S.gear[k];s+=k+(i?i.id+'.'+i.up+'.'+i.lvl+'.'+i.r:'-')}return s}
+function gearSig(){let s=S.cls+S.lv+shopSig()+(pathId()||'')+JSON.stringify(S.tal||{})+(S.meal?JSON.stringify(S.meal):'')+(HFL?holSig():'')+Object.keys(S.cleared||{}).length;for(const k in S.gear){const i=S.gear[k];s+=k+(i?i.id+'.'+i.up+'.'+i.lvl+'.'+i.r:'-')}return s}
 function gearCmp(it,key){const s=gearSig();if(s!==GCS){GCS=s;GCM=new Map()}const id=it.id+'.'+it.up+'.'+key;let r=GCM.get(id);if(r)return r;let a=GCM.get('now');if(!a)GCM.set('now',a=heroMeasure());const b=gearTry(key,it);
   const lost=[],won=[];for(const q of new Set([...Object.keys(a.sets),...Object.keys(b.sets)]))for(const n of[2,4]){const x=a.sets[q]||0,y=b.sets[q]||0,nm=(SETS[q]&&SETS[q].n)||(it.set===q&&it.n)||'';if(x>=n&&y<n)lost.push([q,n]);if(y>=n&&x<n)won.push([q,n])}
   r={a,b,key,lost,won,dmg:b.dmg/a.dmg-1,tough:b.tough/a.tough-1,gain:b.pw/a.pw-1};GCM.set(id,r);return r}
@@ -5423,7 +5433,7 @@ closePanel=(o=>function(){MADE=null;return o()})(closePanel);
 equip=(o=>function(it,key,quiet){if(MADE&&MADE.it===it&&!quiet){o(it,key,true);save();return madeShow()}return o(it,key,quiet)})(equip);
 function madeItem(it,m){CRAFTING=true;try{gainItem(it)}finally{CRAFTING=false}hideWear();SFX.build();save();MADE={...m,it};madeShow(true)}
 function bagFull(){if(S.inv.length<BAGMAX)return false;toast('Your bag is full. Sell or salvage something first.');SFX.err();return true}
-function craftRing(k){const c=ringCost();if(!canPay(c))return jewelMenu();if(bagFull())return;pay(c);madeItem(makeItem('ring',Math.round(PLV()),Math.max(1,rollRarity(1.5)),null,null,k),{jewel:1,cost:ringCost,again:()=>craftRing(k),back:jewelMenu})}
+function craftRing(k){const c=ringCost();if(!canPay(c))return jewelMenu();if(bagFull())return;pay(c);madeItem(makeItem('ring',Math.round(PLV()),Math.max(perk('fine')?2:1,rollRarity(1.5)),null,null,k),{jewel:1,cost:ringCost,again:()=>craftRing(k),back:jewelMenu})}
 function craftSet(src,id,slot){const c=setCost(id,slot);if(!canPay(c)||bagFull())return;pay(c);madeItem(makeSetItem(id,slot),{jewel:src==='jewel',cost:()=>setCost(id,slot),again:()=>craftSet(src,id,slot),back:()=>setMenu(src,id)})}
 function madeShow(fresh){const m=MADE,it=m.it,base=baseStats(it.slot,it.lvl,it.r,it.k),all=itemStats(it),bonus={},worn=!!wornKey(it);matCtx=false;for(const k in all){const d=all[k]-(base[k]||0);if(d>.001)bonus[k]=d}
   const nm=el('b',{className:'mn',text:itemName(it)});nm.style.color=itCol(it);const ic=iconEl(it,60);ic.classList.add('mic');ic.style.boxShadow='0 0 0 2px '+RARITY[it.r].c+',0 0 26px '+RARITY[it.r].c+'66';
@@ -5859,7 +5869,7 @@ renderMapImage=(o=>function(){if(!W||!W.town)return o();townObjs();const pw=W.w+
   const[c,x]=mk(pw*16,ph*16);for(let y=0;y<ph;y++)for(let i=0;i<pw;i++)drawTile(x,pg,i,y,'village');const O=PAD*16;
   x.save();x.translate(O,O);TKIT.use(x);TKIT.K.bridgeH(654,304,124);TKIT.K.pier(608,480,64);TKIT.K.pier(800,432,48);x.restore();
   for(let y=0;y<W.h;y++)for(let i=0;i<W.w;i++){const ch=W.grid[y][i];if(!GROUPS[ch]||W.grid[y][i-1]===ch||(W.grid[y-1]||[])[i]===ch)continue;const ox=(i+PAD)*16,oy=(y+PAD)*16;
-    if(ch==='H')drawCottage(x,ox,oy);else{const id=BID[ch];if(S&&S.built[id]){if(id==='smithy'||id==='store')drawBuilding(x,id,i+PAD,y+PAD);else drawBuilding2(x,id,ox,oy)}else{drawPlot(x,ox,oy,id);drawStage(x,ox,oy,bst(id))}}}
+    if(ch==='H')drawCottage(x,ox,oy);else{const id=BID[ch];if(shopLv(id)>1||W.bs&&W.bs.id===id){if(!W.bs||W.bs.id!==id)px(x,'rgba(0,0,0,.2)',ox+2,oy+30,46,3)}else if(S&&S.built[id]){if(id==='smithy'||id==='store')drawBuilding(x,id,i+PAD,y+PAD);else drawBuilding2(x,id,ox,oy)}else{drawPlot(x,ox,oy,id);drawStage(x,ox,oy,bst(id))}}}
   try{c._hd=hdify(c,true)}catch(e){c._hd=null}W.img=c})(renderMapImage);
 const townSolid=(x,y)=>{if(x<2||y<4||x>W.w*16-2||y>W.h*16-2)return true;for(const r of W.rects)if(x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])return true;for(const r of W.open)if(x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3])return false;return null};
 function drawTownObj(o,cx,cy,now){const x=o.x-cx,y=o.y-cy;let s=o.s;if(x+s.dx>VW+4||x+s.dx+s.w<-4||y+s.dy>VH+4||y+s.dy+s.h<-4)return;if(o.anim){const f=Math.floor(now/(o.k==='mill'?170:120))%o.anim;s=townSpr(o.k,o.a,f)}
@@ -5868,7 +5878,7 @@ function drawTownObj(o,cx,cy,now){const x=o.x-cx,y=o.y-cy;let s=o.s;if(x+s.dx>VW
 const TFS={};function drawFolk(f,cx,cy,now){const x=Math.round(f[2]*16-cx),y=Math.round(f[3]*16-cy);if(x<-20||x>VW+20||y<-20||y>VH+30)return;const k=f[0]+f[1],h=TFS[k]||(TFS[k]=heroSprites(f[0],f[1],{}));shadow(x,y,10);g.drawImage(h[f[4]][0],x-8,y-15-(Math.sin(now/600+f[2])>.6?.5:0))}
 function townList(list,cx,cy,now){if(!W||!W.objs)return;for(const o of W.objs)list.push({y:o.y,f:()=>drawTownObj(o,cx,cy,now)});for(const f of W.folk)list.push({y:f[3]*16,f:()=>drawFolk(f,cx,cy,now)})}
 drawVillageUnder=function(cx,cy,now){const fx=CAMP[0]*16-cx,fy=CAMP[1]*16-cy,f=Math.floor(now/110)%3;g.fillStyle='#e0472a';g.fillRect(fx+5,fy+3+f,6,7-f);g.fillStyle='#ff8a2c';g.fillRect(fx+6,fy+5+(f%2),4,4);g.fillStyle='#ffd27a';g.fillRect(fx+7,fy+7,2,2);
-  const sm=(x,y)=>{if(x>cx-20&&x<cx+VW+20&&y>cy-20&&y<cy+VH+50)smoke(x,y,now,cx,cy)};sm(22*16+38,9*16-6);if(S)for(const[k,a,b]of[['smithy',39,-2],['tavern',41,-6],['apoth',11,-4]])if(S.built[k]){const[bx,by]=BUILDINGS[k].at;sm(bx*16+a,by*16+b)}
+  const sm=(x,y)=>{if(x>cx-20&&x<cx+VW+20&&y>cy-20&&y<cy+VH+50)smoke(x,y,now,cx,cy)};sm(22*16+38,9*16-6);if(S)for(const[k,a,b]of[['smithy',39,-2],['tavern',41,-6],['apoth',11,-4]])if(S.built[k]){const[bx,by]=BUILDINGS[k].at;sm(bx*16+a-(k==='tavern'&&shopLv(k)>1?13:0),by*16+b-shopSmoke(k))}
   for(const[tx,ty]of W.water){const s=((now/600)+hash(tx,ty)*10)%5;if(s<.35){const x=tx*16+3+Math.floor(hash(ty,tx)*10)-cx,y=ty*16+5+Math.floor(hash(tx*3,ty)*7)-cy;if(x<0||y<0||x>VW||y>VH)continue;g.fillStyle='#ffffff';g.fillRect(x,y,1,1);if(s<.18){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}}};
 introBase=function(Wv,ox,oy,now){const keep=W;W=Wv;g.fillStyle='#000';g.fillRect(-1,-1,VW+2,VH+2);g.drawImage(Wv.img,-ox-PAD*16,-oy-PAD*16);try{drawVillageUnder(ox,oy,now);const L=[];townList(L,ox,oy,now);for(const c of Wv.critters)L.push({y:c.y,f:()=>drawCritter(c,ox,oy,now)});L.sort((a,b)=>a.y-b.y).forEach(o=>o.f())}catch(e){}W=keep};
 findUse=(o=>function(){let b=o();if(!W||!W.town)return b;let bd=b?(b.kind==='tile'?dist(b.tx*16+8,b.ty*16+8,H.x,H.y-4):0):19;if(b&&b.kind!=='tile')return b;const p=townP(),t=(x,y,v)=>{const d=dist(x,y,H.x,H.y);if(d<bd&&d<19){bd=d;b=v}};
@@ -6589,6 +6599,7 @@ const GICO=(()=>{const{pen,edge,mkc}=PA,mul=(h,k)=>shadeCol(h,k),GD=['#fff0a0','
   pie:p=>{p.F('#8a5a1c',[[3,18],[29,18],[25,28],[7,28]]);p.F('#b87a24',[[3,18],[18,18],[16,28],[7,28]]);for(let i=0;i<6;i++)p.R('#8a5a1c',6+i*4,20,1,7);p.S(['#ffe0a0','#e0a050','#a86a28'],16,16,13,5.6);for(let i=0;i<3;i++)p.L('#8a4a1c',11+i*4,13,13+i*4,18,1);p.R('#c43a2a',14,15,2,1);steam(p)},
   coins:p=>{for(const[x,y]of[[10,24],[21,25],[15,17]]){p.E(GD[2],x,y,7,5);p.E(GD[1],x,y-1,6.4,4);p.E(GD[0],x-1,y-2,3,1.4)}},bag:p=>{p.S(WD,16,20,11,10);p.R(WD[2],11,8,10,4);p.F(WD[1],[[9,4],[23,4],[20,9],[12,9]]);p.R(GD[1],10,10,12,2);p.S(GD,16,20,4,4)},
   basket:p=>{p.F(WD[2],[[4,16],[28,16],[25,29],[7,29]]);p.F(WD[1],[[4,16],[17,16],[16,29],[7,29]]);for(let i=0;i<3;i++)p.R(WD[2],5,19+i*3,21,1);for(const[x,c]of[[9,'#8ac0e0'],[16,'#e0a050'],[22,'#8ac0e0']]){p.F(c,[[x-3,17],[x,6],[x+4,17]]);p.F(c,[[x-3,4],[x+3,4],[x,8]]);p.R(K,x,13,1,1)}p.R(WD[0],4,15,24,2)},
+  hammer:p=>{p.L(WD[2],9,29,19,12,5);p.L(WD[1],8.6,28.6,18.6,11.6,3.4);p.L(WD[0],8,27,17,12,1);p.F('#43547c',[[9,9],[16,2],[28,13],[22,20]]);p.F('#7096b4',[[9,9],[16,2],[26,11],[20,17]]);p.F('#c0e4e8',[[10,9],[16,3],[19,6],[13,11]])},
   paw:p=>{p.S(WD,16,21,7,6);for(const[x,y]of[[7,14],[13,9],[19,9],[25,14]])p.S(WD,x,y,3,3.6)}};
  const steam=p=>{for(const[x,o]of[[11,0],[17,2]]){p.L('#efe0c0',x,9-o,x+2,6-o,1);p.L('#efe0c0',x+2,6-o,x,3-o,1)}},plus=p=>{p.R('#3a5a2a',20,19,11,11);p.R('#8ad05a',24,20,3,9);p.R('#8ad05a',21,23,9,3)};
  function bottle(p,c){const C=tri(c);p.S(['#ffffff','#b8d4e0','#6a8a9a'],16,20,10,10);p.R('#b8d4e0',13,6,6,6);p.R('#ffffff',13,6,2,5);p.E(C[2],16,21,8.6,8);p.F(C[1],[[8,18],[24,18],[22,26],[16,29],[10,26]]);p.R(C[0],9,17,14,1);p.R('#ffffff',10,20,2,4);p.R('#ffffff',12,25,2,1);p.R(C[0],18,22,2,2);p.R(C[0],15,26,1,1);p.R(WD[1],12,2,8,5);p.R(WD[0],12,2,5,2);p.R(GD[1],12,10,8,1)}
@@ -6998,6 +7009,175 @@ function askNext(){resetInput();const z=W.zone,i=W.fi+1,f=z.floors[i],l=leftHere
     opt('Move on',null,()=>{H.nx=null;closePanel();enterZone(z,i)}),opt('Stay here',null,()=>{H.nx={x:sx,y:sy,w:W};closePanel()})])}
 signNear=(o=>function(){const b=o();if(b||!H.nx||H.nx.w!==W||HFL||threatNear(70))return b;return dist(H.x,H.y,H.nx.x,H.nx.y)<26?{kind:'next',label:'Move on'}:null})(signNear);
 use=(o=>function(u){return u.kind==='next'?askNext():o(u)})(use);
+
+/* ===================== v46: shops that grow. First, how each one looks at levels 2 and 3 ===================== */
+// a 92 x 86 canvas; the 48 x 32 plot starts at (22,52). Level 3 lifts the roof and puts a second floor under it
+const SHOPSPR={};
+function shopDraw(x,id,lv,ph){const ox=22,oy=52,base=z=>{if(id==='smithy'||id==='store'){z.save();z.translate(ox,oy);drawBuilding(z,id,0,0);z.restore()}else drawBuilding2(z,id,ox,oy)};
+  const P=(c,a,b,w,h)=>px(x,c,ox+a,oy+b,w,h),gl=(a,b,w,h)=>{P('#5b3a1e',a-1,b-1,w+2,h+2);P('#ffbf5a',a,b,w,h);P('#fff3c4',a,b,Math.ceil(w/2),2);P('#5b3a1e',a+(w>>1),b,1,h)};
+  const lamp=(a,b)=>{P('#3b2412',a,b,1,3);P('#8a3a12',a-1,b+2,3,4);P('#ffc45a',a,b+3,1,2);P('#fff0a0',a,b+3,1,1)};
+  const ban=(a,b,h,c,d)=>{P('#3b2412',a-1,b-1,7,1);P(c,a,b,5,h);P(d,a+4,b,1,h);P(c,a,b+h,2,2);P(c,a+3,b+h,2,2);P('#ffc45a',a+1,b+2,3,3);P('#fff0a0',a+2,b+3,1,1)};
+  const box=(a,b,w)=>{P('#5b3a1e',a,b+2,w,2);P('#8a5a2b',a,b+2,w,1);for(let i=0;i<w;i++)P(['#3c8a3e','#e04a5a','#5fae4a','#f2c14e'][i%4],a+i,b+(i%2),1,2)};
+  const tree=(a,b)=>{P('#7a4a26',a,b-4,5,4);P('#a66c34',a,b-4,5,1);P('#2a5a2c',a-1,b-10,7,6);P('#3c8a3e',a,b-11,5,6);P('#6cb653',a,b-11,2,3);P('#6cb653',a+3,b-8,1,1)};
+  if(lv<3)base(x);else{const U=11,[c,z]=mk(92,86);base(z);const D=CanvasRenderingContext2D.prototype.drawImage,cut=oy+17;D.call(x,c,0,cut,92,86-cut,0,cut,92,86-cut);
+    const w={smithy:['#8f8a84','#7a756f','s'],store:['#e6d3a3','#8a5a2b','t'],hall:['#b98a5a','#7a5230','t'],apoth:['#e6dcc0','#cfc3a2','s'],jewel:['#9a958c','#7f7a72','s'],tavern:['#d9b87a','#6b4423','t']}[id];
+    P(w[0],2,5,44,13);if(w[2]==='s')for(let r=0;r<3;r++)for(let k=0;k<6;k++)P(w[1],2+k*8+(r%2)*4,7+r*4,1,3);else{for(const a of[2,16,30,44])P(w[1],a,5,2,12)}
+    P('#3b2412',0,16,48,1);P(w[2]==='t'?'#8a5a2b':'#b8b0a4',0,15,48,1);P('rgba(0,0,0,.25)',2,17,44,1);
+    D.call(x,c,0,0,92,cut,0,-U,92,cut)}
+  const t=lv>2?-11:0; // where the roof is now
+  if(lv<2)return;
+  if(id==='smithy'){ // the ember forge, then the storm hammer
+    P('#4a2a24',34,t-9,11,14);P('#7a4638',35,t-9,9,13);for(let r=0;r<4;r++)for(let k=0;k<2;k++)P('#9a5a44',35+k*5+(r%2)*2,t-8+r*3,3,2);P('#2a1814',33,t-11,13,2);P('#ff8a2c',36,t-12,7,1);P('#ffd27a',38,t-12,3,1);
+    P('#2a1814',31,18,15,12);P('#5a4a44',32,18,13,1);P('#c43a18',33,20,11,9);P('#ff8a2c',34,22,9,6);P('#ffd27a',36,24,5,3);P('#fff6c8',37,25,3,1);P('#5a4a44',31,29,15,1);
+    P('#2a2e36',47,22,8,3);P('#8a8f99',46,21,9,2);P('#c9d0d8',46,21,9,1);P('#4a4e58',49,25,4,3);P('#6b4423',48,28,6,2);P('#ff8a2c',48,20,4,1);
+    P('#5b3a1e',-6,16,8,2);P('#5b3a1e',-6,18,1,12);P('#5b3a1e',1,18,1,12);for(const[a,h]of[[-4,10],[-2,11],[0,9]]){P('#c9d4e0',a,18,1,h);P('#ffc45a',a-1,18+h-3,3,1)}
+    lamp(16,17);lamp(30,17);
+    if(lv>2){gl(7,8,6,6);gl(20,8,6,6);ban(27,7,8,'#2f5a9a','#1e3c6c');P('#2a3038',6,t-8,2,13);P('#9ab0c8',6,t-8,1,13);for(const[j,a,w]of[[0,6,2],[1,5,4],[2,4,6],[3,3,8],[4,3,8],[5,4,6],[6,5,4],[7,6,2]]){P('#2a5a9a',a,t-17+j,w,1);P('#7096b4',a,t-17+j,Math.ceil(w*.7),1);P('#c0e4e8',a,t-17+j,Math.ceil(w*.4),1)}P('#ffffff',5,t-15,1,2);P('#c9a227',3,t-9,8,1);P('#ffc45a',0,t-5,1,1);P('#ffc45a',13,t-4,1,1);
+      for(let i=0;i<12;i++)P(i%3?'#c9a227':'#fff0a0',12+i*2,t+3,2,1)}}
+  if(id==='store'){ // pearl awning and wares outside, then a balcony
+    for(let i=0;i<8;i++){P(i%2?'#f3ead2':'#3a8a90',i*6,16,6,4);P(i%2?'#cfc3a2':'#245e64',i*6,20,6,1);P(i%2?'#f3ead2':'#3a8a90',i*6+1,21,4,1)}
+    P('#7a4a26',-8,23,8,7);P('#a66c34',-8,23,8,1);P('#5b3a1e',-5,23,1,7);P('#e04a5a',-7,21,2,2);P('#f2c14e',-5,21,2,2);P('#e04a5a',-3,21,2,2);
+    P('#7a4a26',48,22,6,8);P('#9a6236',49,22,2,8);P('#3b2412',48,24,6,1);P('#3b2412',48,27,6,1);P('#4a8cc4',49,21,4,1);P('#c9d4e0',50,19,1,3);P('#c9d4e0',52,20,1,2);
+    P('#d8a8a0',19,t+4,10,2);P('#f2d8cc',18,t-1,12,5);P('#fff4ec',20,t-3,8,4);for(const a of[20,23,26])P('#d8a8a0',a,t-1,1,5);P('#ffffff',23,t+4,3,2);P('#b8d8e0',25,t+5,1,1);
+    if(lv>2){gl(7,7,7,7);gl(34,7,7,7);P('#4a2c16',19,6,10,10);P('#ffbf5a',20,7,8,6);P('#fff3c4',20,7,3,2);P('#5b3a1e',23,6,2,10);P('#5b3a1e',14,15,20,1);P('#8a5a2b',14,11,20,1);for(let i=0;i<7;i++)P('#8a5a2b',14+i*3,12,1,3);box(15,9,5);box(28,9,5);
+      P('#ffc45a',41,t-9,1,14);P('#ffe08a',38,t-7,7,1);P('#ffe08a',38,t-8,2,3);P('#ffc45a',44,t-8,1,3);P('#fff0a0',41,t-10,1,1);P('#e8c060',0,t+4,48,1);for(let i=0;i<6;i++)P(['#e04a5a','#ffd27a','#7ad0ff'][i%3],3+i*8,t+18,2,2)}}
+  if(id==='hall'){ // the great beast's skull over the door and a real yard, then the watch tower
+    ban(1,17,9,'#a8341c','#6e2012');
+    P('#e8dcc0',18,t+2,12,6);P('#fff6e0',19,t+2,10,2);P('#1c1014',20,t+4,2,2);P('#1c1014',26,t+4,2,2);P('#e8dcc0',20,t+8,8,2);for(let i=0;i<4;i++)P('#1c1014',21+i*2,t+9,1,1);P('#e8dcc0',14,t+1,4,2);P('#e8dcc0',12,t-3,2,5);P('#fff6e0',12,t-4,1,2);P('#e8dcc0',30,t+1,4,2);P('#e8dcc0',34,t-3,2,5);P('#fff6e0',35,t-4,1,2);
+    P('#6b4423',-8,20,2,10);P('#f2e6c8',-12,15,10,8);P('#c0392b',-11,16,8,6);P('#f2e6c8',-9,17,4,4);P('#c0392b',-8,18,2,2);P('#5b3a1e',-4,17,3,1);
+    if(lv>2){gl(7,8,5,6);gl(21,8,6,6);gl(36,8,5,6);P('#8f8a84',36,t-14,11,19);for(let r=0;r<4;r++)for(let k=0;k<2;k++)P('#7a756f',37+k*5+(r%2)*2,t-12+r*4,1,3);for(let i=0;i<3;i++)P('#a29f96',35+i*5,t-17,3,4);P('#a29f96',35,t-14,13,1);P('#2b1c14',40,t-9,4,6);P('#ffbf5a',41,t-8,2,5);P('#5b3a1e',41,t-28,1,12);P('#a8341c',42,t-28,9,6);P('#d84a2a',42,t-28,9,2);P('#ffc45a',45,t-26,3,3);
+      P('#8a5ae0',4,t+1,5,5);P('#c89aff',5,t+1,3,4);P('#ffffff',5,t+1,1,2);P('#c9a227',3,t+6,7,1);for(let i=0;i<9;i++)P(i%2?'#ffc45a':'#a8761c',i*4,t+4,3,1)}}
+  if(id==='apoth'){ // a glasshouse and climbing herbs, then the copper still on the roof
+    P('#2a5232',-14,13,16,17);P('#43547c',-13,14,14,15);P('#7096b4',-13,14,14,8);P('#c0e4e8',-12,15,3,6);P('#c0e4e8',-7,15,2,4);P('#c0e4e8',-2,15,2,3);P('#2a5232',-9,14,1,15);P('#2a5232',-4,14,1,15);P('#2a5232',-13,21,14,1);P('#3c8a3e',-13,25,14,4);P('#6cb653',-12,23,3,4);P('#6cb653',-7,24,2,3);P('#6cb653',-3,22,3,4);P('#e04a5a',-11,23,1,1);P('#f2c14e',-6,24,1,1);P('#f29bb5',-2,22,1,1);P('#2a5232',-11,11,10,2);P('#7096b4',-10,12,8,1);
+    for(let i=0;i<5;i++){const a=5+i*4;P('#2a5232',a,17,3,1);P(['#5fae4a','#c49a4a','#6cb653','#c88ae8','#5fae4a'][i],a,18,2,2)}
+    for(const[a,b]of[[44,16],[43,19],[45,21],[44,24],[42,17],[24,16],[25,19],[24,22]]){P('#2a5232',a,b,3,2);P('#5fae4a',a,b,2,1)}P('#f29bb5',45,18,1,1);P('#f29bb5',25,21,1,1);lamp(41,18);
+    P('#7be07b',16,t+5,1,1);
+    if(lv>2){P('#5b3a1e',19,5,11,11);P('#8a5ac0',20,6,9,9);P('#c89aff',21,7,4,4);P('#ffd27a',24,6,1,9);P('#ffd27a',20,10,9,1);gl(7,8,6,6);gl(36,8,6,6);
+      P('#8a3a12',28,t-6,13,10);P('#d0782c',29,t-7,11,10);P('#ffb060',30,t-6,4,5);P('#fff0a0',31,t-5,1,2);P('#8a3a12',29,t-1,11,1);P('#8a3a12',33,t-11,3,4);P('#d0782c',34,t-12,9,2);P('#d0782c',42,t-11,2,9);P('#7be07b',41,t-2,4,5);P('#c8ffb0',42,t-2,1,3);P('#5b3a1e',28,t+4,2,2);P('#5b3a1e',39,t+4,2,2);
+      for(let i=0;i<8;i++)P('#5fae4a',2+i*2,t+14+(i%3),2,2)}}
+  if(id==='jewel'){ // the sunglass roof, then the crystal crown
+    for(let r=0;r<3;r++)for(let k=0;k<4;k++){if(r+k<1)continue;P(['#ffc45a','#ffe08a','#f0a53c'][(r+k)%3],3+k*5,t+5+r*3,4,2)}P('#a8761c',2,t+4,21,1);P('#a8761c',2,t+14,21,1);
+    for(const a of[2,17,44])if(a!==44||lv>1){P('#c9a227',a,18,2,12);P('#ffe08a',a,18,1,12);P('#4a8ac0',a-1,15,4,3);P('#9ae4ff',a,15,2,2);P('#ffffff',a,15,1,1)}
+    P('#a8761c',0,t+15,48,2);P('#ffc45a',0,t+15,48,1);lamp(18,18);
+    P('#5a4a7a',47,23,5,7);P('#7a68a0',47,23,5,1);P('#4af0a0',48,20,3,3);P('#c8ffe0',48,20,1,1);
+    if(lv>2){for(const a of[7,20,33]){P('#a8761c',a-1,6,9,10);P('#3a2e52',a,7,7,8);P('#7a68c0',a,7,7,4);P('#c89aff',a+1,7,2,3);P('#a8761c',a+3,7,1,8)}
+      for(const[a,h,w]of[[24,20,6],[17,12,5],[32,13,5]]){for(let i=0;i<h;i++){const q=Math.max(1,Math.round(Math.min(w,i*.8+1)));P('#5a2aa0',a-(q>>1),t+5-h+i,q,1);P('#c06aff',a-(q>>1),t+5-h+i,Math.ceil(q*.6),1);if(q>2)P('#f0d8ff',a-(q>>1),t+5-h+i,1,1)}}P('#ffffff',23,t-11,1,4);P('#a8761c',13,t+4,23,2);P('#ffe08a',13,t+4,23,1)}}
+  if(id==='tavern'){ // tables outside and a bigger kitchen, then rooms upstairs
+    x.clearRect(ox+37,oy+t-5,9,9);P('#8a3a2a',37,t+4,9,1);P('#a84a34',37,t+5,9,1);
+    P('#6e6a64',23,t-6,10,12);P('#8f8a84',24,t-6,8,12);for(let r=0;r<3;r++)P('#6e6a64',24+(r%2)*4,t-4+r*3,3,1);P('#a29f96',22,t-8,12,2);P('#3a2e2a',25,t-9,6,1);
+    for(const a of[3,17,30,45])lamp(a,17);
+    P('#7a4a26',-12,24,10,2);P('#a66c34',-12,23,10,1);P('#5b3a1e',-10,26,2,4);P('#5b3a1e',-5,26,2,4);P('#c9a227',-10,20,2,3);P('#fff3c4',-10,19,2,1);P('#c9a227',-5,20,2,3);P('#fff3c4',-5,19,2,1);P('#5b3a1e',-14,26,2,4);
+    for(let i=0;i<7;i++){P('#2a5a2c',1+(i%2),t+13-i*2,3,2);P('#6cb653',1+(i%2),t+13-i*2,1,1)}
+    if(lv>2){P('#6b4423',20,16,1,2);P('#6b4423',27,16,1,2);P('#c9a66b',19,17,10,1);gl(5,7,8,7);gl(20,7,8,7);gl(34,7,8,7);P('#5b3a1e',0,15,48,1);for(let i=0;i<16;i++)P('#8a5a2b',i*3,12,1,3);P('#a66c34',0,11,48,1);box(5,9,8);box(34,9,8);
+      for(const d of[6]){P('#4e3218',d,t+5,13,9);for(let j=0;j<5;j++)P(j%3?'#8a3a2a':'#c4544a',d+6-j*2,t+1+j,2+j*4,1);P('#d9b87a',d+2,t+7,9,7);gl(d+4,t+8,5,5)}}}
+}
+function shopSpr(id,lv){const k=id+lv;if(SHOPSPR[k])return SHOPSPR[k];const[c,x]=mk(92,86);shopDraw(x,id,lv);try{c._hd=hdify(c)}catch(e){c._hd=null}return SHOPSPR[k]={c,dx:-22,dy:-82,w:92,h:86}}
+
+/* ----- what each shop offers at levels 2 and 3. One of two at each level ----- */
+const SHOPUP={
+ smithy:[{t:'The ember forge',cost:{ember:18,ore:12,gold:700},say:'I can only do one of these properly. Pick.',a:['master','Master smith','Upgrade weapons and armor up to +7 instead of +5.'],b:['thrift','Thrifty smith','Upgrades cost half. Salvaging gives more materials.']},
+  {t:'The storm hammer',cost:{storm:24,ore:20,gold:2200},say:'A hammer with lightning in it. What do I hit first, your blade or your shirt?',a:['edge','Storm-forged edge','+4% Attack.'],b:['plate','Storm-forged plate','Take 4% less damage.']}],
+ store:[{t:'The pearl awning',cost:{pearl:16,timber:20,gold:900},say:'Customers! I can see them now. Bigger packs, or better prices?',a:['packs','Deep packs','Carry 7 Potions and 7 Tonics instead of 5.'],b:['fair','Fair trader','Drinks cost half. Gear and fish sell for 30% more.']},
+  {t:'The balcony',cost:{glass:24,timber:24,gold:1900},say:'From up there I can see every cart on the road. What should I send for?',a:['coin','Coin counter','Gold you pick up is worth 25% more.'],b:['pick','Good tools','Everything you gather gives 1 more.']}],
+ hall:[{t:'The beast yard',cost:{bone:16,stone:20,gold:1100},say:'Found the skull out back. Do not ask. What will we drill?',a:['ring','Sparring ring','Sparring is free and gives twice the experience.'],b:['open','Open doors','Reset talents and change your Hero Path for free.']},
+  {t:'The watchtower',cost:{rift:24,stone:30,gold:2600},say:'You have outgrown the basics. Aim or feet. Choose.',a:['aim','Aim drills','+4% Critical.'],b:['feet','Footwork','Dodge is ready again 30% sooner.']}],
+ apoth:[{t:'The glasshouse',cost:{pearl:14,herb:20,gold:900},say:'Fresh herbs in winter! Now, a stronger recipe, or a basket by your door?',a:['strong','Strong brew','Potions and Tonics restore 10% more.'],b:['basket','Fennel\'s basket','Come home to at least 3 Potions and 3 Tonics, free.']},
+  {t:'The copper still',cost:{bone:24,herb:24,gold:1700},say:'It only exploded once. I can add one more thing to the bottle.',a:['skin','Stoneskin drops','After a Potion, take 25% less damage for 5 seconds.'],b:['twin','Twin brew','A Potion restores 20% MP too, and a Tonic 15% HP.']}],
+ jewel:[{t:'The sunglass roof',cost:{glass:18,crystal:12,gold:1300},say:'Real light to work by, at last. Deeper cuts, or finer stones?',a:['cut','Master cut','Upgrade rings up to +7 instead of +5.'],b:['fine','Fine stones','Ring upgrades cost half. New rings are always Rare or better.']},
+  {t:'The crystal crown',cost:{rift:24,crystal:20,gold:2600},say:'Listen. It hums. I can tune it to your rings, or to your luck.',a:['tune','Tuned rings','Your rings give 15% more.'],b:['luck','Lucky star','Better gear turns up more often.']}],
+ tavern:[{t:'The big kitchen',cost:{ember:16,herb:16,gold:700},say:'Look at the size of that oven! Seconds, or bigger plates?',a:['seconds','Second helping','A meal lasts for two trips.'],b:['plates','Bigger plates','Meals are half as strong again.']},
+  {t:'The rooms upstairs',cost:{storm:22,timber:30,gold:2200},say:'Beds for everyone. Shall I spoil your companion, or you?',a:['treat','Companion\'s table','Companions deal 30% more damage.'],b:['rest','A proper bed','+5% max HP.']}]};
+const shopLv=id=>S&&S.built&&S.built[id]?1+((S.shop&&S.shop[id])||[]).length:0;
+const perk=k=>{if(!S||!S.shop)return false;for(const id in S.shop)if(S.shop[id].includes(k))return true;return false};
+const shopSig=()=>S&&S.shop?Object.keys(SHOPUP).map(id=>(S.shop[id]||[]).join('.')).join('|'):'';
+const shopNext=id=>{const l=shopLv(id);return l>=1&&l<3?SHOPUP[id][l-1]:null};
+// where a material comes from, said only once the player could know the place
+const matFrom=m=>{const z=ZONES.find(z=>z.loot[m]&&z.id!=='farm');return z?MATS[m]+' is found in '+(/^(Whisperwood|Frostpeak|Mirefen)/.test(z.n)?'':'the ')+z.n.replace(/^The /,'')+'.':''};
+fixSave=(o=>function(s){s=o(s);if(s){const q=s.shop&&typeof s.shop==='object'?s.shop:{},n={};for(const id in SHOPUP){const L=Array.isArray(q[id])?q[id]:[],k=[];for(let i=0;i<2;i++){const u=SHOPUP[id][i];if(L[i]===u.a[0]||L[i]===u.b[0])k.push(L[i]);else break}if(k.length&&s.built&&s.built[id])n[id]=k}s.shop=n}return s})(fixSave);
+
+/* ----- the perks themselves ----- */
+const SHOPF=1e9;
+upCost=(o=>function(it){const c=o(it);if(perk(it.slot==='ring'?'fine':'thrift'))for(const k in c)c[k]=Math.max(1,Math.ceil(c[k]/2));return c})(upCost);
+const upMax=it=>perk(it.slot==='ring'?'cut':'master')?7:5;
+salvageMats=(o=>function(it){const m=o(it);if(perk('thrift'))for(const k in m)m[k]+=Math.max(1,Math.round(m[k]*.5));return m})(salvageMats);
+const potMax=()=>perk('packs')?7:5;
+SHOP.forEach(it=>{const p=it.price;Object.defineProperty(it,'price',{get:()=>perk('fair')?Math.ceil(p/2):p})});
+fishValue=(o=>function(){const v=o();if(perk('fair'))v.g=Math.round(v.g*1.3);return v})(fishValue);
+gather=(o=>function(n){o(n);if(perk('pick'))drop(n.x,n.y-6,n.m,1)})(gather);
+collect=(o=>function(p){if(p.kind==='gold'&&perk('coin')&&!p._c){p._c=1;const x=p.n*1.25;p.n=Math.floor(x)+(R()<x%1?1:0)}return o(p)})(collect);
+mealFx=(o=>function(){const m=o();if(!perk('plates')||!S||!S.meal)return m;const q={};for(const k in m)q[k]=Math.round(m[k]*1500)/1000;return q})(mealFx);
+const mealText=k=>{const m=MEALS[k],b=perk('plates')?1.5:1;return m.d.replace(/(\d+)(%?)/g,(a,n,p)=>String(+(n*b).toFixed(1))+p)};
+dodge=(o=>function(){const a=H.dcd;o();if(H.dcd>a&&perk('feet'))H.dcd*=.7})(dodge);
+usePotion=(o=>function(){const n=S?S.pots:0,r=o();if(S&&S.pots<n){if(perk('skin')){H.skin=performance.now()+5000;logLine('Stoneskin','#e0c090')}if(perk('twin')){const t=st(),h=Math.min(Math.round(t.mmp*.2),t.mmp-Math.floor(S.mp));if(h>0){S.mp+=h;pop('+'+h,H.x+12,H.y-16,'#9fd4e6')}}hud()}return r})(usePotion);
+useTonic=(o=>function(){const n=S?S.tonics:0,r=o();if(S&&S.tonics<n&&perk('twin')){const t=st(),h=Math.min(Math.round(t.mhp*.15),t.mhp-Math.ceil(S.hp));if(h>0){S.hp+=h;pop('+'+h,H.x+12,H.y-16,'#7be07b')}hud()}return r})(useTonic);
+const skinOn=()=>H&&H.skin>performance.now();
+// one trip more on a full stomach
+const mealHome=()=>{if(S.meal&&perk('seconds')&&!S.meal2){S.meal2=1;return S.meal}delete S.meal2;return null};
+function homeBasket(){if(!S||!perk('basket'))return;const a=Math.max(0,3-S.pots),b=Math.max(0,3-S.tonics);if(!a&&!b)return;S.pots+=a;S.tonics+=b;setTimeout(()=>{if(S)logLine('Fennel left you '+[a?a+' Potion'+(a>1?'s':''):'',b?b+' Tonic'+(b>1?'s':''):''].filter(Boolean).join(' and ')+'.','#9fe07a')},900)}
+enterVillage=(o=>function(first){const r=o(first);if(!first)homeBasket();if(S)hud();return r})(enterVillage);
+
+/* ----- the town shows it ----- */
+townObjs=(o=>function(){o();if(!S||INTRO&&!S.built)return;for(const id in BUILDINGS){const l=shopLv(id);if(l<2)continue;const[bx,by]=BUILDINGS[id].at;W.objs.push({k:'shop',id,x:bx*16,y:by*16+30,s:shopSpr(id,l)})}})(townObjs);
+villageLights=(o=>function(){const r=o();if(W&&W.town&&S)for(const id in BUILDINGS){const l=shopLv(id);if(l<2)continue;const[bx,by]=BUILDINGS[id].at,x=bx*16,y=by*16,a=(dx,dy,q,f)=>W.lights.push({x:x+dx,y:y+dy,r:q,f:f?1:0,b:1});
+  ({smithy:()=>a(38,24,34,1),store:()=>a(24,20,26),hall:()=>a(24,22,22),apoth:()=>a(-6,22,20),jewel:()=>a(13,8,22),tavern:()=>{a(-6,22,18,1);a(24,20,30,1)}})[id]();
+  if(l>2)({smithy:()=>{a(16,10,22);a(7,-22,18)},store:()=>a(24,10,26),hall:()=>{a(24,10,26);a(42,-16,16)},apoth:()=>{a(24,10,24);a(35,-12,18)},jewel:()=>a(24,-14,30),tavern:()=>{a(24,10,32);a(12,0,16)}})[id]()}return r})(villageLights);
+const shopSmoke=id=>{const l=shopLv(id);return l>2?{smithy:22,tavern:14,apoth:11}[id]:l>1?{smithy:11,tavern:3,apoth:0}[id]:0};
+
+/* ----- a picture of the building, with a pale ghost of what it will be ----- */
+function buildPic(id,from,to,w){const o=document.createElement('canvas');o.width=184;o.height=172;const y=o.getContext('2d'),D=CanvasRenderingContext2D.prototype.drawImage;y.imageSmoothingEnabled=false;y.fillStyle='#4f7a38';y.fillRect(0,0,184,172);for(let i=0;i<150;i++){y.fillStyle=i%3?'#5c8a40':'#3f6a30';y.fillRect((i*37)%184,(i*53)%172,2,1)}
+  y.fillStyle='#c9a66b';y.fillRect(66,164,28,8);const A=lookCv(id,from),B=lookCv(id,to);D.call(y,A,0,0);
+  const top=from<4&&to<5?56:0,c=document.createElement('canvas');c.width=184;c.height=172-top;c.getContext('2d').drawImage(o,0,-top);if(EMBER.on())emberCanvas(c);
+  if(to!==from){const a=document.createElement('canvas');a.width=184;a.height=172;const b=a.getContext('2d');D.call(b,B,0,0);b.globalCompositeOperation='source-atop';b.fillStyle='rgba(192,228,232,.6)';b.fillRect(0,0,184,172);const q=c.getContext('2d');q.globalAlpha=.52;D.call(q,a,0,-top);q.globalAlpha=1}
+  c._emb=1;c.className='bpic';c.setAttribute('role','img');c.setAttribute('aria-label',BUILDINGS[id].n);return c}
+// 0 plot, 1 and 2 half built, 3 open, 4 and 5 improved
+const LOOKS={};function lookCv(id,s){const k=id+s;if(LOOKS[k])return LOOKS[k];if(s>=3)return LOOKS[k]=shopSpr(id,s-2).c._hd||shopSpr(id,s-2).c;const[c,x]=mk(92,86);drawPlot(x,22,52,id);drawStage(x,22,52,s);return LOOKS[k]=hdify(c)}
+const pips=(n,t)=>{const p=el('div',{className:'pips'},[...Array(t)].map((_,i)=>el('i',{className:i<n?'on':i===n?'nx':''})));p.setAttribute('aria-hidden','true');return p};
+const bare=t=>t.replace(/^[^:]{2,24}: /,'');
+projectMenu=function(id){matCtx=true;const P=PLAN[id],q=nextStep(id),s=bst(id);if(!q)return closePanel();const who=NPCDEF[P.who].n,ok=canPay(q[1]),miss=Object.keys(q[1]).find(k=>(S.mats[k]||0)<q[1][k]);
+  const go=opt(ok?'Build it':'Not enough yet',ok?'You have everything.':(MATHINT[miss]||'Gather more out in the wilds and bring it home.'),()=>{pay(q[1]);S.bstage=S.bstage||{};S.bstage[id]=s+1;save();closePanel();
+    buildShow(id,s,s+1).then(()=>s+1>=3?finishProj(id):(renderMapImage(),talk([who.split(' ').pop()+': Thank you! '+q[0]+', done. '+(s+1)+' of 3 steps finished.'])))},!ok);if(ok)go.classList.add('go');
+  showPanel([el('h3',{text:'Rebuild the '+projName(id)}),el('div',{className:'brow'},[el('div',{className:'bl'},[buildPic(id,s,3),pips(s,3),el('small',{text:'Step '+(s+1)+' of 3'})]),el('div',{className:'br'},[el('h4',{text:q[0]}),el('p',{className:'say',text:who.split(' ').pop()+': \u201C'+bare(q[2])+'\u201D'}),chipRow(Object.entries(q[1])),el('p',{className:'gain',text:'When it opens: '+BUILDINGS[id].d}),go])])],true)};
+
+/* ----- improving a shop ----- */
+function perkLine(id){const L=(S.shop&&S.shop[id])||[];return L.map((k,i)=>{const u=SHOPUP[id][i];return u.a[0]===k?u.a:u.b})}
+function growMenu(id,back){matCtx=true;const u=shopNext(id),l=shopLv(id),who=NPCDEF[PLAN[id].who].n.split(' ').pop();if(!u)return back();const ok=canPay(u.cost),miss=Object.keys(u.cost).find(k=>(k==='gold'?S.gold:S.mats[k]||0)<u.cost[k]);
+  const card=p=>{const b=opt(p[1],p[2],()=>growAsk(id,p,back),!ok);b.classList.add('pk');return b};
+  showPanel([el('h3',{text:'Improve the '+projName(id)}),el('div',{className:'brow'},[el('div',{className:'bl'},[buildPic(id,l+2,l+3),pips(l,3),el('small',{text:'Level '+l+' of 3'})]),el('div',{className:'br'},[el('h4',{text:'Level '+(l+1)+': '+u.t}),el('p',{className:'say',text:who+': \u201C'+u.say+'\u201D'}),chipRow(Object.entries(u.cost)),
+    ok?el('p',{className:'gain',text:'Choose one. It is part of the building, so this hero keeps it.'}):el('p',{className:'need',text:miss==='gold'?'You need more gold.':matFrom(miss)}),el('div',{className:'pks'},[card(u.a),card(u.b)])])]),opt('Back',null,back)],true)}
+function growAsk(id,p,back){const u=shopNext(id),l=shopLv(id),other=u.a===p?u.b:u.a;matCtx=true;const go=opt('Build it',null,()=>{if(!canPay(u.cost)||shopNext(id)!==u)return;pay(u.cost);S.shop=S.shop||{};const was=l+2;(S.shop[id]=S.shop[id]||[]).push(p[0]);if(p[0]==='edge'||p[0]==='aim'||p[0]==='rest'||p[0]==='tune')GCS='';save();closePanel();
+    buildShow(id,was,was+1).then(()=>{if(p[0]==='rest')S.hp=st().mhp;hud();save();if(typeof checkFeats==='function')checkFeats();talk([NPCDEF[PLAN[id].who].n.split(' ').pop()+': '+pick(['There. Would you look at that!','Done, and nobody fell off the roof.','I may cry a little. Good work, everyone.']),'The '+projName(id)+' is now level '+(l+1)+'. You chose '+p[1]+'.'])})},!canPay(u.cost));go.classList.add('go');
+  showPanel([el('h3',{text:p[1]+'?'}),el('p',{text:p[2]}),el('p',{text:'You will not get '+other[1]+' with this hero.'}),chipRow(Object.entries(u.cost)),go,opt('Back',null,()=>growMenu(id,back))])}
+// one line in each shop's own menu, under what it already does
+const SHOPM={smithy:()=>smithyMenu(),store:()=>storeMenu(),hall:()=>hallMenu(),apoth:()=>apothMenu(),jewel:()=>jewelMenu(),tavern:()=>tavernMenu()};
+function growRow(id){if(!S||!W||!W.town)return;const b=document.querySelector('#card .cbody');if(!b)return;const u=shopNext(id),L=perkLine(id),f=b.querySelector('.opt');
+  if(L.length){const q=el('p',{className:'perks'},L.map(p=>el('span',{text:p[1]+': '+p[2]})));f?f.before(q):b.append(q)}
+  if(u){const ok=canPay(u.cost),o=opt('Improve the '+projName(id),(ok?'You have everything. ':'')+'Level '+(shopLv(id)+1)+': '+u.t+'.',()=>growMenu(id,SHOPM[id]));o.classList.add('shopup');if(ok)o.classList.add('go');f?f.before(o):b.append(o);if(!o.querySelector('canvas'))picOpt(o,GICO.pic('hammer'))}}
+smithyMenu=(o=>function(){o.apply(this,arguments);growRow('smithy')})(smithyMenu);storeMenu=(o=>function(){o.apply(this,arguments);growRow('store')})(storeMenu);hallMenu=(o=>function(){o.apply(this,arguments);growRow('hall')})(hallMenu);
+apothMenu=(o=>function(){o.apply(this,arguments);growRow('apoth')})(apothMenu);jewelMenu=(o=>function(){o.apply(this,arguments);growRow('jewel')})(jewelMenu);tavernMenu=(o=>function(){o.apply(this,arguments);growRow('tavern')})(tavernMenu);
+// a small hammer floats over a shop that can be improved right now
+drawQuestMarks=(o=>function(cx,cy,now){if(W&&(W.bs||W.look))return;o(cx,cy,now);if(!W||!W.town||!S)return;for(const id in SHOPUP){const u=shopNext(id);if(!u||!canPay(u.cost))continue;const[bx,by]=BUILDINGS[id].at,x=Math.round(bx*16+24-cx),y=Math.round(by*16-(shopLv(id)>1?26:16)-cy+Math.sin(now/260)*1.5);if(x<-10||y<-10||x>VW+10||y>VH+10)continue;
+  g.fillStyle='#1c1014';g.fillRect(x-6,y-5,12,7);g.fillRect(x-2,y+1,4,9);g.fillStyle='#ffc45a';g.fillRect(x-5,y-4,10,5);g.fillStyle='#fff0a0';g.fillRect(x-5,y-4,10,1);g.fillStyle='#a66c34';g.fillRect(x-1,y+1,2,8)}})(drawQuestMarks);
+
+/* ----- three seconds of building: the camera goes there, the villagers hammer, and it goes up ----- */
+const BST=3.1;
+function buildShow(id,from,to){return new Promise(done=>{if(!W||!W.town){SFX.build();return done()}const[bx,by]=BUILDINGS[id].at,keep=busy;busy=true;resetInput();
+  const B=W.bs={id,from,to,x:bx*16,y:by*16,t:0,k:0,done:()=>{if(W&&W.bs===B)W.bs=null;removeEventListener('pointerdown',sk,true);removeEventListener('keydown',sk,true);document.body.classList.remove('bshow');renderMapImage();villageLights();busy=keep;if(W)W.look=[B.x,B.y];done();setTimeout(function back(){if(!W)return;if(sayRes||busy)return setTimeout(back,120);W.look=null},200)}};
+  const sk=e=>{if(B.t<.35)return;e.preventDefault&&e.preventDefault();e.stopPropagation&&e.stopPropagation();B.t=Math.max(B.t,BST)};addEventListener('pointerdown',sk,true);addEventListener('keydown',sk,true);document.body.classList.add('bshow');CAM.init=false})}
+updCam=(o=>function(dt){const B=W&&W.bs;if(!B){if(W&&W.look&&(sayRes||busy)){CAM.x=W.look[0]+24-VW/2;CAM.y=W.look[1]+22-VH/2;CAM.init=true;return}return o(dt)}CAM.x=B.x+24-VW/2;CAM.y=B.y+6-VH/2;CAM.init=true;B.t+=dt;const k=Math.floor(B.t/.24);
+  if(k!==B.k&&B.t<BST-.55){B.k=k;noise(.05,.3,0,k%2?2100:1700,'bandpass');tone(k%2?196:220,.05,'square',.035);const a=k%2?6+R()*10:32+R()*10,y=B.y+30-Math.min(1,B.t/(BST-.6))*30;for(let i=0;i<5;i++)FX.push({x:B.x+a,y:y+ri(-3,3),vx:ri(-34,34),vy:-20-R()*26,life:.35+R()*.3,age:0,c:pick(['#ffc45a','#fff0a0','#c08a4a']),g:130})}
+  if(B.t>=BST-.55&&!B.fin){B.fin=1;SFX.build();shake(3);for(let i=0;i<34;i++)FX.push({x:B.x+ri(-4,52),y:B.y+ri(-14,30),vx:ri(-30,30),vy:-16-R()*30,life:.5+R()*.6,age:0,c:pick(['#fff0a0','#ffc45a','#efe0c0']),g:30});for(let i=0;i<16;i++)FX.push({x:B.x+ri(-6,54),y:B.y+31,vx:ri(-26,26),vy:-6,life:.7,age:0,c:'#c9b595',g:-8})}
+  if(B.t>=BST+.35)B.done()})(updCam);
+// the old look below the builders' line, the new one above ground up to it
+function drawBuild(B,cx,cy){const A=lookCv(B.id,B.from),N=lookCv(B.id,B.to),x=B.x-22-cx,y=B.y-52-cy,f=clamp(B.t/(BST-.6),0,1),D=CanvasRenderingContext2D.prototype.drawImage,L=Math.round(172-f*(B.to>3?150:92)),hop=B.fin?Math.max(0,1-(B.t-BST+.55)*5):0;
+  if(f<1){D.call(g,A,0,0,184,L,x,y,92,L/2)}const h=172-L;if(f>=1){const s=Math.round(hop*3);D.call(g,N,0,0,184,172,x-s/2,y-s,92+s,86+s)}else{D.call(g,N,0,L,184,h,x,y+L/2,92,h/2);
+    const Y=y+L/2;g.fillStyle='#3b2412';for(const a of[19,71])g.fillRect(x+a,Y-3,2,y+83-Y+3);g.fillStyle='#a66c34';g.fillRect(x+16,Y,60,2);g.fillStyle='#5b3a1e';g.fillRect(x+16,Y+2,60,1)}}
+function drawCrew(B,i,cx,cy,now){const f=clamp(B.t/(BST-.6),0,1),up=i<2&&f<1,x=Math.round(B.x-cx+[9,39,-12,68][i]),y=Math.round(B.y-cy+(up?33-f*(B.to>3?60:34):38)),hit=Math.floor(B.t/.24+i*.5)%2,d=i%2?-1:1;
+  if(!up)shadow(x,y,10);FOLK.put(FOLK.neighbor([1,4,2,6][i]),x,y-(B.fin&&Math.floor(B.t*8+i)%2?2:0),B.fin?now:hit*600,i%2===1,i);if(B.fin)return;g.fillStyle='#5b3a1e';if(hit){g.fillRect(x+(d>0?5:-11),y-7,6,2);g.fillStyle='#c0e4e8';g.fillRect(x+d*11-1,y-9,3,5)}else{g.fillRect(x+d*6-1,y-15,2,8);g.fillStyle='#c0e4e8';g.fillRect(x+d*6-3,y-17,6,3)}}
+townList=(o=>function(list,cx,cy,now){const B=W&&W.bs;if(!B)return o(list,cx,cy,now);const k=W.objs;W.objs=k.filter(q=>!(q.k==='shop'&&q.id===B.id));o(list,cx,cy,now);W.objs=k;list.push({y:B.y+30,f:()=>drawBuild(B,cx,cy)});for(let i=0;i<4;i++)list.push({y:B.y+(i<2?30.5:36),f:()=>drawCrew(B,i,cx,cy,now)})})(townList);
+// told once when you come home with enough for something new, and a feat for finishing the village
+const shopReady=()=>Object.keys(SHOPUP).filter(id=>{const u=shopNext(id);return u&&canPay(u.cost)});
+enterVillage=(o=>function(first){const r=o(first);if(S&&!first){const L=shopReady().filter(id=>!(S.shopTold||{})[id+shopLv(id)]);if(L.length){S.shopTold=S.shopTold||{};L.forEach(id=>S.shopTold[id+shopLv(id)]=1);setTimeout(()=>{if(S&&W&&W.town)logLine('You can improve the '+L.map(projName).join(', the ').replace(/, ([^,]*)$/,' and $1')+' now.','#ffc45a')},2100)}}return r})(enterVillage);
+FEATS.push({id:'shops',n:'Better Than Before',d:'Bring all six shops in Oakhollow to level 3.',goal:12,p:()=>Object.keys(SHOPUP).reduce((a,id)=>a+((S.shop&&S.shop[id])||[]).length,0),r:{title:'Master Builder'}});
 
 window.__hh={startOver,storeMenu,sellMenu,hallMenu,apothMenu,jewelMenu,tavernMenu,say,talk,wnew(v){WNEW=v;heroLook&&S&&heroLook()},ham(v){HAMPOSE=v},portHands,matIco,MATS,faceOf,FDEF,FBEAST,nodeSpr,RACES,get PICK(){return PICK},TALENTS,ROWLV,usePotion,useTonic,setMove(x,y){joy.x=x;joy.y=y},get HFL(){return HFL},holStart,holFloor,holMenu,holGate,holStep,holClimb,holHome,holPick,holZone,hLvl,hCurve,BOONS,PSETS,holSetItem,hasSet,tf,use,enterVillage,setLines,emberFrame,EMBER,get VW(){return VW},get VH(){return VH},reveal,PATHS,PCLASS,PTIER,pathMenu,pathPick,pathId,skill2,skill2Up,pathScene,skels,pathClear,heroLook,burnIt,chill,later,get HS(){return HS},losClear,questLog,questReady,npcQuest,wrenQuest,boardQuest,get PET(){return PET},updPet,gearLv,gearNeed,glHud,boardMenu,collMenu,fishMenu,fishTap,fishLand,dailyTick,dailyChest,daily,bqTake,bqTurnIn,bqFill,lifeInit,tmogGear,makeRare,HUNTS,FISHT,get FISH(){return FISH},smithyMenu,itemIcon,nodeSpr,heroSprites,music,SFX,lootFanfare,get A(){return A},get HEROIC(){return HEROIC},setHeroic:v=>{HEROIC=v},heroicWin,zavg,syncTp,ROWLV,rollBlast,smiteWave,TALENTS,tf,spentPts,get H(){return H},lookOf,motOf,matOf,setDrop,dmgIn,DIFF,ZSTY,restat,zoneForLvl,EZ,gainXP,playIntro,drawIntro,get INTRO(){return INTRO},bossQuip,BOSSQUIP,NPCQ,makeSaveCode,readSaveCode,applyLoad,confirmReplace,backupMenu,loadCodeMenu,newGameAsk,craftMenu,setMenu,makeSetItem,setCounts,setFx,SETS,FEATS,checkFeats,featsMenu,petMenu,petStrike,updPet,petXP,get PET(){return PET},PETS,drawPet,_cam:()=>camera(),_dh:(n)=>{const[cx,cy]=camera();drawHero(cx,cy,n||0)},handAt,settingsMenu,creation,setHeroTab:(t)=>{heroTab=t},rollZMat,PLAN,projectMenu,finishProj,goHome,bst,nodeSpr,gather,npcTalk:(k)=>npcTalk(k),STORY,STORYORDER,storyStage,journalMenu,npcLines,placeNPCs,elderTalk,engageBoss,showEnding,RIDERS,tod,todMix,wxInit,footstep,drawTele,makeElite,EAFF,tickBlasts,SPR,MATS,ZMAT,tierFor,gearName,upCost,salvageMats,itemIcon,XPNEED,heroSprites,drawPortrait,hdOf,fixSave,talentMenu,get TFX(){return talentFx()},st,mkEnemy,spawnNear,buildingMenu,ENEMIES,BUILDINGS,killEnemy,hurtHero,hitEnemy,tickPoison,get SHK(){return SHK},renderMapImage,zoneMenu,elderTalk,quickWear,get qwearIt(){return qwearIt},lootFanfare,swapKey,wornKey,isBetter,get S(){return S},get W(){return W},H,update,enterZone,enterVillage,newGame,ZONES,attack,skill,dodge,mainButton,goHome,get mode(){return mode},get busy(){return busy},adv,PICK,PROJ,closePanel,drawWorld,drawTitle,creation,usePotion,heroMenu,controlsMenu,CAM,CTL,makeItem,equip,gainItem,findUse,use,get busy2(){return busy}};
 window.claude?.hot?.snapshot?.(()=>({S:S&&mode!=='title'?S:null}));
