@@ -2740,7 +2740,7 @@ function journalMenu(){heroTab='story';const s=storyStage(),cur=STORYORDER[Math.
     opt('Quest log','Everything you are working on, with progress.',()=>questLog()),
     el('div',{className:'row3 collrow'},[opt('Bestiary',null,()=>collMenu('beast')),opt('Wardrobe',null,()=>collMenu('ward')),opt('Fishing log',null,()=>collMenu('fish'))]),
     el('div',{className:'lbl',text:'Rebuild Oakhollow: '+nbuilt+' of '+nb+' done'})];
-  for(const id in BUILDINGS)if(!S.built[id]){const st=nextStep(id);{const o=opt(BUILDINGS[id].n+', step '+(bst(id)+1)+' of 3',NPCDEF[PLAN[id].who].n+' needs '+costText(st[1])+' for: '+st[0]+'.',null,true);o.className+=' mini';nodes.push(o)}}
+  for(const id in BUILDINGS)if(!S.built[id]){const st=nextStep(id);{const o=opt('Rebuild the '+BUILDINGS[id].n,NPCDEF[PLAN[id].who].n+' needs '+costText(st[1])+'.',null,true);o.className+=' mini';nodes.push(o)}}
   nodes.push(el('p',{className:'hint',text:'Materials you carry are lost if you fall. Bring them home to keep them.'}));
   nodes.push(el('div',{className:'lbl',text:'Clues'}));
   let miss=0;for(const id of STORYORDER){const c=STORY[id].clue;if(hasClue(id)){const o=opt(c.n,c.d,null,true);o.className+=' mini';nodes.push(o)}else miss++}
@@ -4275,7 +4275,7 @@ function questLog(){matCtx=false;lifeInit(S);const L=S.life,s=storyStage(),done=
   nodes.push(row(done?'The story is complete':'Chapter '+(s+1)+': '+STORY[STORYORDER[s]].ch,done?'Heroic runs are open on the world map.':STORY[STORYORDER[s]].goal+' Gear level '+ZONES.find(z=>z.id===STORYORDER[s]).ilv+' is advised.'));
   if(S.lv>=PTIER[0]&&!pathId())nodes.push(row('Choose your Hero Path','Open Talents on the Hero page while you are in Oakhollow.',true));
   const pj=Object.keys(PLAN).filter(projOpen);if(pj.length){nodes.push(el('div',{className:'lbl',text:'Village requests'}));
-    pj.forEach(id=>{const st=nextStep(id),ok=canPay(st[1]);nodes.push(row(projName(id)+', step '+(bst(id)+1)+' of 3',(ok?'Ready: take it to ':'For ')+NPCDEF[PLAN[id].who].n+'. Needs '+needText(st[1])+'.',ok))})}
+    pj.forEach(id=>{const st=nextStep(id),ok=canPay(st[1]);nodes.push(row('Rebuild the '+projName(id),(ok?'Ready: take it to ':'For ')+NPCDEF[PLAN[id].who].n+'. Needs '+needText(st[1])+'.',ok))})}
   nodes.push(el('div',{className:'lbl',text:'Bounties ('+L.bq.act.length+' of 3)'}));
   if(!L.bq.act.length)nodes.push(el('p',{className:'hint',text:'No jobs yet. Take some from the notice board in the town square.'}));
   L.bq.act.forEach(q=>{const r=q.p>=q.n;nodes.push(row(bqTitle(q)+' ('+q.p+'/'+q.n+')',r?'Done. Turn it in at the notice board.':q.who+': '+q.txt,r))});
@@ -7112,7 +7112,7 @@ const shopSig=()=>S&&S.shop?Object.keys(SHOPUP).map(id=>(S.shop[id]||[]).join('.
 const shopNext=id=>{const l=shopLv(id);return l>=1&&l<3?SHOPUP[id][l-1]:null};
 // where a material comes from, said only once the player could know the place
 const matFrom=m=>{const z=ZONES.find(z=>z.loot[m]&&z.id!=='farm');return z?MATS[m]+' is found in '+(/^(Whisperwood|Frostpeak|Mirefen)/.test(z.n)?'':'the ')+z.n.replace(/^The /,'')+'.':''};
-fixSave=(o=>function(s){s=o(s);if(s){const q=s.shop&&typeof s.shop==='object'?s.shop:{},n={};for(const id in SHOPUP){const L=Array.isArray(q[id])?q[id]:[],k=[];for(let i=0;i<2;i++){const u=SHOPUP[id][i];if(L[i]===u.a[0]||L[i]===u.b[0])k.push(L[i]);else break}if(k.length&&s.built&&s.built[id])n[id]=k}s.shop=n}return s})(fixSave);
+fixSave=(o=>function(s){s=o(s);if(s){if(s.built&&s.bstage)for(const id in BUILDINGS)if(s.bstage[id]>=3)s.built[id]=true;const q=s.shop&&typeof s.shop==='object'?s.shop:{},n={};for(const id in SHOPUP){const L=Array.isArray(q[id])?q[id]:[],k=[];for(let i=0;i<2;i++){const u=SHOPUP[id][i];if(L[i]===u.a[0]||L[i]===u.b[0])k.push(L[i]);else break}if(k.length&&s.built&&s.built[id])n[id]=k}s.shop=n}return s})(fixSave);
 
 /* ----- the perks themselves ----- */
 const SHOPF=1e9;
@@ -7152,10 +7152,13 @@ function buildPic(id,from,to,w){const o=document.createElement('canvas');o.width
 const LOOKS={};function lookCv(id,s){const k=id+s;if(LOOKS[k])return LOOKS[k];if(s>=3)return LOOKS[k]=shopSpr(id,s-2).c._hd||shopSpr(id,s-2).c;const[c,x]=mk(92,86);drawPlot(x,22,52,id);drawStage(x,22,52,s);return LOOKS[k]=hdify(c)}
 const pips=(n,t)=>{const p=el('div',{className:'pips'},[...Array(t)].map((_,i)=>el('i',{className:i<n?'on':i===n?'nx':''})));p.setAttribute('aria-hidden','true');return p};
 const bare=t=>t.replace(/^[^:]{2,24}: /,'');
-projectMenu=function(id){matCtx=true;const P=PLAN[id],q=nextStep(id),s=bst(id);if(!q)return closePanel();const who=NPCDEF[P.who].n,ok=canPay(q[1]),miss=Object.keys(q[1]).find(k=>(S.mats[k]||0)<q[1][k]);
-  const go=opt(ok?'Build it':'Not enough yet',ok?'You have everything.':(MATHINT[miss]||'Gather more out in the wilds and bring it home.'),()=>{pay(q[1]);S.bstage=S.bstage||{};S.bstage[id]=s+1;save();closePanel();
-    buildShow(id,s,s+1).then(()=>s+1>=3?finishProj(id):(renderMapImage(),talk([who.split(' ').pop()+': Thank you! '+q[0]+', done. '+(s+1)+' of 3 steps finished.'])))},!ok);if(ok)go.classList.add('go');
-  showPanel([el('h3',{text:'Rebuild the '+projName(id)}),el('div',{className:'brow'},[el('div',{className:'bl'},[buildPic(id,s,3),pips(s,3),el('small',{text:'Step '+(s+1)+' of 3'})]),el('div',{className:'br'},[el('h4',{text:q[0]}),el('p',{className:'say',text:who.split(' ').pop()+': \u201C'+bare(q[2])+'\u201D'}),chipRow(Object.entries(q[1])),el('p',{className:'gain',text:'When it opens: '+BUILDINGS[id].d}),go])])],true)};
+// one job per building: everything it still needs, added up (a half-built one from an older save only needs the rest)
+const REBUILD={smithy:['New walls and a new anvil','They smashed everything, even my anvil. Bring me this and I will light the forge tonight.'],store:['New shelves and a strong lock','The fire left holes everywhere. Help me patch them, and I can sell again.'],hall:['A clean yard and new dummies','Rubble, and nothing to hit. Fix that, and I will teach you to fight.'],
+ apoth:['A dry cellar and a copper still','My cellar is buried and my still is scrap. With these, I can brew again.'],jewel:['A steady bench and a strongbox','A steady bench, a strongbox and a wheel that sparkles. That is all a jeweler needs.'],tavern:['New walls and a full pantry','Walls, an oven and something for the pot. Then everyone eats!']};
+nextStep=function(id){const s=bst(id);if(s>=3)return null;const c={};for(const q of PLAN[id].steps.slice(s))for(const k in q[1])c[k]=(c[k]||0)+q[1][k];return[REBUILD[id][0],c,REBUILD[id][1]]};
+projectMenu=function(id){matCtx=true;const P=PLAN[id],q=nextStep(id),s=bst(id);if(!q)return closePanel();const who=NPCDEF[P.who].n.split(' ').pop(),ok=canPay(q[1]),miss=Object.keys(q[1]).reverse().find(k=>(S.mats[k]||0)<q[1][k]);
+  const go=opt(ok?'Build it':'Not enough yet',ok?'You have everything.':(MATHINT[miss]||'Gather more out in the wilds and bring it home.'),()=>{if(S.built[id]||!canPay(q[1]))return;pay(q[1]);S.bstage=S.bstage||{};S.bstage[id]=3;S.built[id]=true;save();closePanel();buildShow(id,s,3).then(()=>finishProj(id))},!ok);if(ok)go.classList.add('go');
+  showPanel([el('h3',{text:'Rebuild the '+projName(id)}),el('div',{className:'brow'},[el('div',{className:'bl'},[buildPic(id,s,3),pips(0,3),el('small',{text:'Opens at level 1 of 3'})]),el('div',{className:'br'},[el('h4',{text:q[0]}),el('p',{className:'say',text:who+': \u201C'+q[2]+'\u201D'}),chipRow(Object.entries(q[1])),el('p',{className:'gain',text:'When it opens: '+BUILDINGS[id].d}),go])])],true)};
 
 /* ----- improving a shop ----- */
 function perkLine(id){const L=(S.shop&&S.shop[id])||[];return L.map((k,i)=>{const u=SHOPUP[id][i];return u.a[0]===k?u.a:u.b})}
